@@ -54,6 +54,8 @@ func open_for(hero: Node) -> void:
 	FloatingText.spawn(self, "TREASURE!", TRIM, 70.0, 26)
 	if hero.has_method("_sfx"):
 		hero.call("_sfx", "levelup")
+	if hero.has_method("count_event"):
+		hero.call("count_event", "chests")  # quest goals and achievements
 	queue_redraw()
 
 

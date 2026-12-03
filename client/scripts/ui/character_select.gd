@@ -2,6 +2,9 @@ extends Control
 ## The first screen: the saved heroes in three slots, each with PLAY and
 ## DELETE, and NEW HERO on an empty slot: pick a class (Warrior or Archer for
 ## now) and a name. PLAY loads that hero's save and starts the game.
+## Once the admin panel was opened (Settings "developer"), a row under the
+## slots keeps a test hero in a file of its own (SaveFile.TEST_SLOT): NEW TEST
+## HERO starts again from level 1 without touching the saved heroes.
 
 const SaveFile := preload("res://scripts/player/save_file.gd")
 const ClassDb := preload("res://scripts/player/class_db.gd")
@@ -9,7 +12,9 @@ const HeroLook := preload("res://scripts/player/hero_look.gd")
 const UiStyle := preload("res://scripts/ui/ui_style.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const Language := preload("res://scripts/i18n/language.gd")
+const Settings := preload("res://scripts/settings.gd")
 const MAIN_SCENE := "res://scenes/main.tscn"
+const TEST_NAME := "Tester"
 ## The hero sheets: cell size, and the idle frames in the first row (facing down).
 const CELL := 128
 const IDLE_FRAMES := 4
@@ -31,6 +36,7 @@ var new_slot: int = 0
 
 var _title: Label
 var _cards: HBoxContainer
+var _test_row: HBoxContainer
 var _name_row: HBoxContainer
 var _name_edit: LineEdit
 var _back_button: Button
@@ -86,8 +92,9 @@ func show_slots() -> void:
 func show_classes(slot: int) -> void:
 	new_slot = slot
 	_clear_cards()
-	_title.text = "NEW HERO"
-	_name_edit.text = NAMES.pick_random()
+	_test_row.hide()
+	_title.text = "NEW TEST HERO" if slot == SaveFile.TEST_SLOT else "NEW HERO"
+	_name_edit.text = TEST_NAME if slot == SaveFile.TEST_SLOT else NAMES.pick_random()
 	_name_row.show()
 	_back_button.show()
 	for class_id in ClassDb.playable():
@@ -150,6 +157,11 @@ func _build() -> void:
 	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
 	_cards.add_theme_constant_override("separation", 24)
 	column.add_child(_cards)
+	_test_row = HBoxContainer.new()
+	_test_row.name = "TestRow"
+	_test_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_test_row.add_theme_constant_override("separation", 14)
+	column.add_child(_test_row)
 	_back_button = UiStyle.button("BACK", BROWN, Vector2(180, 52))
 	_back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_back_button.pressed.connect(show_slots)
@@ -163,6 +175,31 @@ func _show_slot_cards() -> void:
 	_back_button.hide()
 	for slot in range(1, SaveFile.SLOT_COUNT + 1):
 		_slot_card(slot, SaveFile.peek(slot))
+	_show_test_row()
+
+
+## The test hero, under the slots (only after the admin panel was opened):
+## what it is, PLAY TEST, and NEW TEST HERO, which replaces it.
+func _show_test_row() -> void:
+	for child in _test_row.get_children():
+		_test_row.remove_child(child)
+		child.queue_free()
+	_test_row.visible = Settings.get_value("developer") == true
+	if not _test_row.visible:
+		return
+	var data: Dictionary = SaveFile.peek(SaveFile.TEST_SLOT)
+	var text: String = "Test hero: none"
+	if not data.is_empty():
+		var class_text: String = ClassDb.display_name(str(data.get("class", ClassDb.DEFAULT)), false)
+		text = "Test hero: Lv.%d %s" % [int(data.get("level", 1)), class_text]
+	_test_row.add_child(UiStyle.label(text, 18, DIM_TEXT))
+	if not data.is_empty():
+		var play_button := UiStyle.button("PLAY TEST", BROWN, Vector2(170, 48))
+		play_button.pressed.connect(play.bind(SaveFile.TEST_SLOT))
+		_test_row.add_child(play_button)
+	var new_button := UiStyle.button("NEW TEST HERO", BROWN, Vector2(210, 48))
+	new_button.pressed.connect(show_classes.bind(SaveFile.TEST_SLOT))
+	_test_row.add_child(new_button)
 
 
 func _slot_card(slot: int, data: Dictionary) -> void:

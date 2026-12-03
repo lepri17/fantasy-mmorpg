@@ -656,6 +656,10 @@ func _die() -> void:
 	for drop in drops:
 		if _for_player(drop["item"]) and randf() < float(drop["chance"]):
 			_drop("item", 1, drop["item"])
+	if _player != null and _player.has_method("quest_drops"):
+		for drop in _player.call("quest_drops", monster_id):  # only while a quest wants them
+			if randf() < float(drop["chance"]):
+				_drop("item", 1, drop["item"])
 	_maybe_drop_gear()
 	if not boss.is_empty():
 		get_tree().call_group("hud", "show_banner", "%s is defeated!" % display_name, "")

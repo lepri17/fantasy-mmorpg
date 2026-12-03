@@ -4,9 +4,10 @@ extends CanvasLayer
 
 const UpgradePanel := preload("res://scripts/ui/upgrade_panel.gd")
 const ACTION_INVENTORY := "inventory"
-## The quest list at the top right (Mor, 2026-11-18: not needed now). The
-## quests themselves still work; true shows the list again.
-const SHOW_QUEST_LIST := false
+## The quest tracker at the top right: two short lines, the quest to do now
+## (or who has the next one) and how far it is (L1, 2026-12-03; it was hidden
+## from 2026-11-18 while there were no quests).
+const SHOW_QUEST_LIST := true
 const ACTION_CHARACTER := "character"
 const ACTION_TALK := "talk"
 const NpcDialog := preload("res://scripts/ui/npc_dialog.gd")
@@ -319,18 +320,20 @@ func talk() -> void:
 	_show_window(_dialog, true)
 
 
-## Dialog rows for the quests this townsperson gives that can be taken or handed in.
+## Dialog rows: the quests that can be handed back to this townsperson, then
+## the ones they give that can be taken now.
 func _quest_rows(npc_id: String) -> Array:
 	var rows: Array = []
 	var stats = _player.get("stats")
+	var today: String = QuestLog.today()
+	for quest_id in QuestLog.taken_by(npc_id):
+		if stats.quests.state(quest_id, stats, today) == "ready":
+			rows.append(["Complete: %s" % QuestLog.list[quest_id]["name"], "turn_in_quest", quest_id])
 	for quest_id in QuestLog.given_by(npc_id):
 		var quest: Dictionary = QuestLog.list[quest_id]
-		match stats.quests.state(quest_id, stats, QuestLog.today()):
-			"ready":
-				rows.append(["Complete: %s" % quest["name"], "turn_in_quest", quest_id])
-			"available":
-				var kind: String = "Daily" if quest.get("daily", false) else "Quest"
-				rows.append(["%s: %s" % [kind, quest["name"]], "offer_quest", quest_id])
+		if stats.quests.state(quest_id, stats, today) == "available":
+			var kind: String = "Daily" if quest.get("daily", false) else "Quest"
+			rows.append(["%s: %s" % [kind, quest["name"]], "offer_quest", quest_id])
 	return rows
 
 func _update_talk_button() -> void:
@@ -439,31 +442,68 @@ func _refresh_progress() -> void:
 	_refresh_tracker(stats)
 
 
-## Active quests at the top right: "Slime Cleanup 3/8".
+## The tracker at the top right, two lines: the quest to do now ("Slime
+## Cleanup (+1)" / "Green Slime 3/8", or "Done! Go back to ..."), else who has
+## the next quest of the adventure, or the level it waits for.
 func _refresh_tracker(stats) -> void:
+	var today: String = QuestLog.today()
+	var quest_id: String = stats.quests.focus(stats, today)
 	var lines := PackedStringArray()
-	for quest_id in stats.quests.active:
-		var quest: Dictionary = QuestLog.list[quest_id]
-		var counted: int = mini(stats.quests.progress(quest_id, stats), stats.quests.goal_count(quest_id))
-		var needed: int = stats.quests.goal_count(quest_id)
-		var line: String = "%s  %d/%d" % [quest["name"], counted, needed]
-		if quest["goal"]["type"] == "talk":
-			var who: String = GameData.table("npcs")[quest["goal"]["npc"]]["name"]
-			line = "%s: talk to %s" % [quest["name"], who]
-		if counted >= needed:
-			line += "  (done)"
-		lines.append(line)
+	if quest_id != "":
+		var others: int = stats.quests.active.size() - 1
+		lines.append(QuestLog.list[quest_id]["name"] + ("  (+%d)" % others if others > 0 else ""))
+		lines.append(_tracker_goal(quest_id, stats, today))
+	else:
+		quest_id = stats.quests.next_story(stats, today)
+		if quest_id != "":
+			var quest: Dictionary = QuestLog.list[quest_id]
+			var giver: String = GameData.table("npcs")[quest["giver"]]["name"]
+			if stats.quests.state(quest_id, stats, today) == "available":
+				lines.append("New quest")
+				lines.append("See %s in %s" % [giver, _map_of_npc(quest["giver"])])
+			else:
+				lines.append("Next quest")
+				lines.append("At Lv.%d, from %s" % [int(quest.get("level", 1)), giver])
 	_tracker.text = "\n".join(lines)
-	_tracker_quests = stats.quests.active.keys()
+	_tracker_quests = [quest_id] if quest_id != "" else []
 
 
-## U6: tapping a quest in the list walks the hero to its target.
+## The tracker's second line for a quest under way: what is left to do.
+func _tracker_goal(quest_id: String, stats, today: String) -> String:
+	if stats.quests.state(quest_id, stats, today) == "ready":
+		var who: String = GameData.table("npcs")[QuestLog.handed_to(quest_id)]["name"]
+		return "Done! Go back to %s" % who
+	var needed: int = stats.quests.goal_count(quest_id)
+	var counted: int = mini(stats.quests.progress(quest_id, stats), needed)
+	var text: String = QuestLog.goal_text(quest_id)
+	text = text.left(1).to_upper() + text.substr(1)
+	var kind: String = QuestLog.list[quest_id]["goal"]["type"]
+	if needed > 1 or kind in ["kill", "collect", "do"]:
+		text += "  %d/%d" % [counted, needed]
+	return text
+
+
+func _map_of_npc(npc_id: String) -> String:
+	var maps: Dictionary = GameData.table("maps")["maps"]
+	for map_id in maps:
+		for entry in maps[map_id].get("objects", []):
+			if entry.get("type") == "npc" and entry.get("id") == npc_id:
+				return maps[map_id]["name"]
+	return "town"
+
+
+## U6: tapping the tracker walks the hero to its quest's target (or to who
+## gives the next quest). A quest that waits for a level only says so.
 func _on_tracker_input(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton and event.pressed):
+	if not (event is InputEventMouseButton and event.pressed) or _tracker_quests.is_empty():
 		return
-	var line: int = int(event.position.y / maxf(_tracker.get_line_height(), 1.0))
-	if line >= 0 and line < _tracker_quests.size():
-		_player.call("walk_to_quest", _tracker_quests[line])
+	var quest_id: String = _tracker_quests[0]
+	var stats = _player.get("stats")
+	if stats.quests.state(quest_id, stats, QuestLog.today()) == "locked":
+		var level: int = int(QuestLog.list[quest_id].get("level", 1))
+		_player.emit_signal("message", "Train to level %d for the next quest." % level, Color.WHITE)
+		return
+	_player.call("walk_to_quest", quest_id)
 
 
 func _style_round_button(button: Button) -> void:

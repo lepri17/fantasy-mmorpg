@@ -572,43 +572,185 @@ SERVICES = {"shop", "heal", "storage", "teleport", "quests", "wish"}
 RARITIES = {"common", "uncommon", "rare", "epic"}
 
 
-def check_quests(quests: dict, npcs: dict, items: dict, monsters: dict) -> None:
-    """quests.json: givers, goals, rewards and the order quests open in."""
+QUEST_GOALS = {"talk", "kill", "collect", "visit", "clear", "level", "do"}
+## What a "do" goal may count: the hero's own counters (player_base.gd _count).
+DO_COUNTERS = {"chests", "shrines", "upgrades", "wishes", "equips", "books_read", "potions_used",
+               "skills_used", "gold_earned", "kills", "elite_kills"}
+## A quest's monster may be at most this many levels above the quest's level.
+QUEST_MONSTER_LEVELS_ABOVE = 5
+
+
+def check_quests(quests: dict, npcs: dict, items_data: dict, monsters: dict, maps_data: dict,
+                 classes_data: dict) -> None:
+    """quests.json: givers, goals and rewards, and that the whole adventure can
+    be played from level 1, by every class, without the admin panel: each quest
+    opens after one that exists, the people are in maps the hero can walk to,
+    the monsters live somewhere (or the quest brings them) and are not far above
+    its level, what it collects can be found, and its rewards suit every class."""
+    items = items_data.get("items", {})
+    maps = maps_data.get("maps", {})
+    reachable = maps_reachable(maps, maps_data.get("start", "field"))
+    npc_maps: dict = {}
+    lives_in: dict = {}
+    for map_id, place in maps.items():
+        for monster_id in place.get("monsters", []):
+            lives_in.setdefault(monster_id, set()).add(map_id)
+        for entry in place.get("objects", []):
+            if entry.get("type") == "npc":
+                npc_maps.setdefault(entry.get("id"), map_id)
+            elif entry.get("type") == "monster":
+                lives_in.setdefault(entry.get("id"), set()).add(map_id)
+    for monster_id, monster in monsters.items():  # roaming bosses live in their own land
+        for map_id in monster.get("boss", {}).get("roam", {}).get("maps", []):
+            lives_in.setdefault(monster_id, set()).add(map_id)
+    dropped = {drop.get("item") for monster_id, monster in monsters.items()
+               if lives_in.get(monster_id) for drop in monster.get("drops", [])}
+    sold = {item_id for npc in npcs.values() for item_id in npc.get("shop", [])}
+
+    def placed(where: str, role: str, npc_id) -> None:
+        if npc_id not in npcs:
+            error(f"{where}: {role} '{npc_id}' is not in npcs.json")
+        elif npc_maps.get(npc_id) not in reachable:
+            error(f"{where}: {role} '{npc_id}' stands in no map the hero can walk to")
+
+    def near_level(where: str, monster_id: str, level: int) -> None:
+        if monster_id not in monsters:
+            error(f"{where}: unknown monster '{monster_id}'")
+        elif int(monsters[monster_id].get("level", 1)) > level + QUEST_MONSTER_LEVELS_ABOVE:
+            error(f"{where}: '{monster_id}' is far above the quest's level {level}")
+
+    chapter_seen = 0
     for quest_id, quest in quests.items():
         where = f"quests.json: '{quest_id}'"
         for key in ("name", "text", "done_text"):
             if not isinstance(quest.get(key), str) or not quest[key]:
                 error(f"{where}: needs a '{key}'")
-        if quest.get("giver") not in npcs:
-            error(f"{where}: giver '{quest.get('giver')}' is not in npcs.json")
+        placed(where, "giver", quest.get("giver"))
+        if "turn_in" in quest:
+            placed(where, "turn_in", quest["turn_in"])
         need_number(where, quest, "level", 1, 999)
-        if "after" in quest and quest["after"] not in quests:
-            error(f"{where}: comes after unknown quest '{quest['after']}'")
+        level = int(quest.get("level", 1)) if is_number(quest.get("level")) else 1
+        if "chapter" in quest:
+            need_number(where, quest, "chapter", 1, 99)
+            if is_number(quest["chapter"]):
+                if quest["chapter"] < chapter_seen:
+                    error(f"{where}: chapter {quest['chapter']} comes after chapter {chapter_seen}"
+                          " (keep the adventure in order)")
+                chapter_seen = max(chapter_seen, int(quest["chapter"]))
+            if quest.get("daily", False):
+                error(f"{where}: a daily quest is a side quest, without a chapter")
+        if "after" in quest:
+            earlier = quest["after"]
+            if not isinstance(earlier, str) or earlier not in quests:
+                error(f"{where}: comes after unknown quest '{earlier}'")
+            else:
+                if int(quests[earlier].get("level", 1)) > level:
+                    error(f"{where}: opens at level {level}, before '{earlier}' (level"
+                          f" {quests[earlier].get('level')}) that it waits for")
+                seen = {quest_id}
+                while earlier in quests and earlier not in seen:
+                    seen.add(earlier)
+                    earlier = quests[earlier].get("after")
+                if earlier in seen:
+                    error(f"{where}: its 'after' quests go round in a circle")
         goal = quest.get("goal", {})
         kind = goal.get("type")
+        if kind not in QUEST_GOALS:
+            error(f"{where}: goal type must be one of {sorted(QUEST_GOALS)}")
+        if kind in ("kill", "collect", "clear", "do"):
+            need_number(where + " goal", goal, "count", 1)
         if kind == "kill":
-            if goal.get("monster") != "any" and goal.get("monster") not in monsters:
-                error(f"{where}: kills unknown monster '{goal.get('monster')}'")
-            need_number(where + " goal", goal, "count", 1)
+            if not isinstance(goal.get("elite", False), bool):
+                error(f"{where}: goal 'elite' must be true or false")
+            if goal.get("monster") != "any":
+                near_level(where, goal.get("monster"), level)
+                if goal.get("monster") in monsters and not (
+                        lives_in.get(goal["monster"], set()) & reachable or "spawn" in quest):
+                    error(f"{where}: '{goal['monster']}' lives in no map the hero can reach")
         elif kind == "collect":
-            if goal.get("item") not in items:
-                error(f"{where}: collects unknown item '{goal.get('item')}'")
-            need_number(where + " goal", goal, "count", 1)
+            item_id = goal.get("item")
+            if item_id not in items:
+                error(f"{where}: collects unknown item '{item_id}'")
+            elif not (item_id in dropped or item_id in sold or quest.get("drops")):
+                error(f"{where}: '{item_id}' cannot be found (no monster drops it, no shop sells it)")
         elif kind == "talk":
-            if goal.get("npc") not in npcs:
-                error(f"{where}: talks to unknown npc '{goal.get('npc')}'")
-        else:
-            error(f"{where}: goal type must be kill, collect or talk")
-        reward = quest.get("reward", {})
-        if not isinstance(reward.get("advance", False), bool):
-            error(f"{where}: reward 'advance' must be true or false")
-        for key in ("xp", "gold"):
-            if key in reward:
-                need_number(where + " reward", reward, key, 0)
-        for entry in reward.get("items", []):
-            if entry.get("id") not in items:
-                error(f"{where}: rewards unknown item '{entry.get('id')}'")
-            need_number(where + " reward", entry, "count", 1)
+            placed(where, "goal npc", goal.get("npc"))
+        elif kind in ("visit", "clear"):
+            if goal.get("map") not in maps:
+                error(f"{where}: goes to unknown map '{goal.get('map')}'")
+            elif goal["map"] not in reachable:
+                error(f"{where}: map '{goal['map']}' cannot be reached")
+            elif kind == "clear" and "dungeon" not in maps[goal["map"]]:
+                error(f"{where}: '{goal['map']}' is not a dungeon or arena to clear")
+        elif kind == "level":
+            need_number(where + " goal", goal, "count", 2, 999)
+        elif kind == "do" and goal.get("counter") not in DO_COUNTERS:
+            error(f"{where}: 'do' counts one of {sorted(DO_COUNTERS)}")
+        for drop in quest.get("drops", []):
+            if kind != "collect":
+                error(f"{where}: 'drops' are only for a collect goal")
+            near_level(where + " drops", drop.get("monster"), level)
+            need_number(where + " drops", drop, "chance", 0.01, 1.0)
+        if "spawn" in quest:
+            spawn = quest["spawn"]
+            if spawn.get("map") not in maps or maps[spawn["map"]].get("safe", False):
+                error(f"{where}: spawn map '{spawn.get('map')}' must be a hunting map")
+            elif spawn["map"] not in reachable:
+                error(f"{where}: spawn map '{spawn['map']}' cannot be reached")
+            near_level(where + " spawn", spawn.get("monster"), level)
+            if kind == "kill" and spawn.get("monster") != goal.get("monster"):
+                error(f"{where}: it spawns '{spawn.get('monster')}' but asks for '{goal.get('monster')}'")
+            if "at" in spawn and not (isinstance(spawn["at"], list) and len(spawn["at"]) == 2
+                                      and all(is_number(v) for v in spawn["at"])):
+                error(f"{where}: spawn 'at' must be [x, y]")
+        check_quest_reward(where, quest.get("reward", {}), items_data, classes_data)
+
+
+def maps_reachable(maps: dict, start: str) -> set:
+    """The maps the hero can walk to from the first map (exits and portals)."""
+    seen, queue = {start}, [start]
+    while queue:
+        for entry in maps.get(queue.pop(), {}).get("objects", []):
+            target = entry.get("to")
+            if entry.get("type") in ("exit", "portal") and target in maps and target not in seen:
+                seen.add(target)
+                queue.append(target)
+    return seen
+
+
+def check_quest_reward(where: str, reward: dict, items_data: dict, classes_data: dict) -> None:
+    """A reward is the same for every class: items any class can use, and
+    "gear" rolled for the hero's class, which must exist for every class."""
+    items = items_data.get("items", {})
+    where += " reward"
+    if not isinstance(reward.get("advance", False), bool):
+        error(f"{where}: 'advance' must be true or false")
+    for key in ("xp", "gold"):
+        if key in reward:
+            need_number(where, reward, key, 0)
+    for entry in reward.get("items", []):
+        if entry.get("id") not in items:
+            error(f"{where}: unknown item '{entry.get('id')}'")
+        elif items[entry["id"]].get("classes"):
+            error(f"{where}: '{entry['id']}' is not for every class (give 'gear' instead)")
+        need_number(where, entry, "count", 1)
+    spec = reward.get("gear")
+    if spec is None:
+        return
+    need_number(where + " gear", spec, "level", 1, 99)
+    if spec.get("rarity", "common") not in items_data.get("rarities", {}):
+        error(f"{where}: gear rarity '{spec.get('rarity')}' is not a rarity")
+    slot = spec.get("slot")
+    if slot is not None and slot not in items_data.get("gear_slots", []):
+        error(f"{where}: gear slot '{slot}' is not a gear slot")
+    window = items_data.get("drop_levels", [-6, 2])
+    level = int(spec.get("level", 1)) if is_number(spec.get("level")) else 1
+    pool = [item for item in items.values() if item.get("slot") and not item.get("no_drop", False)
+            and level + window[0] <= int(item.get("level", 1)) <= level + window[1]
+            and (slot is None or item["slot"] == slot)]
+    for class_id in classes_data.get("classes", {}):
+        if not any(class_id in item.get("classes", [class_id]) for item in pool):
+            error(f"{where}: no gear of level {level} for {class_id}")
 
 
 def check_npcs(npcs: dict, items: dict) -> None:
@@ -1105,7 +1247,8 @@ def main() -> int:
                    load("achievements"))
     check_gear(items_data, load("monsters"), elite, load("classes"))
     check_npcs(load("npcs"), items_data.get("items", {}))
-    check_quests(load("quests"), load("npcs"), items_data.get("items", {}), load("monsters"))
+    check_quests(load("quests"), load("npcs"), items_data, load("monsters"), load("maps"),
+                 load("classes"))
     check_maps(load("maps"), load("monsters"), load("npcs"))
     check_events(load("events"))
     need_number("character.json", load("character"), "storage_size", 1, 200)

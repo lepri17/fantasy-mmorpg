@@ -171,6 +171,53 @@ def pace_section() -> str:
     ])
 
 
+def quest_goal(quest: dict) -> str:
+    """A quest's goal in a few words, for the quest table."""
+    goal = quest["goal"]
+    count = int(goal.get("count", 1))
+    names = {"npcs": table("npcs"), "monsters": table("monsters"), "maps": table("maps")["maps"]}
+    kind = goal["type"]
+    if kind == "talk":
+        return f"לדבר עם {names['npcs'][goal['npc']]['name']}"
+    if kind == "kill":
+        what = "מפלצות" if goal["monster"] == "any" else names["monsters"][goal["monster"]]["name"]
+        return f"להביס {count} {what}" + (" (עלית)" if goal.get("elite") else "")
+    if kind == "collect":
+        return f"לאסוף {count} {item_db.items()[goal['item']]['name']}"
+    if kind == "visit":
+        return f"להגיע ל-{names['maps'][goal['map']]['name']}"
+    if kind == "clear":
+        return f"לנקות את {names['maps'][goal['map']]['name']}"
+    if kind == "level":
+        return f"להגיע לרמה {count}"
+    return f"{goal['counter']} x{count}"
+
+
+def quests_section() -> str:
+    """The quests in the adventure's order: what each asks and gives, and its XP
+    as a part of the XP the hero needs at the level it opens."""
+    rows = []
+    for quest in table("quests").values():
+        level = int(quest.get("level", 1))
+        reward = quest.get("reward", {})
+        xp = int(reward.get("xp", 0))
+        extras = [f"{item_db.items()[entry['id']]['name']} x{entry['count']}" for entry in reward.get("items", [])]
+        if "gear" in reward:
+            extras.append(f"ציוד למקצוע, רמה {reward['gear']['level']}, {reward['gear'].get('rarity', 'common')}+")
+        if reward.get("advance"):
+            extras.append("שדרוג מקצוע")
+        part = "יומית" if quest.get("daily") else quest.get("chapter", "צד")
+        rows.append([part, quest["name"], level, quest_goal(quest), xp,
+                     f"{xp / hero('warrior', level).xp_to_next() * 100:.0f}%", reward.get("gold", 0),
+                     ", ".join(extras) or "-"])
+    return "\n".join([
+        "## משימות", "",
+        "לפי הסדר של ההרפתקה (`client/data/quests.json`). \"פרק\" הוא החלק של ההרפתקה, \"יומית\" חוזרת כל יום. "
+        "\"מהרמה\": ה-EXP של המשימה מתוך ה-EXP שצריך ברמה שבה היא נפתחת. ציוד למקצוע נבחר לפי המקצוע של הגיבור.", "",
+        md_table(["פרק", "משימה", "רמה", "מה צריך", "EXP", "מהרמה", "זהב", "עוד"], rows), "",
+    ])
+
+
 def gap_table() -> str:
     rows = [[f"{d:+d}", f"{level_gap_factor(10, 10 - d) * 100:.0f}%"] for d in (-5, -3, -1, 0, 2, 3, 4, 5, 6, 8, 10)]
     return "\n".join(["", "EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):", "",
@@ -544,7 +591,8 @@ def build() -> str:
         "נוצר אוטומטית מקובצי הנתונים (`client/data/*.json`) על ידי `tools/balance.py`. לא לערוך ידנית: "
         "משנים את הנתונים ומריצים את הכלי מחדש. המספרים הם ממוצעים לפי חוקי המשחק.", "",
     ])
-    return "\n".join([head, heroes_section(), monsters_section(), pace_section(), points_section(), builds_section(),
+    return "\n".join([head, heroes_section(), monsters_section(), pace_section(), quests_section(),
+                      points_section(), builds_section(),
                       skills_section(), crit_section(), gear_section(), upgrade_section(),
                       economy_section(), loot_section()]).rstrip() + "\n"
 

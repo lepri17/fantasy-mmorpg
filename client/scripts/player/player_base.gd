@@ -150,6 +150,8 @@ func gain_xp(amount: int, factor: float = 1.0) -> void:
 		Burst.spawn(self, Vector2(0, -40), LEVEL_COLOR, 40, 220.0)
 		_say("%d stat points to spend: open STATS (C)." % stats.free_points(), LEVEL_COLOR)
 		_announce(stats.record.check(stats.level))
+		_quests_changed()  # quests that waited for this level open now
+		_quest_progress(_level_goals_reached(stats.level - levels_gained))
 	_progress_changed()
 
 
@@ -194,6 +196,7 @@ func make_wish(fountain_id: String, roll: float = -1.0) -> String:
 		_say("Your bag is full. Make room for what the fountain gives.", WARNING_COLOR)
 		return ""
 	stats.gold -= cost
+	_announce(_count("wishes"))
 	var prizes: Array = wish["prizes"]
 	var total: float = 0.0
 	for prize in prizes:
@@ -325,6 +328,7 @@ func equip_from_bag(index: int) -> void:
 		return
 	if stats.equip(index):
 		_say("Equipped %s." % ItemDb.display_name(piece))
+		_announce(_count("equips"))
 		_gear_changed()
 
 
@@ -445,10 +449,13 @@ func dungeon_reward(reward: Dictionary) -> void:
 func accept_quest(quest_id: String) -> void:
 	if stats.quests.start(quest_id, stats, QuestLog.today()):
 		_say("New quest: %s." % QuestLog.list[quest_id]["name"], QUEST_COLOR)
+		get_tree().call_group("game", "spawn_quest_targets")  # its monster, if it lives here
+		_quests_changed()
 		_progress_changed()
 
 
-## Hands a finished quest back to its giver: collected items go, the reward comes.
+## Hands a finished quest back (to its giver, or "turn_in"): collected items
+## go, the reward comes. A "gear" reward is rolled for the hero's class.
 func turn_in_quest(quest_id: String) -> void:
 	if stats.quests.state(quest_id, stats, QuestLog.today()) != "ready":
 		return
@@ -457,6 +464,9 @@ func turn_in_quest(quest_id: String) -> void:
 	var reward_items: Array = reward.get("items", []).duplicate()
 	if reward.get("advance", false):
 		reward_items.append({"id": ClassDb.info(stats.class_id)["advanced"]["item"], "count": 1})
+	var gear_piece: Dictionary = _reward_gear(reward.get("gear", {}))
+	if not gear_piece.is_empty():
+		reward_items.append({"id": gear_piece["id"], "count": 1})
 	if not stats.room_for(reward_items):
 		_say("Make room in your bag for the reward first.", WARNING_COLOR)
 		return
@@ -468,13 +478,34 @@ func turn_in_quest(quest_id: String) -> void:
 	for entry in reward.get("items", []):
 		stats.add_item(entry["id"], int(entry["count"]))
 		_say("Got %s x%d." % [_item_name(entry["id"]), int(entry["count"])], QUEST_COLOR)
+	if not gear_piece.is_empty():
+		stats.add_stack(gear_piece)
+		_say("Got %s." % ItemDb.display_name(gear_piece, true), ItemDb.rarity_color(gear_piece))
 	if int(reward.get("gold", 0)) > 0:
 		add_gold(int(reward["gold"]))
 	if int(reward.get("xp", 0)) > 0:
 		gain_xp(int(reward["xp"]))
 	if reward.get("advance", false):
 		_advance()
+	_quests_changed()
 	_progress_changed()
+
+
+## A quest's "gear" reward, rolled for this hero's class: a piece from the
+## gear of that "level" (ItemDb.drop_pool), in "slot" if given, at least
+## "rarity". {} when there is no reward of gear, or no piece fits.
+func _reward_gear(spec: Dictionary) -> Dictionary:
+	if spec.is_empty():
+		return {}
+	var slot: String = String(spec.get("slot", ""))
+	var pool: Array = ItemDb.drop_pool(int(spec.get("level", stats.level))).filter(
+		func(item_id: String) -> bool:
+			var fits: bool = slot == "" or ItemDb.items[item_id].get("slot", "") == slot
+			return fits and ItemDb.usable_by(item_id, stats.class_id)
+	)
+	if pool.is_empty():
+		return {}
+	return ItemDb.roll_gear(pool.pick_random(), 2, String(spec.get("rarity", "common")))
 
 
 ## The job advancement (P6): the class gets its new name, a bonus, the fifth
@@ -495,24 +526,34 @@ func _advance() -> void:
 
 ## Talking to a townsperson finishes the "talk" goals about them.
 func talked_to(npc_id: String) -> void:
-	var reached: Array = stats.quests.on_talk(npc_id)
-	for quest_id in reached:
-		_say("%s: done! Go back for the reward." % QuestLog.list[quest_id]["name"], QUEST_COLOR)
-	if not reached.is_empty():
-		_progress_changed()
+	_announce(_count("talks:" + npc_id))
 
 
 ## Called by a monster as it dies, just before it gives its XP (which saves).
 func record_kill(monster_id: String, elite: bool) -> void:
-	for quest_id in stats.quests.on_kill(monster_id):
-		var counted: int = stats.quests.progress(quest_id, stats)
-		var needed: int = stats.quests.goal_count(quest_id)
-		_say("%s %d/%d" % [QuestLog.list[quest_id]["name"], counted, needed], QUEST_COLOR)
 	var earned: Array = _count("kills")
 	earned += _count("kills:" + monster_id)
 	if elite:
 		earned += _count("elite_kills")
+		earned += _count("elite_kills:" + monster_id)
 	_announce(earned)
+
+
+## A dungeon or an arena was cleared (dungeon_run.gd).
+func record_clear(map_id: String) -> void:
+	_announce(_count("clears:" + map_id))
+
+
+## Something the hero did in the world, such as "chests" (chest.gd) or
+## "shrines" (shrine.gd): counted for achievements and quest goals.
+func count_event(counter: String) -> void:
+	_announce(_count(counter))
+
+
+## What a dying monster drops for the hero's quests (quests.json "drops"):
+## [{"item", "chance"}] (slime.gd rolls them).
+func quest_drops(monster_id: String) -> Array:
+	return stats.quests.drops_from(monster_id, stats)
 
 
 ## Puts one free stat point into "strength", "dexterity", "vitality" or "energy".
@@ -612,8 +653,50 @@ func _limits_changed() -> void:
 	stamina_changed.emit(stamina, max_stamina)
 
 
+## The hero did something: one counter for the achievements, and the quests
+## whose goal it is move on. Returns the achievements it finished.
 func _count(counter: String, amount: int = 1) -> Array:
+	_quest_progress(stats.quests.on_event(counter, amount))
 	return stats.record.count(counter, amount, stats.level)
+
+
+## Says how far the quests that just moved are, or that one is done and who
+## to go back to; then the marks and the tracker show it.
+func _quest_progress(moved: Array) -> void:
+	if moved.is_empty():
+		return
+	var today: String = QuestLog.today()
+	for quest_id in moved:
+		var quest: Dictionary = QuestLog.list[quest_id]
+		if stats.quests.state(quest_id, stats, today) == "ready":
+			var who: String = _npc_name(QuestLog.handed_to(quest_id))
+			_say("%s: done! Go back to %s." % [quest["name"], who], QUEST_COLOR)
+			FloatingText.spawn(self, "QUEST DONE!", QUEST_COLOR, 110.0, 22)
+		else:
+			var counted: int = stats.quests.progress(quest_id, stats)
+			var needed: int = stats.quests.goal_count(quest_id)
+			_say("%s %d/%d" % [quest["name"], counted, needed], QUEST_COLOR)
+	_quests_changed()
+	_progress_changed()
+
+
+## The level goals ("level" in quests.json) reached by going up from old_level.
+func _level_goals_reached(old_level: int) -> Array:
+	return stats.quests.active.keys().filter(
+		func(quest_id: String) -> bool:
+			var goal: Dictionary = QuestLog.list[quest_id]["goal"]
+			var wanted: int = int(goal.get("count", 1))
+			return goal["type"] == "level" and old_level < wanted and stats.level >= wanted
+	)
+
+
+## Quests changed: the marks over the townspeople ("!" and "?") follow.
+func _quests_changed() -> void:
+	get_tree().call_group("npcs", "refresh_mark")
+
+
+func _npc_name(npc_id: String) -> String:
+	return String(GameData.table("npcs").get(npc_id, {}).get("name", npc_id))
 
 
 ## Tells the player about achievements just earned.
@@ -681,6 +764,7 @@ func _upgrade(stack: Dictionary, use_stone: bool = false) -> void:
 				),
 				WARNING_COLOR
 			)
+	_announce(_count("upgrades"))
 	_limits_changed()
 	_progress_changed()
 

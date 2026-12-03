@@ -3,6 +3,7 @@
     "name": "A Friendly Face",
     "giver": "captain",
     "level": 1,
+    "chapter": 1,
     "text": "New in town? Go and say hello to Sister Lune first.",
     "done_text": "Good. Now you know where to go when you are hurt.",
     "goal": {
@@ -23,6 +24,8 @@
     "name": "Slime Cleanup",
     "giver": "captain",
     "level": 1,
+    "chapter": 1,
+    "after": "a_friendly_face",
     "text": "Green slimes are eating the meadow flowers. Defeat 8 of them.",
     "done_text": "The meadow thanks you, and so do I.",
     "goal": {
@@ -45,6 +48,8 @@
     "name": "Sticky Business",
     "giver": "merchant",
     "level": 2,
+    "chapter": 1,
+    "after": "slime_cleanup",
     "text": "Slime Jelly sells well in the city. Bring me 5 and I will pay you.",
     "done_text": "Lovely and sticky. Here is your share.",
     "goal": {
@@ -61,8 +66,9 @@
     "name": "Blue Trouble",
     "giver": "captain",
     "level": 3,
+    "chapter": 1,
     "text": "Blue slimes are pushing out of Mossy Woods. Defeat 6 of them.",
-    "done_text": "That will keep them back for a while. Take these stones.",
+    "done_text": "That will keep them back for a while. Take these stones, and something to wear.",
     "goal": {
       "type": "kill",
       "monster": "blue_slime",
@@ -76,9 +82,13 @@
           "id": "ember_stone",
           "count": 2
         }
-      ]
+      ],
+      "gear": {
+        "level": 4,
+        "rarity": "uncommon"
+      }
     },
-    "after": "slime_cleanup"
+    "after": "sticky_business"
   },
   "daily_patrol": {
     "name": "Daily Patrol",
@@ -124,7 +134,12 @@
     "name": "Trial of the King",
     "giver": "master",
     "level": 10,
-    "text": "You have grown strong. Defeat the Slime King in Mossy Woods, and I will show you the higher path of your class.",
+    "chapter": 3,
+    "spawn": {
+      "map": "forest",
+      "monster": "slime_king"
+    },
+    "text": "You have grown strong. The Slime King waits for you in Mossy Woods III. Defeat him, and I will show you the higher path of your class.",
     "done_text": "The King has fallen. From today you walk a higher path: a new name, a new skill, and something to wear for it.",
     "goal": {
       "type": "kill",

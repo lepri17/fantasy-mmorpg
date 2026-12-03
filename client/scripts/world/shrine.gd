@@ -41,6 +41,8 @@ func bless(hero: Node) -> void:
 		hero.call("bless", power_bonus, power_seconds)
 	else:
 		hero.call("heal_at_npc")
+	if hero.has_method("count_event"):
+		hero.call("count_event", "shrines")  # quest goals and achievements
 
 
 func _process(delta: float) -> void:

@@ -9,6 +9,10 @@ const SECTION := "character"
 ## The character screen keeps up to three heroes.
 const SLOT_COUNT := 3
 const SLOT_PATH := "user://slot_%d.cfg"
+## A hero for testing from level 1 (the character screen shows it once the
+## admin panel was opened): a file of its own, so a new test hero replaces only
+## the last test hero and never touches the three saved ones.
+const TEST_SLOT := 0
 
 ## Where the hero being played is saved. The character screen sets it to the
 ## chosen slot; the smoke test points it at its own file.

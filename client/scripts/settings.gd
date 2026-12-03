@@ -23,6 +23,9 @@ const DEFAULTS := {
 	"show_dps": false,
 	## G4 background sounds (birdsong, crickets...). Off: Mor found them beeping.
 	"ambience": false,
+	## On once the admin panel was opened (five taps on MENU): the character
+	## screen then also offers a test hero.
+	"developer": false,
 }
 ## The two sound buses and the setting each one follows.
 const BUSES := {"Music": "music", "Sounds": "sounds"}

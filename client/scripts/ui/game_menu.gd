@@ -112,6 +112,8 @@ func _on_title_tap(event: InputEvent) -> void:
 
 
 func _open_admin() -> void:
+	if not Settings.get_value("developer"):
+		Settings.set_value("developer", true)  # the character screen offers a test hero now
 	if _admin == null:
 		_admin = AdminPanel.new()
 		_admin.visible = false

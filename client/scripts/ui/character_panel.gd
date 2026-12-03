@@ -131,8 +131,11 @@ func _refresh_quests(stats) -> void:
 			if wanted == "active":
 				status = "%d/%d" % [counted, needed]
 			var giver: String = GameData.table("npcs")[quest["giver"]]["name"]
+			var whom: String = "From %s." % giver
+			if wanted == "ready":
+				whom = "Back to %s." % GameData.table("npcs")[QuestLog.handed_to(quest_id)]["name"]
 			var row := UiStyle.label(
-				"%s  %s\n%s From %s." % [quest["name"], status, quest["text"], giver],
+				"%s  %s\n%s %s" % [quest["name"], status, quest["text"], whom],
 				14,
 				DONE_TEXT if wanted == "ready" else (Color.WHITE if wanted == "active" else DIM_TEXT)
 			)

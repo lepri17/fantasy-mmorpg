@@ -263,9 +263,64 @@ func _arrive(point: Vector2) -> void:
 	var subtitle: String = _maps()[map.map_id].get("levels", "")
 	var boss_here: String = bosses.map_arrived(map.map_id)
 	events.map_arrived(map.map_id)
+	spawn_quest_targets()
 	if boss_here != "":
 		subtitle += "  -  %s is here!" % boss_here
 	_hud.call("show_banner", map.display_name(), subtitle)
+
+
+## The monsters the hero's quests put in this map (quests.json "spawn"): a
+## marked elite or a called boss, until the quest's goal is reached. One per
+## quest: a quest's monster already here is not made again, nor a boss that is
+## out roaming here.
+func spawn_quest_targets() -> void:
+	if map == null:
+		return
+	var here: Array = get_tree().get_nodes_in_group("enemies")
+	for entry in _player.stats.quests.spawns_in(map.map_id, _player.stats):
+		var made: bool = here.any(
+			func(enemy) -> bool:
+				if not is_instance_valid(enemy) or enemy.get("is_dead"):
+					return false
+				var same_quest: bool = enemy.get_meta("quest", "") == entry["quest"]
+				var boss: Dictionary = enemy.get("boss") if enemy.get("boss") is Dictionary else {}
+				return same_quest or (enemy.get("monster_id") == entry["monster"] and not boss.is_empty())
+		)
+		if not made:
+			_make_quest_target(entry)
+
+
+## Puts a quest's monster in the map: at its "at", else at the map's first
+## boss spot, else ahead of where heroes arrive. It does not come back.
+func _make_quest_target(entry: Dictionary) -> Node2D:
+	var monster: Node2D = SLIME_SCENE.instantiate()
+	monster.set("monster_id", entry["monster"])
+	monster.set("respawns", false)
+	monster.set_meta("quest", entry["quest"])
+	var at: Array = entry["at"]
+	var spots: Array = RoamingBosses.spots(map.map_id)
+	if at.size() == 2:
+		monster.position = Vector2(at[0], at[1])
+	elif not spots.is_empty():
+		monster.position = spots[0]
+	else:
+		monster.position = map.spawn_point("default") + Vector2(320, 0)
+	map.add_child(monster)
+	if entry["elite"]:
+		monster.call("make_elite")
+	return monster
+
+
+## Admin panel: a boss (or any monster) right next to the hero, for testing.
+func admin_summon(monster_id: String) -> void:
+	_make_quest_target(
+		{
+			"quest": "",
+			"monster": monster_id,
+			"elite": false,
+			"at": [_player.global_position.x + 260.0, _player.global_position.y],
+		}
+	)
 
 
 ## The new map comes in from dark (fade_seconds).

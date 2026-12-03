@@ -67,29 +67,45 @@ func on_map_changed() -> void:
 	_skipped.clear()
 
 
-## U6: walks to where a quest wants the hero: its giver when it can be handed
-## in (or taken), the townsperson to talk to, or the monsters to hunt (then
-## hunts them). False when there is no way to get there.
+## U6: walks to where a quest wants the hero: who takes it back when it is
+## done (or gives it), the townsperson to talk to, the map to visit or clear,
+## or the monsters to hunt (its own spawned one, the ones that drop what it
+## collects), then hunts them. False when there is nowhere to go (a "do" or
+## "level" goal) or no way to get there.
 func walk_to_quest(quest_id: String) -> bool:
 	var quest: Dictionary = QuestLog.list.get(quest_id, {})
 	if quest.is_empty():
 		return false
 	var stats = hero.stats
 	var state: String = stats.quests.state(quest_id, stats, QuestLog.today())
+	var wanted: Dictionary = quest["goal"]
 	var goal: Dictionary = {}
-	var kind: String = quest["goal"]["type"]
-	if state != "active":
+	if state == "ready":
+		goal["npc"] = QuestLog.handed_to(quest_id)
+	elif state != "active":
 		goal["npc"] = quest["giver"]
-	elif kind == "talk":
-		goal["npc"] = quest["goal"]["npc"]
-	elif kind == "kill":
-		goal["monster"] = quest["goal"]["monster"]
+	elif wanted["type"] == "talk":
+		goal["npc"] = wanted["npc"]
+	elif wanted["type"] in ["visit", "clear"]:
+		goal["map"] = wanted["map"]
+	elif quest.has("spawn"):
+		goal["monster"] = quest["spawn"]["monster"]
+		goal["map"] = quest["spawn"]["map"]
+	elif wanted["type"] == "kill":
+		goal["monster"] = wanted["monster"]
+	elif wanted["type"] == "collect":
+		var drops: Array = quest.get("drops", [])
+		if drops.is_empty():
+			goal["monster"] = MapGuide.monster_dropping(wanted["item"])
+		else:
+			goal["monster"] = drops[0]["monster"]
 	else:
-		goal["monster"] = MapGuide.monster_dropping(quest["goal"]["item"])
+		return false
 	if goal.has("npc"):
 		goal["map"] = MapGuide.map_with_npc(goal["npc"])
-	else:
-		goal["map"] = MapGuide.map_with_monster(goal["monster"], stats.map_id)
+	elif goal.has("monster"):
+		if not goal.has("map"):
+			goal["map"] = MapGuide.map_with_monster(goal["monster"], stats.map_id)
 		goal["hunt"] = true
 	if goal["map"] == "" or MapGuide.next_map(stats.map_id, goal["map"]) == "":
 		return false
@@ -210,6 +226,9 @@ func _walk() -> Vector2:
 		return Vector2.ZERO
 	if walk_goal.has("npc"):
 		return _walk_to_npc(walk_goal["npc"])
+	if not walk_goal.has("monster"):  # a map to visit or clear: arriving is the walk
+		walk_goal = {}
+		return Vector2.ZERO
 	var monster: Node2D = _nearest_monster(walk_goal["monster"])
 	if monster == null or hero.global_position.distance_to(monster.global_position) < NEAR_MONSTERS:
 		start_hunt()

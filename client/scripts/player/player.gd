@@ -187,6 +187,7 @@ func enter_map(map_id: String, point: Vector2, respawn_point: Vector2, limits: R
 	_camera.reset_smoothing()
 	if stats.map_id != map_id:
 		stats.map_id = map_id
+		_announce(_count("visits:" + map_id))  # "visit" quest goals
 		_progress_changed()
 
 
@@ -527,8 +528,11 @@ func toggle_auto_hunt() -> void:
 
 ## U6: walks to where the quest wants the hero (tap it in the quest list).
 func walk_to_quest(quest_id: String) -> void:
+	var quest: Dictionary = QuestLog.list[quest_id]
 	if auto.walk_to_quest(quest_id):
-		_say("On the way: %s." % QuestLog.list[quest_id]["name"], QUEST_COLOR)
+		_say("On the way: %s." % quest["name"], QUEST_COLOR)
+	elif quest["goal"]["type"] in ["do", "level"]:  # done anywhere: say what it asks
+		_say("%s: %s." % [quest["name"], QuestLog.goal_text(quest_id)], QUEST_COLOR)
 	else:
 		_say("No way to walk there from here.", WARNING_COLOR)
 

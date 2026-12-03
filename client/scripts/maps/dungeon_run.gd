@@ -75,6 +75,7 @@ func _finish() -> void:
 	cleared = true
 	var map_name: String = get_parent().call("display_name")
 	_banner("%s cleared!" % map_name, "A way out has opened")
+	get_tree().call_group("player", "record_clear", String(get_parent().get("map_id")))
 	get_tree().call_group("player", "dungeon_reward", _rules.get("reward", {}))
 	var exit: Dictionary = _rules["exit"]
 	var portal: Node2D = PORTAL_SCENE.instantiate()

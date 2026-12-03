@@ -134,9 +134,17 @@ func run(test, main, player, hud) -> void:
 	var day: String = "2026-11-18"
 	t._check(
 		quest_book.quests.state("blue_trouble", quest_book, day) == "locked",
-		"Blue Trouble waits for Slime Cleanup and level 3"
+		"Blue Trouble waits for the quest before it and level 3"
 	)
-	t._check(quest_book.quests.start("slime_cleanup", quest_book, day), "Slime Cleanup can be taken")
+	t._check(
+		quest_book.quests.state("slime_cleanup", quest_book, day) == "locked",
+		"the adventure's chain: Slime Cleanup waits for A Friendly Face"
+	)
+	quest_book.quests.finish("a_friendly_face", day)
+	t._check(
+		quest_book.quests.start("slime_cleanup", quest_book, day),
+		"then Slime Cleanup can be taken"
+	)
 	for _i in 8:
 		quest_book.quests.on_kill("green_slime")
 	quest_book.quests.on_kill("blue_slime")
@@ -198,6 +206,14 @@ func run(test, main, player, hud) -> void:
 		"after talking to Sister Lune, Rowan gives the reward"
 	)
 	hud.call("_close_windows")
+	player.accept_quest("slime_cleanup")  # the next quest of the chain, done by hunting
+	for _i in 8:
+		player.record_kill("green_slime", false)
+	player.turn_in_quest("slime_cleanup")
+	t._check(
+		player.stats.quests.done.has("slime_cleanup"),
+		"eight Green Slimes later, Slime Cleanup is done"
+	)
 	player.accept_quest("sticky_business")
 	player.add_item("slime_jelly", 5)
 	var jelly_held: int = player.stats.count_of("slime_jelly")

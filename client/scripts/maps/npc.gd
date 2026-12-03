@@ -22,6 +22,12 @@ const BUBBLE_SECONDS := 3.2
 const NAME_COLOR := Color(1.0, 0.9, 0.55)
 const BUBBLE_FILL := Color(1.0, 1.0, 1.0, 0.92)
 const BUBBLE_TEXT := Color(0.18, 0.13, 0.22)
+const QuestLog := preload("res://scripts/player/quest_log.gd")
+## The quest mark over the head: "!" a quest to take, "?" one to hand back.
+const MARK_COLOR := Color(1.0, 0.8, 0.2)
+const MARK_Y := -168.0
+## A speech bubble goes this much higher while a mark shows, so it never hides it.
+const BUBBLE_OVER_MARK := 46.0
 
 @export var npc_id: String = ""
 
@@ -35,6 +41,7 @@ var _next_chatter: float = 0.0
 var _bubble_left: float = 0.0
 var _bubble: PanelContainer
 var _bubble_label: Label
+var _mark: Label
 ## Their own dice, so a town's chatter does not change the game's luck.
 var _rng := RandomNumberGenerator.new()
 
@@ -62,12 +69,15 @@ func _ready() -> void:
 	label.position = Vector2(-80, -118)
 	add_child(label)
 	_make_bubble()
+	_make_mark()
 	_talk_area.body_entered.connect(_on_body_entered)
 	_talk_area.body_exited.connect(_on_body_exited)
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _mark.text != "":
+		_mark.position.y = MARK_Y + sin(_time * 4.0) * 4.0
 	if acting:
 		_action_time += delta
 		var step: int = int(_action_time * ACTION_FPS)
@@ -89,12 +99,27 @@ func _process(delta: float) -> void:
 	if _bubble_left > 0.0:
 		_bubble_left -= delta
 		_bubble.modulate.a = clampf(_bubble_left / 0.4, 0.0, 1.0)
-		_bubble.position = Vector2(-_bubble.size.x * 0.5, -132.0 - _bubble.size.y)
+		var over_mark: float = BUBBLE_OVER_MARK if _mark.text != "" else 0.0
+		_bubble.position = Vector2(-_bubble.size.x * 0.5, -132.0 - _bubble.size.y - over_mark)
 		_bubble.visible = _bubble_left > 0.0
 
 
 func display_name() -> String:
 	return data.get("name", npc_id)
+
+
+## Shows "!" over the head when this person has a quest for the hero, "?" when
+## the hero has one to hand back to them (QuestLog.mark_for). The hero calls
+## this on the group "npcs" whenever the quests change.
+func refresh_mark() -> void:
+	var hero: Node = get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+	var stats = hero.get("stats") if hero != null else null
+	_mark.text = "" if stats == null else stats.quests.mark_for(npc_id, stats, QuestLog.today())
+
+
+## The mark now ("!", "?" or ""), for the tests.
+func quest_mark() -> String:
+	return _mark.text
 
 
 ## Plays the person's own action once (hammering, raising a staff, waving...).
@@ -121,6 +146,21 @@ func say(text: String) -> void:
 ## The text in the bubble now, or "" when there is none (tests read it).
 func bubble_text() -> String:
 	return _bubble_label.text if _bubble.visible else ""
+
+
+func _make_mark() -> void:
+	_mark = Label.new()
+	_mark.name = "QuestMark"
+	_mark.add_theme_font_size_override("font_size", 40)
+	_mark.add_theme_color_override("font_color", MARK_COLOR)
+	_mark.add_theme_color_override("font_outline_color", Color(0.25, 0.1, 0.02))
+	_mark.add_theme_constant_override("outline_size", 10)
+	_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mark.size = Vector2(60, 56)
+	_mark.position = Vector2(-30, MARK_Y)
+	_mark.z_index = 19  # over trees and houses, under a speech bubble
+	add_child(_mark)
+	refresh_mark.call_deferred()  # the hero may not be in the tree yet
 
 
 func _make_bubble() -> void:

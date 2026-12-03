@@ -5,6 +5,9 @@ extends PanelContainer
 ## Features
 ## --------
 ## • Set level (1–50)        • Give gold (1 000 / 10 000 / 100 000)
+## • Quests: finish the goal of the quest shown, take the next one, hand in,
+##   reset, or jump to any quest of the adventure (the ones before it done)
+## • Summon a boss next to the hero
 ## • Teleport to any map     • God mode (invincible)
 ## • Kill all on-screen      • Give potions (x50)
 ## • Show FPS overlay        • Full heal
@@ -16,6 +19,7 @@ const UiStyle := preload("res://scripts/ui/ui_style.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const ItemDb := preload("res://scripts/items/item_db.gd")
 const Leveling := preload("res://scripts/player/leveling.gd")
+const QuestLog := preload("res://scripts/player/quest_log.gd")
 const GREEN := Color(0.22, 0.48, 0.3)
 const BLUE := Color(0.22, 0.32, 0.55)
 const RED := Color(0.6, 0.18, 0.18)
@@ -28,6 +32,7 @@ static var god_mode: bool = false
 var _fps_label: Label = null
 var _god_button: Button = null
 var _level_label: Label = null
+var _quest_label: Label = null
 var _scroll: ScrollContainer = null
 
 
@@ -90,6 +95,10 @@ func _ready() -> void:
 	gold_row.add_child(_small_button("+10K", GREEN, _add_gold.bind(10000)))
 	gold_row.add_child(_small_button("+100K", GREEN, _add_gold.bind(100000)))
 	stack.add_child(gold_row)
+
+	# -- Quests and bosses ---------------------------------------------------
+	_add_quest_tools(stack)
+	_add_boss_tools(stack)
 
 	# -- Teleport ------------------------------------------------------------
 	var tp_section := UiStyle.label("TELEPORT", 20, UiStyle.GOLD_TEXT)
@@ -155,6 +164,82 @@ func _refresh_level() -> void:
 	_level_label.text = "Current: Lv%d  XP: %d/%d  Gold: %d" % [
 		p.stats.level, p.stats.xp, Leveling.xp_for_level(p.stats.level), p.stats.gold
 	]
+	var quest_id: String = _focus_quest()
+	var today: String = QuestLog.today()
+	if quest_id == "":
+		var next_id: String = p.stats.quests.next_story(p.stats, today)
+		_quest_label.text = "No quest on. Next: %s" % (
+			QuestLog.list[next_id]["name"] if next_id != "" else "none"
+		)
+	else:
+		_quest_label.text = "%s: %s (%d/%d)" % [
+			QuestLog.list[quest_id]["name"],
+			p.stats.quests.state(quest_id, p.stats, today),
+			p.stats.quests.progress(quest_id, p.stats),
+			p.stats.quests.goal_count(quest_id),
+		]
+
+
+## Quest tools: the quest the tracker shows, and buttons for it; then one
+## button per quest of the adventure ("Ch1 ..."), to jump there.
+func _add_quest_tools(stack: VBoxContainer) -> void:
+	var section := UiStyle.label("QUESTS", 20, UiStyle.GOLD_TEXT)
+	section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(section)
+	_quest_label = UiStyle.label("", 15, Color.WHITE)
+	_quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(_quest_label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(_small_button("FINISH GOAL", GREEN, _finish_goal))
+	row.add_child(_small_button("TAKE NEXT", BLUE, _take_next))
+	row.add_child(_small_button("HAND IN", GREEN, _hand_in))
+	row.add_child(_small_button("RESET", RED, _reset_quests))
+	stack.add_child(row)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	for quest_id in QuestLog.list:
+		var quest: Dictionary = QuestLog.list[quest_id]
+		if quest.has("chapter") and not quest.get("daily", false):
+			var text: String = "Ch%d %s" % [int(quest["chapter"]), quest["name"]]
+			grid.add_child(_small_button(text.left(22), PURPLE, _jump_to.bind(quest_id)))
+	stack.add_child(grid)
+
+
+## Boss tools: each boss of monsters.json, made right next to the hero.
+func _add_boss_tools(stack: VBoxContainer) -> void:
+	var section := UiStyle.label("SUMMON BOSS", 20, UiStyle.GOLD_TEXT)
+	section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(section)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var monsters: Dictionary = GameData.table("monsters")
+	for monster_id in monsters:
+		if monsters[monster_id].has("boss"):
+			var text: String = String(monsters[monster_id]["name"]).left(14)
+			row.add_child(_small_button(text, RED, _summon.bind(monster_id)))
+	stack.add_child(row)
+
+
+## The quest the tools work on: the one the tracker shows.
+func _focus_quest() -> String:
+	var p := _player()
+	return "" if p == null else p.stats.quests.focus(p.stats, QuestLog.today())
+
+
+## After a quest tool: marks, tracker, save, and this panel's lines.
+func _after_quest_change() -> void:
+	var p := _player()
+	if p == null:
+		return
+	p.call("_quests_changed")
+	p.call("_progress_changed")
+	_refresh_level()
 
 
 # -- Actions -----------------------------------------------------------------
@@ -171,7 +256,93 @@ func _set_level(target: int) -> void:
 	p.max_hp = p.stats.max_hp()
 	p.hp = p.max_hp
 	p.emit_signal("hp_changed", p.hp, p.max_hp)
-	_refresh_level()
+	p.call("_limits_changed")
+	_after_quest_change()  # quests waiting for this level open
+
+
+## The quest shown reaches its goal: kills and the like counted, the items to
+## collect put in the bag, or the level it asks for.
+func _finish_goal() -> void:
+	var p := _player()
+	var quest_id: String = _focus_quest()
+	if p == null or quest_id == "":
+		return
+	var quests = p.stats.quests
+	var goal: Dictionary = QuestLog.list[quest_id]["goal"]
+	var missing: int = quests.goal_count(quest_id) - quests.progress(quest_id, p.stats)
+	if missing > 0:
+		match String(goal["type"]):
+			"collect":
+				p.stats.add_item(goal["item"], missing)
+			"level":
+				_set_level(int(goal["count"]))
+			_:
+				quests.active[quest_id] = quests.goal_count(quest_id)
+	_after_quest_change()
+
+
+## Takes the next quest of the adventure where the hero stands (the level it
+## waits for, if needed).
+func _take_next() -> void:
+	var p := _player()
+	if p == null:
+		return
+	var quest_id: String = p.stats.quests.next_story(p.stats, QuestLog.today())
+	if quest_id == "":
+		return
+	var level: int = int(QuestLog.list[quest_id].get("level", 1))
+	if p.stats.level < level:
+		_set_level(level)
+	p.accept_quest(quest_id)
+	_after_quest_change()
+
+
+## Hands the quest shown in, wherever the hero is (its reward comes as usual).
+func _hand_in() -> void:
+	var p := _player()
+	var quest_id: String = _focus_quest()
+	if p != null and quest_id != "":
+		p.turn_in_quest(quest_id)
+	_after_quest_change()
+
+
+func _reset_quests() -> void:
+	var p := _player()
+	if p == null:
+		return
+	p.stats.quests.active = {}
+	p.stats.quests.done = {}
+	_after_quest_change()
+
+
+## Jumps to a quest of the adventure: every chapter quest before it is done,
+## the level is at least its level, and it is taken. A quick way to test any
+## part of the adventure; a real hero gets there by playing.
+func _jump_to(quest_id: String) -> void:
+	var p := _player()
+	if p == null:
+		return
+	var quests = p.stats.quests
+	quests.active = {}
+	quests.done = {}
+	for earlier in QuestLog.list:
+		if earlier == quest_id:
+			break
+		if QuestLog.list[earlier].has("chapter") and not QuestLog.list[earlier].get("daily", false):
+			quests.done[earlier] = QuestLog.today()
+	var level: int = int(QuestLog.list[quest_id].get("level", 1))
+	if p.stats.level < level:
+		_set_level(level)
+	p.accept_quest(quest_id)
+	_after_quest_change()
+
+
+func _summon(monster_id: String) -> void:
+	var g := _game()
+	if g == null:
+		return
+	g.call("admin_summon", monster_id)
+	back_pressed.emit()
 
 
 func _add_gold(amount: int) -> void:
