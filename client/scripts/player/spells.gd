@@ -77,18 +77,30 @@ static func mark(hero: Node2D, point: Vector2, radius: float, seconds: float, co
 	hero.get_parent().add_child(circle)
 
 
+## An arrow's settings. From the skill tree's paths (skill_tree.gd): "stack"
+## lets every arrow of the cast hit the same enemy (Focus Fire), "arrow_color"
+## colours it, "elite_bonus" hits elites and bosses harder and "stun_seconds"
+## stuns (Heartseeker).
 static func _arrow(hero: Node2D, skill: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	var settings := {
 		"kind": "arrow",
 		"speed": float(skill["speed"]),
 		"reach": float(skill["range"]),
 		"damage": hero.skill_damage(skill),
-		"color": ARROW,
+		"color": _color(skill, "arrow_color", ARROW),
 		"radius": 7.0,
 		"knockback": 0.8,
-		"cast": hero.current_cast,
+		"cast": 0 if skill.get("stack", false) else hero.current_cast,
+		"elite_bonus": float(skill.get("elite_bonus", 0.0)),
 	}
+	if skill.has("stun_seconds"):
+		settings["status"] = {"effect": "stun", "seconds": float(skill["stun_seconds"])}
 	return settings.merged(extra, true)
+
+
+static func _color(skill: Dictionary, key: String, fallback: Color) -> Color:
+	var rgb = skill.get(key, [])
+	return Color(rgb[0], rgb[1], rgb[2]) if rgb is Array and rgb.size() >= 3 else fallback
 
 
 ## Fireball: a slow ball of fire that bursts on the first enemy it hits.
@@ -169,14 +181,16 @@ static func _multi_shot(hero: Node2D, skill: Dictionary) -> void:
 
 
 ## Piercing Arrow (and the Ranger's Spirit Arrow): flies through every enemy in
-## its way.
+## its way. Its paths: Lance (a wide glowing arrow, "glow_color") and
+## Heartseeker ("pierce": false, stops at the first enemy).
 static func _piercing_arrow(hero: Node2D, skill: Dictionary) -> void:
 	var direction: Vector2 = hero.aim(float(skill["range"]))
 	var spirit: bool = skill.has("shot_radius")
+	var color: Color = _color(skill, "glow_color", SPIRIT if spirit else ARROW)
 	var extra := {
-		"pierce": true,
+		"pierce": skill.get("pierce", true) == true,
 		"kind": "spirit" if spirit else "arrow",
-		"color": SPIRIT if spirit else ARROW,
+		"color": _color(skill, "arrow_color", color),
 		"radius": float(skill.get("shot_radius", 8.0)),
 		"knockback": float(skill.get("knockback", 1.0)),
 	}

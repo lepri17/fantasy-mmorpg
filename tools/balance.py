@@ -218,6 +218,71 @@ def quests_section() -> str:
     ])
 
 
+def tree_entry(skill_id: str, node: dict, level: int, path_id: str = "") -> dict:
+    """A tree skill's numbers at a level and path (skill_tree.gd entry_at)."""
+    skill = dict(table("skills")[skill_id])
+    for key, step in node.get("per_level", {}).items():
+        skill[key] = float(skill.get(key, 0.0)) + float(step) * (max(level, 1) - 1)
+    path = node.get("paths", {}).get(path_id, {}) if path_id else {}
+    skill.update(path.get("set", {}))
+    for key, value in path.get("add", {}).items():
+        skill[key] = float(skill.get(key, 0.0)) + float(value)
+    for key, value in path.get("scale", {}).items():
+        skill[key] = float(skill.get(key, 0.0)) * float(value)
+    return skill
+
+
+def tree_cell(node: dict, skill_id: str, level: int, path_id: str = "") -> str:
+    """A tree skill at a level, in a few numbers."""
+    if node.get("passive"):
+        return ", ".join(f"+{float(v) * level * 100:.0f}% {k}" for k, v in node["bonus"].items())
+    skill = tree_entry(skill_id, node, level, path_id)
+    kind = skill["type"]
+    if kind == "buff":
+        return f"+{float(skill['crit_bonus']) * 100:.1f}% קריטי, {float(skill['seconds']):.1f} שנ'"
+    text = f"x{float(skill['damage_multiplier']):.2f}"
+    if kind == "fan":
+        text += f", {int(skill['arrows'])} חצים" + (" (כולם על אחד)" if skill.get("stack") else "")
+    elif kind == "rain":
+        text += f" x{int(skill['waves'])} גלים, אזור {float(skill['radius']):.0f}"
+    elif kind == "pierce":
+        text += ", עוצר בראשון" if skill.get("pierce", True) is False else ", חודר"
+        if skill.get("elite_bonus"):
+            text += f", +{float(skill['elite_bonus']) * 100:.0f}% עלית"
+    return text + f", {float(skill['cooldown']):.1f} שנ'"
+
+
+def skill_tree_section() -> str:
+    """The Archer's skill tree: each skill at Lv1, Lv3 and its top level, its
+    two paths there, and the points a hero has by level."""
+    tree = table("classes")["classes"]["archer"]["skill_tree"]
+    rows = []
+    for branch in tree["branches"]:
+        for skill_id in branch["skills"]:
+            node = tree["skills"][skill_id]
+            most = int(node["max"])
+            name = node["name"] if node.get("passive") else table("skills")[skill_id]["name"]
+            opens = node.get("unlock_level", table("skills").get(skill_id, {}).get("unlock_level", 1))
+            needs = ", ".join(f"{k} {v}" for k, v in node.get("requires", {}).items()) or "-"
+            paths = {k: v for k, v in node.get("paths", {}).items() if k != "at"}
+            path_cells = [f"{p['name']}: {tree_cell(node, skill_id, most, k)}" for k, p in paths.items()]
+            rows.append([branch["name"], name, opens, needs, most, tree_cell(node, skill_id, 1),
+                         tree_cell(node, skill_id, min(3, most)), tree_cell(node, skill_id, most),
+                         "<br>".join(path_cells) or "-"])
+    per_level = int(tree["points_per_level"])
+    total = sum(int(n["max"]) - (1 if n.get("given") in ("start", "job", "book") else 0)
+                for n in tree["skills"].values())
+    points = ", ".join(f"רמה {lv}: {(lv - 1) * per_level}" for lv in (2, 5, 10, 15, 20, 23, 30))
+    return "\n".join([
+        "## עץ הסקילים של הקשת", "",
+        f"{per_level} נקודת סקיל בכל רמה. {points}. כדי למלא את כל העץ צריך {total} נקודות "
+        "(כשהרמה הראשונה של סקיל מתחילה, של שדרוג המקצוע ושל ספר חינם), ולכן צריך לבחור. "
+        "הנזק הוא כפול ההתקפה, לכל חץ או גל.", "",
+        md_table(["ענף", "סקיל", "נפתח ברמה", "צריך", "מקסימום", "Lv1", "Lv3", "מקסימום",
+                  "מסלולים (במקסימום)"], rows), "",
+    ])
+
+
 def gap_table() -> str:
     rows = [[f"{d:+d}", f"{level_gap_factor(10, 10 - d) * 100:.0f}%"] for d in (-5, -3, -1, 0, 2, 3, 4, 5, 6, 8, 10)]
     return "\n".join(["", "EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):", "",
@@ -593,7 +658,8 @@ def build() -> str:
     ])
     return "\n".join([head, heroes_section(), monsters_section(), pace_section(), quests_section(),
                       points_section(), builds_section(),
-                      skills_section(), crit_section(), gear_section(), upgrade_section(),
+                      skills_section(), skill_tree_section(), crit_section(), gear_section(),
+                      upgrade_section(),
                       economy_section(), loot_section()]).rstrip() + "\n"
 
 

@@ -174,6 +174,189 @@
           "attack": 4,
           "crit_chance": 0.03
         }
+      },
+      "skill_tree": {
+        "points_per_level": 1,
+        "branches": [
+          {
+            "name": "VOLLEY",
+            "text": "Many enemies at once",
+            "skills": [
+              "multi_shot",
+              "arrow_rain",
+              "fleet_foot"
+            ]
+          },
+          {
+            "name": "PRECISION",
+            "text": "One enemy, hit hard",
+            "skills": [
+              "piercing_arrow",
+              "spirit_arrow"
+            ]
+          },
+          {
+            "name": "HUNTER",
+            "text": "Sharper, every shot",
+            "skills": [
+              "bow_mastery",
+              "eagle_eye",
+              "keen_eyes"
+            ]
+          }
+        ],
+        "skills": {
+          "multi_shot": {
+            "max": 5,
+            "given": "start",
+            "per_level": {
+              "damage_multiplier": 0.12,
+              "stamina": -1
+            },
+            "paths": {
+              "at": 3,
+              "volley": {
+                "name": "Volley",
+                "text": "Seven arrows in a wide fan: more enemies hit at once.",
+                "add": {
+                  "arrows": 2,
+                  "spread_degrees": 22,
+                  "range": 60
+                }
+              },
+              "focus": {
+                "name": "Focus Fire",
+                "text": "Three arrows close together, and all of them can hit the same enemy.",
+                "set": {
+                  "arrows": 3,
+                  "spread_degrees": 8,
+                  "stack": true
+                },
+                "scale": {
+                  "damage_multiplier": 0.6
+                }
+              }
+            }
+          },
+          "arrow_rain": {
+            "max": 5,
+            "given": "book",
+            "requires": {
+              "multi_shot": 2
+            },
+            "per_level": {
+              "damage_multiplier": 0.075,
+              "radius": 8,
+              "waves": 0.5
+            }
+          },
+          "fleet_foot": {
+            "name": "Fleet Foot",
+            "passive": true,
+            "unlock_level": 6,
+            "max": 3,
+            "requires": {
+              "arrow_rain": 1
+            },
+            "text": "Light on your feet: run faster and dodge more.",
+            "bonus": {
+              "run_speed": 0.04,
+              "evasion": 0.02
+            }
+          },
+          "piercing_arrow": {
+            "max": 5,
+            "given": "start",
+            "per_level": {
+              "damage_multiplier": 0.25,
+              "cooldown": -0.2
+            },
+            "paths": {
+              "at": 3,
+              "lance": {
+                "name": "Lance",
+                "text": "A wide golden arrow that flies farther and pushes back the whole line it goes through.",
+                "set": {
+                  "shot_radius": 20,
+                  "knockback": 2.0,
+                  "glow_color": [
+                    1.0,
+                    0.84,
+                    0.4
+                  ]
+                },
+                "add": {
+                  "range": 140,
+                  "damage_multiplier": 0.2
+                }
+              },
+              "heartseeker": {
+                "name": "Heartseeker",
+                "text": "Stops at the first enemy but hits it much harder (+50% on elites and bosses) and stuns it for a moment.",
+                "set": {
+                  "pierce": false,
+                  "elite_bonus": 0.5,
+                  "stun_seconds": 0.6,
+                  "arrow_color": [
+                    1.0,
+                    0.42,
+                    0.36
+                  ]
+                },
+                "add": {
+                  "damage_multiplier": 1.2
+                }
+              }
+            }
+          },
+          "spirit_arrow": {
+            "max": 5,
+            "given": "job",
+            "requires": {
+              "piercing_arrow": 3
+            },
+            "per_level": {
+              "damage_multiplier": 0.4,
+              "cooldown": -0.25,
+              "stamina": -1
+            }
+          },
+          "bow_mastery": {
+            "name": "Bow Mastery",
+            "passive": true,
+            "unlock_level": 2,
+            "max": 5,
+            "text": "Know your bow: more attack and better aim.",
+            "bonus": {
+              "attack_percent": 0.03,
+              "accuracy": 0.02
+            }
+          },
+          "eagle_eye": {
+            "max": 5,
+            "requires": {
+              "bow_mastery": 1
+            },
+            "per_level": {
+              "crit_bonus": 0.025,
+              "seconds": 0.5
+            }
+          },
+          "keen_eyes": {
+            "name": "Keen Eyes",
+            "passive": true,
+            "unlock_level": 6,
+            "max": 5,
+            "requires": {
+              "eagle_eye": 1
+            },
+            "text": "Find the weak spot: more critical hits, and harder ones.",
+            "bonus": {
+              "crit_chance": 0.02,
+              "crit_damage": 0.06
+            }
+          }
+        }
       }
     }
   }

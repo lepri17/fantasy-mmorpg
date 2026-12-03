@@ -165,6 +165,8 @@ def check_classes(classes: dict, character: dict, items: dict, skills: dict) -> 
         if not look_item or class_id not in look_item.get("classes", [class_id]):
             error(f"{place}: the advancement item '{advanced.get('item')}' is not gear for it")
         check_bonus(f"{place} advanced", advanced.get("bonus", {}))
+        if "skill_tree" in info:
+            check_skill_tree(place + " skill_tree", class_id, info["skill_tree"], skills)
     for skill_id, skill in skills.items():
         if skill.get("class") not in table:
             error(f"skills.json: '{skill_id}' class '{skill.get('class')}' is not a class")
@@ -174,6 +176,109 @@ def check_classes(classes: dict, character: dict, items: dict, skills: dict) -> 
                 error(f"items.json: '{item_id}' names unknown class '{class_id}'")
         if "classes" in item and item.get("slot", "") == "":
             error(f"items.json: '{item_id}' is not gear, so it cannot be for some classes only")
+
+
+TREE_GIVEN = {"start", "job", "book"}
+## What a passive of a skill tree may add to (player_stats.gd extra_bonus).
+TREE_BONUS_KEYS = {"attack_percent", "accuracy", "crit_chance", "crit_damage", "evasion",
+                   "run_speed", "attack_speed", "skill_damage", "max_stamina", "defense"}
+
+
+def check_skill_tree(where: str, class_id: str, tree: dict, skills: dict) -> None:
+    """A class's skill tree (skill_tree.gd): every skill of the class in it once,
+    passives with a name, text, level and bonus, needs that go to lower or equal
+    levels and never round in a circle, paths of two at a level the skill has,
+    and every skill learnable with the points earned by the level it opens."""
+    need_number(where, tree, "points_per_level", 1, 5)
+    nodes = tree.get("skills", {})
+    placed = [s for branch in tree.get("branches", []) for s in branch.get("skills", [])]
+    for branch in tree.get("branches", []):
+        if not isinstance(branch.get("name"), str) or not branch.get("skills"):
+            error(f"{where}: every branch needs a 'name' and 'skills'")
+    if sorted(placed) != sorted(nodes) or len(set(placed)) != len(placed):
+        error(f"{where}: every skill must be in exactly one branch")
+    own = [s for s, skill in skills.items() if skill.get("class") == class_id]
+    for skill_id in own:
+        if skill_id not in nodes:
+            error(f"{where}: the class's skill '{skill_id}' is not in its tree")
+
+    def unlock(skill_id: str) -> int:
+        node = nodes.get(skill_id, {})
+        return int(node.get("unlock_level", skills.get(skill_id, {}).get("unlock_level", 1)))
+
+    for skill_id, node in nodes.items():
+        place = f"{where}: '{skill_id}'"
+        need_number(place, node, "max", 1, 10)
+        most = int(node.get("max", 1))
+        if node.get("passive", False):
+            if skill_id in skills:
+                error(f"{place}: a passive is not a skills.json skill")
+            for key in ("name", "text"):
+                if not isinstance(node.get(key), str) or not node[key]:
+                    error(f"{place}: a passive needs a '{key}'")
+            need_number(place, node, "unlock_level", 1, 99)
+            bonus = node.get("bonus", {})
+            if not bonus or any(k not in TREE_BONUS_KEYS or not is_number(v) or v <= 0
+                                for k, v in bonus.items()):
+                error(f"{place}: 'bonus' must give some of {sorted(TREE_BONUS_KEYS)}")
+        else:
+            skill = skills.get(skill_id)
+            if skill is None or skill.get("class") != class_id:
+                error(f"{place}: not one of the class's skills in skills.json")
+                continue
+            for key, step in node.get("per_level", {}).items():
+                if not is_number(skill.get(key)) or not is_number(step):
+                    error(f"{place}: per_level '{key}' must add a number to a number")
+            given = node.get("given")
+            if given is not None and (given not in TREE_GIVEN
+                                      or (given == "start" and unlock(skill_id) != 1)
+                                      or (given == "job" and not skill.get("job"))
+                                      or (given == "book" and "book" not in skill)):
+                error(f"{place}: 'given' must be start (level 1), job (a job skill) or book (it has one)")
+            paths = dict(node.get("paths", {}))
+            if paths:
+                at = paths.pop("at", 0)
+                if not (isinstance(at, int) and 2 <= at <= most):
+                    error(f"{place}: paths 'at' must be a level the skill has")
+                if len(paths) != 2:
+                    error(f"{place}: a skill has two paths")
+                for path_id, path in paths.items():
+                    if not isinstance(path.get("name"), str) or not isinstance(path.get("text"), str):
+                        error(f"{place}: path '{path_id}' needs a 'name' and a 'text'")
+                    for op in ("add", "scale"):
+                        if any(not is_number(v) for v in path.get(op, {}).values()):
+                            error(f"{place}: path '{path_id}' '{op}' takes numbers")
+        for needed, level in node.get("requires", {}).items():
+            if needed not in nodes:
+                error(f"{place}: needs '{needed}', which is not in the tree")
+            elif not (isinstance(level, int) and 1 <= level <= int(nodes[needed].get("max", 1))):
+                error(f"{place}: needs '{needed}' at a level it has")
+            elif unlock(needed) > unlock(skill_id):
+                error(f"{place}: needs '{needed}', which opens later")
+
+    def cost(skill_id: str, level: int, seen: tuple) -> int:
+        """Points to get the skill to that level, with everything it needs first."""
+        if skill_id in seen:
+            error(f"{where}: '{skill_id}' needs go round in a circle")
+            return 999
+        node = nodes.get(skill_id, {})
+        free = 1 if node.get("given") == "start" else 0
+        total = max(0, level - free)
+        for needed, needed_level in node.get("requires", {}).items():
+            total += cost(needed, int(needed_level), seen + (skill_id,))
+        return total
+
+    per_level = int(tree.get("points_per_level", 1))
+    for skill_id, node in nodes.items():
+        given = node.get("given")
+        first = 2 if given in ("start", "job") else 1  # the first level that costs a point
+        if first > int(node.get("max", 1)):
+            continue
+        at = unlock(skill_id) + (1 if given == "start" else 0)  # a start skill: from level 2
+        points = (at - 1) * per_level
+        if cost(skill_id, first, ()) > points:
+            error(f"{where}: '{skill_id}' needs {cost(skill_id, first, ())} points, more than"
+                  f" the {points} earned by level {at}")
 
 
 def check_character(character: dict, items: dict, gear_slots: list) -> None:

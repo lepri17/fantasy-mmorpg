@@ -58,12 +58,20 @@ const ITEM_ACTIONS := [
 ]
 ## Player methods the character window may ask for.
 const CHARACTER_ACTIONS := ["add_stat_point", "reset_stats", "choose_title"]
+## Player methods the skill tree window may ask for.
+const SKILL_ACTIONS := ["raise_skill", "choose_skill_path", "reset_skills"]
+const ACTION_SKILLS := "skills"
+const SkillTreePanel := preload("res://scripts/ui/skill_tree_panel.gd")
+const SkillTree := preload("res://scripts/player/skill_tree.gd")
 
 ## CHANGE HERO goes back to the character screen. The smoke test turns it off.
 var leaves_game: bool = true
 var _player: Node = null
 var _banner: Label
 var _menu: PanelContainer
+## The skill tree window and its SKILLS button (only for a class with a tree).
+var _skills: PanelContainer
+var _skills_button: Button
 var _menu_button: Button
 var _tutorial: PanelContainer
 var _tutorial_check: float = 0.0
@@ -104,6 +112,7 @@ func _ready() -> void:
 	_build_town_windows()
 	_build_boss_bar()
 	_build_menu()
+	_build_skill_tree()
 	_fit_safe_area()
 	_style_round_button(_bag_button)
 	_style_round_button(_stats_button)
@@ -159,7 +168,11 @@ func _apply_class(stats) -> void:
 		var label := button.get_node_or_null("Label") as Label
 		if label != null and skill_id != "":
 			label.text = GameData.table("skills")[skill_id]["button"]
-		button.visible = skill_id != "" and (action != JOB_ACTION or stats.advanced)
+		button.visible = (
+			skill_id != ""
+			and (action != JOB_ACTION or stats.advanced)
+			and not _any_window_open()
+		)
 
 
 ## Read in the physics step, the same way the player reads its actions.
@@ -176,6 +189,8 @@ func _physics_process(delta: float) -> void:
 		toggle_inventory()
 	if Input.is_action_just_pressed(ACTION_CHARACTER):
 		toggle_character()
+	if Input.is_action_just_pressed(ACTION_SKILLS):
+		toggle_skills()
 	if Input.is_action_just_pressed("ui_cancel"):
 		if _windows().any(func(window) -> bool: return window.visible):
 			_close_windows()
@@ -190,6 +205,44 @@ func _physics_process(delta: float) -> void:
 
 func toggle_inventory() -> void:
 	_show_window(_inventory, not _inventory.visible)
+
+
+## The skill tree window (SKILLS or K), for a class that has a tree.
+func toggle_skills() -> void:
+	if _player != null and SkillTree.has_tree(_player.get("stats").class_id):
+		_show_window(_skills, not _skills.visible)
+
+
+## The SKILLS button left of MENU, and the skill tree window in the middle.
+func _build_skill_tree() -> void:
+	_skills = SkillTreePanel.new()
+	_skills.name = "SkillTree"
+	_skills.visible = false
+	add_child(_skills)
+	# Starts below the top row of buttons (SKILLS, MENU...) so RESET stays reachable.
+	_place(_skills, Control.PRESET_CENTER, Rect2(-450, -262, 900, 610))
+	_skills.connect("close_requested", toggle_skills)
+	_skills.connect("request", _on_skill_request)
+	_skills_button = Button.new()
+	_skills_button.name = "SkillsButton"
+	_skills_button.text = "SKILLS"
+	_skills_button.anchor_left = 1.0
+	_skills_button.anchor_right = 1.0
+	_skills_button.offset_left = -412.0
+	_skills_button.offset_right = -320.0
+	_skills_button.offset_top = 16.0
+	_skills_button.offset_bottom = 92.0
+	_skills_button.focus_mode = Control.FOCUS_NONE
+	_style_round_button(_skills_button)
+	_skills_button.add_theme_font_size_override("font_size", 18)
+	_skills_button.pressed.connect(toggle_skills)
+	_skills_button.visible = false
+	add_child(_skills_button)
+
+
+func _on_skill_request(method: String, argument: Variant) -> void:
+	if _player != null and method in SKILL_ACTIONS:
+		_player.call(method, argument)
 
 
 func toggle_character() -> void:
@@ -209,8 +262,13 @@ func _show_window(window: Control, open: bool) -> void:
 	_update_talk_button()
 
 
+## True while any window covers the screen (built windows only).
+func _any_window_open() -> bool:
+	return _windows().any(func(each: Control) -> bool: return each != null and each.visible)
+
+
 func _windows() -> Array:
-	return [_inventory, _character, _dialog, _shop, _storage, _menu]
+	return [_inventory, _character, _dialog, _shop, _storage, _menu, _skills]
 
 
 ## The game menu pauses the game while it is open.
@@ -390,6 +448,8 @@ func _refresh_windows() -> void:
 		_shop.refresh(stats)
 	if _storage.visible:
 		_storage.refresh(stats)
+	if _skills.visible:
+		_skills.refresh(stats)
 
 
 ## M5: UPGRADE in the bag opens the upgrade window for that piece.
@@ -438,6 +498,9 @@ func _refresh_progress() -> void:
 	_panel.set_progress(stats.level, stats.xp, stats.xp_to_next(), stats.gold, stats.potions)
 	var free: int = stats.free_points()
 	_stats_button.text = "STATS" if free == 0 else "STATS\n+%d" % free
+	var skill_points: int = stats.skill_points()
+	_skills_button.visible = SkillTree.has_tree(stats.class_id)
+	_skills_button.text = "SKILLS" if skill_points <= 0 else "SKILLS\n+%d" % skill_points
 	_refresh_windows()
 	_refresh_tracker(stats)
 

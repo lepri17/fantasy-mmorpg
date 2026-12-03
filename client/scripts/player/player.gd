@@ -107,7 +107,8 @@ func _physics_process(delta: float) -> void:
 		_dash_left = maxf(0.0, _dash_left - delta)
 		velocity = _dash_direction * move_speed * float(_dash["speed_multiplier"])
 	else:
-		velocity = direction * move_speed * statuses.speed_factor()
+		var run: float = 1.0 + stats.extra_bonus("run_speed")  # Fleet Foot
+		velocity = direction * move_speed * statuses.speed_factor() * run
 	move_and_slide()
 
 	_attack_animation_left = maxf(0.0, _attack_animation_left - delta)
@@ -224,7 +225,8 @@ func skill_unlocked(skill_id: String) -> bool:
 
 
 ## Why a skill cannot be used yet: "Lv5" (level too low), "BOOK" (not learned
-## from its book yet), "JOB" (needs the job advancement), "CLASS" (another
+## from its book yet), "JOB" (needs the job advancement), "SP" (open, but not
+## learned in the skill tree yet: a skill point, or its book), "CLASS" (another
 ## class's skill), or "" when it is open.
 func skill_lock(skill_id: String) -> String:
 	var skill: Dictionary = skills_data()[skill_id]
@@ -234,6 +236,8 @@ func skill_lock(skill_id: String) -> String:
 		return "JOB"
 	if stats.level < int(skill["unlock_level"]):
 		return "Lv%d" % int(skill["unlock_level"])
+	if not SkillTree.node(stats.class_id, skill_id).is_empty():
+		return "SP" if SkillTree.level(stats, skill_id) == 0 else ""
 	if skill.has("book") and not stats.knows_skill(skill_id):
 		return "BOOK"
 	return ""
@@ -243,11 +247,10 @@ func skill_lock(skill_id: String) -> String:
 func can_use(skill_id: String) -> bool:
 	if is_dead or statuses.is_active("stun") or not skills_data().has(skill_id):
 		return false
-	var skill: Dictionary = skills_data()[skill_id]
 	return (
 		skill_unlocked(skill_id)
 		and float(_skill_cooldowns.get(skill_id, 0.0)) == 0.0
-		and stamina >= float(skill["stamina"])
+		and stamina >= float(skill_entry(skill_id)["stamina"])
 	)
 
 
@@ -260,7 +263,7 @@ func can_use_skill() -> bool:
 func use_skill(skill_id: String) -> bool:
 	if not can_use(skill_id):
 		return false
-	var skill: Dictionary = skills_data()[skill_id].duplicate()
+	var skill: Dictionary = skill_entry(skill_id)  # its level and path count
 	skill["id"] = skill_id
 	begin_cast()
 	_skill_cooldowns[skill_id] = float(skill["cooldown"])
@@ -511,7 +514,7 @@ func cooldown_left(action: String) -> float:
 	var skill_id: String = skill_for_action(action)
 	if skill_id == "":
 		return 0.0
-	var cooldown: float = maxf(float(skills_data()[skill_id]["cooldown"]), 0.01)
+	var cooldown: float = maxf(float(skill_entry(skill_id)["cooldown"]), 0.01)
 	return float(_skill_cooldowns.get(skill_id, 0.0)) / cooldown
 
 
@@ -608,7 +611,13 @@ func shot_hit(shot: Node2D, enemy: Node2D) -> void:
 		targets = enemies_near(enemy.global_position, blast)
 		Burst.spawn(get_parent(), enemy.position + Vector2(0, -20), Color(1.0, 0.55, 0.2), 26, 220.0)
 	var cast: int = int(shot.get("cast"))
-	hit_all(targets, int(shot.get("damage")), float(shot.get("knockback")), {}, true, cast)
+	var damage: int = int(shot.get("damage"))
+	var boss = enemy.get("boss")
+	var big: bool = enemy.get("is_elite") == true or (boss is Dictionary and not boss.is_empty())
+	if big and float(shot.get("elite_bonus")) > 0.0:  # Heartseeker
+		damage = roundi(damage * (1.0 + float(shot.get("elite_bonus"))))
+	var status: Dictionary = shot.get("status")
+	hit_all(targets, damage, float(shot.get("knockback")), status, true, cast)
 
 
 ## Mana Shield: cut is the part of each hit's damage taken away (0..1).
@@ -754,6 +763,8 @@ func _explain_lock(skill_id: String) -> void:
 	var skill_name: String = skills_data()[skill_id]["name"]
 	if lock == "BOOK":
 		_say("Learn %s from its book first." % skill_name, WARNING_COLOR)
+	elif lock == "SP":
+		_say("Learn %s in SKILLS first (one skill point)." % skill_name, WARNING_COLOR)
 	elif lock == "JOB":
 		_say("%s opens with the job advancement." % skill_name, WARNING_COLOR)
 	elif lock.begins_with("Lv"):

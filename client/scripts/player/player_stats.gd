@@ -10,6 +10,7 @@ const QuestLog := preload("res://scripts/player/quest_log.gd")
 const DungeonLog := preload("res://scripts/player/dungeon_log.gd")
 const ClassDb := preload("res://scripts/player/class_db.gd")
 const Leveling := preload("res://scripts/player/leveling.gd")
+const SkillTree := preload("res://scripts/player/skill_tree.gd")
 
 ## Version of what to_dict() writes. 1 = level, xp, gold, potions.
 ## 2 = adds the bag and the gear; potions live in the bag.
@@ -20,8 +21,12 @@ const Leveling := preload("res://scripts/player/leveling.gd")
 ## 7 = adds quests.
 ## 8 = adds dungeon entries per day.
 ## 11 = the stats were reworked (AGI became DEX): older saves get their points back.
-const SAVE_VERSION := 11
+## 12 = adds the skill tree (the Archer's): skill levels and the paths taken.
+const SAVE_VERSION := 12
 const STATS_REWORK_VERSION := 11
+## Before this version a skill was free once open: an older save keeps those
+## (Eagle Eye) at Lv1, paid for from the points it gets back.
+const SKILL_TREE_VERSION := 12
 const STATS_REWORK_NOTICE := (
 	"The stats were reworked: all your stat points are free to spend again."
 )
@@ -64,6 +69,10 @@ var stat_points: Dictionary = {}
 var notice: String = ""
 ## Skills learned from books (skills.json entries with a "book").
 var learned_skills: Array = []
+## The class's skill tree (skill_tree.gd): skill id -> the level bought, and
+## skill id -> the path it took.
+var skill_levels: Dictionary = {}
+var skill_paths: Dictionary = {}
 ## Stacks left with the storage keeper in town, like the bag but bigger.
 var storage: Array = []
 ## Dungeon entries per day (dungeon_log.gd).
@@ -102,14 +111,17 @@ func max_hp() -> int:
 	)
 
 
+## The attack: class, level, gear and stat points, then "attack_percent" (a
+## passive skill such as Bow Mastery) on top of it all.
 func attack_damage() -> int:
 	var per_level: int = int(rule("damage_per_level"))
-	return (
+	var flat: int = (
 		int(rule("base_damage"))
 		+ per_level * (level - 1)
 		+ gear_bonus("attack")
 		+ int(extra_bonus("attack"))
 	)
+	return roundi(flat * (1.0 + extra_bonus("attack_percent")))
 
 
 ## Damage taken from each hit goes down by this much (never below 1).
@@ -148,10 +160,11 @@ func skill_damage_bonus() -> float:
 	return gear_total("skill_damage") + extra_bonus("skill_damage")
 
 
-## What the stat points, the title and the job advancement add to one number
-## ("attack", "max_hp", "defense", "crit_chance", "crit_damage", "evasion",
-## "accuracy", "attack_speed", "max_stamina", "skill_damage"). What a stat
-## point gives depends on the class.
+## What the stat points, the title, the job advancement and the passive skills
+## of the skill tree add to one number ("attack", "max_hp", "defense",
+## "crit_chance", "crit_damage", "evasion", "accuracy", "attack_speed",
+## "max_stamina", "skill_damage"; from passives also "attack_percent" and
+## "run_speed"). What a stat point gives depends on the class.
 func extra_bonus(stat: String) -> float:
 	var total: float = 0.0
 	for stat_id in stat_points:
@@ -159,7 +172,12 @@ func extra_bonus(stat: String) -> float:
 		total += float(stat_points[stat_id]) * gives
 	if advanced:
 		total += float(ClassDb.info(class_id)["advanced"].get("bonus", {}).get(stat, 0.0))
-	return total + record.title_bonus(stat)
+	return total + record.title_bonus(stat) + SkillTree.bonus(self, stat)
+
+
+## Skill points of the skill tree not spent yet (0 for a class without one).
+func skill_points() -> int:
+	return SkillTree.free_points(self)
 
 
 # --- stat points (MU style: every level gives points to put into STR, DEX, VIT, ENE)
@@ -461,6 +479,8 @@ func to_dict() -> Dictionary:
 		"equipment": equipment.duplicate(true),
 		"stat_points": stat_points.duplicate(),
 		"learned_skills": learned_skills.duplicate(),
+		"skill_levels": skill_levels.duplicate(),
+		"skill_paths": skill_paths.duplicate(),
 		"auto_potion": auto_potion,
 		"map": map_id,
 		"storage": storage.duplicate(true),
@@ -534,6 +554,7 @@ func _load_progress(data: Dictionary) -> void:
 				and not learned_skills.has(skill_id)
 			):
 				learned_skills.append(skill_id)
+	_load_skill_tree(data)
 	record.from_dict(data)
 	quests.from_dict(data)
 	dungeons.from_dict(data)
@@ -548,6 +569,34 @@ func _load_progress(data: Dictionary) -> void:
 	auto_potion = int(data.get("auto_potion", 0))
 	if auto_potion not in auto_potion_choices():
 		auto_potion = 0
+
+
+## Version 12: the skill tree's levels and paths, only the class's own skills
+## and paths, within each skill's levels. A save from before the tree keeps
+## the skills that were open for free (Eagle Eye) at Lv1. Points spent beyond
+## what the level gives (a lower level) give everything back.
+func _load_skill_tree(data: Dictionary) -> void:
+	skill_levels = {}
+	skill_paths = {}
+	var saved_levels = data.get("skill_levels", {})
+	if saved_levels is Dictionary:
+		for skill_id in saved_levels:
+			if not SkillTree.node(class_id, str(skill_id)).is_empty():
+				var most: int = SkillTree.max_level(class_id, str(skill_id))
+				skill_levels[str(skill_id)] = clampi(int(saved_levels[skill_id]), 0, most)
+	var saved_paths = data.get("skill_paths", {})
+	if saved_paths is Dictionary:
+		for skill_id in saved_paths:
+			if SkillTree.paths(class_id, str(skill_id)).has(str(saved_paths[skill_id])):
+				skill_paths[str(skill_id)] = str(saved_paths[skill_id])
+	if int(data.get("version", 1)) < SKILL_TREE_VERSION:
+		for skill_id in SkillTree.skill_ids(class_id):
+			var node: Dictionary = SkillTree.node(class_id, skill_id)
+			var was_free: bool = not node.get("passive", false) and not node.has("given")
+			if was_free and level >= SkillTree.unlock_level(class_id, skill_id):
+				skill_levels[skill_id] = maxi(1, int(skill_levels.get(skill_id, 0)))
+	if SkillTree.free_points(self) < 0:
+		SkillTree.reset(self)
 
 
 ## The class's starting gear and bag from the data.

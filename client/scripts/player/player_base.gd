@@ -19,6 +19,7 @@ const FloatingText = preload("res://scripts/ui/floating_text.gd")
 const ItemDb = preload("res://scripts/items/item_db.gd")
 const HeroLook = preload("res://scripts/player/hero_look.gd")
 const ClassDb = preload("res://scripts/player/class_db.gd")
+const SkillTree = preload("res://scripts/player/skill_tree.gd")
 const Leveling = preload("res://scripts/player/leveling.gd")
 const HitSpark = preload("res://scripts/combat/hit_spark.gd")
 const TargetMarker = preload("res://scripts/combat/target_marker.gd")
@@ -149,6 +150,8 @@ func gain_xp(amount: int, factor: float = 1.0) -> void:
 		_say("Level up! You are now level %d." % stats.level, LEVEL_COLOR)
 		Burst.spawn(self, Vector2(0, -40), LEVEL_COLOR, 40, 220.0)
 		_say("%d stat points to spend: open STATS (C)." % stats.free_points(), LEVEL_COLOR)
+		if stats.skill_points() > 0:
+			_say("%d skill points to spend: open SKILLS (K)." % stats.skill_points(), LEVEL_COLOR)
 		_announce(stats.record.check(stats.level))
 		_quests_changed()  # quests that waited for this level open now
 		_quest_progress(_level_goals_reached(stats.level - levels_gained))
@@ -592,6 +595,15 @@ func class_skills() -> Array:
 	return ClassDb.skills(stats.class_id)
 
 
+## A skill as this hero has it: skills.json's numbers, made stronger by its
+## level in the skill tree and changed by the path it took (skill_tree.gd).
+## Classes without a tree use skills.json as it is.
+func skill_entry(skill_id: String) -> Dictionary:
+	if SkillTree.node(stats.class_id, skill_id).is_empty():
+		return skills_data()[skill_id].duplicate()
+	return SkillTree.entry(stats, skill_id)
+
+
 ## "a Mage", "a Warrior or an Archer": who may wear an item.
 func _classes_text(item_id: String) -> String:
 	var names := PackedStringArray()
@@ -728,13 +740,71 @@ func _read_book(index: int, item: Dictionary) -> void:
 	elif stats.level < needed_level:
 		_say("Reach level %d to learn %s." % [needed_level, skill["name"]], WARNING_COLOR)
 	else:
+		var bought: bool = SkillTree.level(stats, skill_id) > 0  # learned with a point
 		stats.take_from_bag(index)
 		stats.learn_skill(skill_id)
 		FloatingText.spawn(self, "NEW SKILL!", LEVEL_COLOR, 120.0, 30)
 		_sfx("levelup")
-		_say("You learned %s!" % skill["name"], LEVEL_COLOR)
+		if bought:
+			_say("The book teaches %s: your skill point comes back." % skill["name"], LEVEL_COLOR)
+		else:
+			_say("You learned %s!" % skill["name"], LEVEL_COLOR)
 		_announce(_count("books_read"))
 		_progress_changed()
+
+
+# --- the skill tree (skill_tree.gd; the Archer's)
+
+
+## One skill point into a skill: learned (Lv1), or one level higher.
+func raise_skill(skill_id: String) -> void:
+	var problem: String = SkillTree.raise(stats, skill_id)
+	if problem != "":
+		_say(problem, WARNING_COLOR)
+		return
+	var skill_name: String = SkillTree.info(stats.class_id, skill_id).get("name", skill_id)
+	var now: int = SkillTree.level(stats, skill_id)
+	FloatingText.spawn(self, "SKILL UP!", LEVEL_COLOR, 120.0, 26)
+	_sfx("levelup")
+	if now > 1:
+		_say("%s is now Lv%d." % [skill_name, now], LEVEL_COLOR)
+	else:
+		_say("You learned %s!" % skill_name, LEVEL_COLOR)
+	if SkillTree.path_level(stats.class_id, skill_id) == now and now > 0:
+		_say("%s can take a path now: open SKILLS." % skill_name, QUEST_COLOR)
+	_announce(_count("skill_ups"))
+	_limits_changed()
+	_progress_changed()
+
+
+## A path for a skill of the tree: [skill id, path id] (one choice, until a reset).
+func choose_skill_path(choice: Array) -> void:
+	var problem: String = SkillTree.choose(stats, String(choice[0]), String(choice[1]))
+	if problem != "":
+		_say(problem, WARNING_COLOR)
+		return
+	var path: Dictionary = SkillTree.paths(stats.class_id, String(choice[0]))[String(choice[1])]
+	FloatingText.spawn(self, String(path["name"]).to_upper() + "!", LEVEL_COLOR, 120.0, 26)
+	_sfx("levelup")
+	_say("%s: %s" % [path["name"], path["text"]], LEVEL_COLOR)
+	_progress_changed()
+
+
+## Every skill point back and every path cleared, for the same gold as a stat
+## reset (free below level 10).
+func reset_skills(_unused: Variant = null) -> void:
+	if SkillTree.points_spent(stats) == 0 and stats.skill_paths.is_empty():
+		_say("There are no skill points to give back.", WARNING_COLOR)
+		return
+	var cost: int = stats.reset_cost()
+	if stats.gold < cost:
+		_say("A skill reset costs %d gold." % cost, WARNING_COLOR)
+		return
+	stats.gold -= cost
+	SkillTree.reset(stats)
+	_say("Every skill point is free to spend again.", LEVEL_COLOR)
+	_limits_changed()
+	_progress_changed()
 
 
 ## M5: an upgrade for gold (ItemDb.upgrade_step), with a stone if use_stone

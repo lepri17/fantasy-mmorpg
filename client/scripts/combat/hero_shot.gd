@@ -28,6 +28,10 @@ var blast_radius: float = 0.0
 ## The hero's cast it belongs to: shots of one cast (Multi Shot's arrows) hit
 ## each enemy only once between them (player.gd _strike).
 var cast: int = 0
+## Extra damage on elites and bosses (0.5 = +50%), and a status put on what it
+## hits ({"effect", "seconds"}): the Archer's Heartseeker (player.gd shot_hit).
+var elite_bonus: float = 0.0
+var status: Dictionary = {}
 
 var _travelled: float = 0.0
 var _hit: Array = []

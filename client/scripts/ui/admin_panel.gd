@@ -252,6 +252,8 @@ func _set_level(target: int) -> void:
 	p.stats.xp = 0
 	p.stats.stat_points = {}
 	p.stats.learned_skills = []
+	p.stats.skill_levels = {}  # the skill tree's points follow the new level
+	p.stats.skill_paths = {}
 	# Refresh HP and stats.
 	p.max_hp = p.stats.max_hp()
 	p.hp = p.max_hp

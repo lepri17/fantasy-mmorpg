@@ -233,6 +233,8 @@ func _check_archer(player, hud) -> void:
 		line[0].hp < before[0] and line[1].hp < before[1],
 		"Piercing Arrow flies through both slimes in a line"
 	)
+	player.raise_skill("bow_mastery")  # the skill tree: Eagle Eye takes a point, after Bow Mastery
+	player.raise_skill("eagle_eye")
 	_ready_to_cast(player)
 	player.use_skill("eagle_eye")
 	t._check(is_equal_approx(player.get("_crit_bonus"), 0.25), "Eagle Eye: +25% crit for a while")
