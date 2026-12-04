@@ -3,6 +3,7 @@ extends Control
 ## monsters (red; bosses bigger and purple), townspeople (yellow) and portals
 ## (blue). Redrawn ten times a second.
 
+const Scope = preload("res://scripts/scope.gd")
 const UiStyle := preload("res://scripts/ui/ui_style.gd")
 const PADDING := 8.0
 ## [group, colour, dot radius], drawn in this order (the warrior last, on top).
@@ -36,7 +37,7 @@ func _process(delta: float) -> void:
 ## Every dot to draw now: [position on the minimap, colour, radius].
 func markers() -> Array:
 	var dots: Array = []
-	var map: Node = get_tree().get_first_node_in_group("maps")
+	var map: Node = Scope.first(self, "maps")
 	if map == null:
 		return dots
 	var bounds: Rect2 = map.call("bounds")
@@ -46,7 +47,7 @@ func markers() -> Array:
 	var zoom: float = minf(inner.x / bounds.size.x, inner.y / bounds.size.y)
 	var corner: Vector2 = (size - bounds.size * zoom) / 2.0
 	for marker in MARKERS:
-		for node in get_tree().get_nodes_in_group(marker[0]):
+		for node in Scope.nodes(self, marker[0]):
 			if node is Node2D and not node.get("is_dead"):
 				var spot: Vector2 = corner + (node.global_position - bounds.position) * zoom
 				dots.append([spot, marker[1], marker[2]])

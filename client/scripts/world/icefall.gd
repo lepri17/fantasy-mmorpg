@@ -4,6 +4,7 @@ extends Node2D
 ## in it, an icicle falls near him every so often: a circle warns where, then
 ## it shatters (icicle.gd). On the ground: a frosty haze with glints of ice.
 
+const Scope = preload("res://scripts/scope.gd")
 const Telegraph := preload("res://scripts/combat/telegraph.gd")
 const Icicle := preload("res://scripts/combat/icicle.gd")
 const WARNING := 0.8
@@ -43,7 +44,7 @@ func _process(delta: float) -> void:
 
 ## The hero under the icicles, if one is.
 func hero_under() -> Node2D:
-	for hero in get_tree().get_nodes_in_group("heroes"):
+	for hero in Scope.nodes(self, "heroes"):
 		if not hero.get("is_dead") and area.has_point(hero.global_position):
 			return hero
 	return null

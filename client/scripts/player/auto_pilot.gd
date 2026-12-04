@@ -4,6 +4,7 @@ extends RefCounted
 ## physics step; auto hunt also attacks and uses the skills that fit.
 ## Moving by hand always wins; it also ends a walk.
 
+const Scope = preload("res://scripts/scope.gd")
 const QuestLog := preload("res://scripts/player/quest_log.gd")
 const MapGuide := preload("res://scripts/maps/map_guide.gd")
 ## How far from where AUTO was turned on the hero goes hunting.
@@ -207,7 +208,7 @@ func _pick_target() -> Node2D:
 func _nearest_loot() -> Node2D:
 	var best: Node2D = null
 	var best_distance: float = LOOT_RADIUS
-	for pickup in hero.get_tree().get_nodes_in_group("pickups"):
+	for pickup in Scope.nodes(hero, "pickups"):
 		var distance: float = pickup.global_position.distance_to(hero.global_position)
 		if distance < best_distance and not pickup.is_queued_for_deletion():
 			best = pickup
@@ -219,7 +220,7 @@ func _walk() -> Vector2:
 	var here: String = hero.stats.map_id
 	if here != walk_goal["map"]:
 		var next: String = MapGuide.next_map(here, walk_goal["map"])
-		for portal in hero.get_tree().get_nodes_in_group("portals"):
+		for portal in Scope.nodes(hero, "portals"):
 			if portal.get("to_map") == next:
 				return _go(portal.global_position)
 		stop()
@@ -238,7 +239,7 @@ func _walk() -> Vector2:
 
 ## Stands in front of the townsperson, then the walk is over.
 func _walk_to_npc(npc_id: String) -> Vector2:
-	for npc in hero.get_tree().get_nodes_in_group("npcs"):
+	for npc in Scope.nodes(hero, "npcs"):
 		if npc.get("npc_id") == npc_id:
 			var spot: Vector2 = npc.global_position + Vector2(0, 70)
 			if hero.global_position.distance_to(spot) > ARRIVE:

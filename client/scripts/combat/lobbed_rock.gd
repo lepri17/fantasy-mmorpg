@@ -4,6 +4,7 @@ extends Node2D
 ## and when it lands it hits whoever is still in that circle. Once thrown it
 ## lands even if the imp is gone.
 
+const Scope = preload("res://scripts/scope.gd")
 const CombatRules := preload("res://scripts/combat/combat_rules.gd")
 const Burst := preload("res://scripts/combat/burst.gd")
 const ROCK := Color(0.55, 0.51, 0.48)
@@ -35,7 +36,7 @@ func _process(delta: float) -> void:
 func _land() -> void:
 	set_process(false)
 	Burst.spawn(get_parent(), position, ROCK_LIGHT, 12, 110.0)
-	for hero in get_tree().get_nodes_in_group("heroes"):
+	for hero in Scope.nodes(self, "heroes"):
 		if hero.get("is_dead") or hero.global_position.distance_to(global_position) > radius:
 			continue
 		var stats = hero.get("stats")

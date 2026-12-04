@@ -10,6 +10,7 @@ extends Node
 ## the boss itself is made only while the hero is in its map. game.gd makes
 ## this node and calls map_arrived() each time a map comes in.
 
+const Scope = preload("res://scripts/scope.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const Burst := preload("res://scripts/combat/burst.gd")
 const SLIME_SCENE_PATH := "res://scenes/enemies/slime.tscn"
@@ -152,7 +153,7 @@ func _rest(id: String) -> void:
 
 
 func _tell(title: String, subtitle: String) -> void:
-	get_tree().call_group("hud", "show_banner", title, subtitle)
+	Scope.call_group(self, "hud", "show_banner", [title, subtitle])
 
 
 func _roam(id: String) -> Dictionary:

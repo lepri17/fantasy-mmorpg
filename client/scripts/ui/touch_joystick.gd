@@ -5,6 +5,7 @@ extends Control
 ## A floating stick (settings) starts wherever the thumb goes down on its side
 ## of the screen, lower down and not on a button.
 
+const Scope = preload("res://scripts/scope.gd")
 const ACTION_LEFT := "move_left"
 const ACTION_RIGHT := "move_right"
 const ACTION_UP := "move_up"
@@ -75,7 +76,7 @@ func _accepts(point: Vector2) -> bool:
 	var left_side: bool = _home_center().x < screen.x / 2.0
 	if (point.x < screen.x / 2.0) != left_side or point.y < screen.y * 0.3:
 		return false
-	for button in get_tree().get_nodes_in_group("action_buttons"):
+	for button in Scope.nodes(self, "action_buttons"):
 		if button.get("action") == "attack" and not button.visible:
 			return false
 		if button.visible and button.get_global_rect().has_point(point):

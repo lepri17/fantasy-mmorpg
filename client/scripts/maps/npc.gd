@@ -8,6 +8,7 @@ extends StaticBody2D
 ## They do it every few seconds and when the hero comes near, and now and then
 ## say one of their lines ("chatter") in a bubble, so the towns feel alive.
 
+const Scope = preload("res://scripts/scope.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const FRAMES := 8
 const IDLE_FRAMES := 4
@@ -112,7 +113,7 @@ func display_name() -> String:
 ## the hero has one to hand back to them (QuestLog.mark_for). The hero calls
 ## this on the group "npcs" whenever the quests change.
 func refresh_mark() -> void:
-	var hero: Node = get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+	var hero: Node = Scope.first(self, "player") if is_inside_tree() else null
 	var stats = hero.get("stats") if hero != null else null
 	_mark.text = "" if stats == null else stats.quests.mark_for(npc_id, stats, QuestLog.today())
 
@@ -186,17 +187,17 @@ func _make_bubble() -> void:
 
 
 func _hero_near(distance: float) -> bool:
-	var hero: Node2D = get_tree().get_first_node_in_group("player")
+	var hero: Node2D = Scope.first(self, "player")
 	return hero != null and hero.global_position.distance_to(global_position) < distance
 
 
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player"):
-		get_tree().call_group("hud", "set_nearby_npc", self)
+		Scope.call_group(self, "hud", "set_nearby_npc", [self])
 		act()  # a wave, a swing, a glow: they notice you
 		chat()
 
 
 func _on_body_exited(body: Node) -> void:
 	if body.is_in_group("player"):
-		get_tree().call_group("hud", "clear_nearby_npc", self)
+		Scope.call_group(self, "hud", "clear_nearby_npc", [self])

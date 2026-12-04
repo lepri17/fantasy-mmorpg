@@ -3,6 +3,7 @@ extends Area2D
 ## Whoever drops it sets kind ("gold" or "item"), amount, item_id for items,
 ## and lifetime / pickup_delay if they should differ, before adding it.
 
+const Scope = preload("res://scripts/scope.gd")
 const ItemDb := preload("res://scripts/items/item_db.gd")
 const COIN_TEXTURE := preload("res://assets/items/coin.png")
 ## Q7: loot this close to the warrior drifts to him, at this speed.
@@ -128,7 +129,7 @@ func _process(delta: float) -> void:
 func _taker() -> Node2D:
 	if owner_hero != null:
 		return owner_hero if is_instance_valid(owner_hero) else null
-	return get_tree().get_first_node_in_group("player") as Node2D
+	return Scope.first(self, "player") as Node2D
 
 
 func _on_body_entered(body: Node) -> void:

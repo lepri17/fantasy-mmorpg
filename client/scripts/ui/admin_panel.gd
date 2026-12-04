@@ -15,6 +15,7 @@ extends PanelContainer
 
 signal back_pressed
 
+const Scope = preload("res://scripts/scope.gd")
 const UiStyle := preload("res://scripts/ui/ui_style.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const ItemDb := preload("res://scripts/items/item_db.gd")
@@ -151,11 +152,11 @@ func _process(_delta: float) -> void:
 # -- Helpers -----------------------------------------------------------------
 
 func _player() -> Node:
-	return get_tree().get_first_node_in_group("player")
+	return Scope.first(self, "player")
 
 
 func _game() -> Node:
-	return get_tree().get_first_node_in_group("game")
+	return Scope.first(self, "game")
 
 
 func _refresh_level() -> void:
@@ -188,8 +189,15 @@ func _add_qa_tools(stack: VBoxContainer) -> void:
 	section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(section)
 	var watch = _ghost_watch()
+	var game = _game()
+	var where: String = ""
+	if watch != null:
+		where = "\n" + "\n".join(game.ghosts.status_lines())
 	var note := UiStyle.label(
-		"Bots off (SETTINGS > QA bots)" if watch == null else "%d bugs on the page" % watch.open_count(),
+		(
+			"Bots off (SETTINGS > QA bots)" if watch == null
+			else "%d bugs on the page%s" % [watch.open_count(), where]
+		),
 		16, Color(0.85, 0.85, 0.9)
 	)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -211,7 +219,6 @@ func _add_qa_tools(stack: VBoxContainer) -> void:
 			note.text = "Page cleared"
 	))
 	row.add_child(_small_button("BOTS TO LV1", BROWN, func() -> void:
-		var game = _game()
 		if game != null and game.ghosts != null:
 			game.ghosts.reset_heroes()
 			note.text = "Bots start again at level 1"
@@ -421,7 +428,7 @@ func _toggle_god() -> void:
 
 
 func _kill_all() -> void:
-	for mob in get_tree().get_nodes_in_group("enemies"):
+	for mob in Scope.nodes(self, "enemies"):
 		if "hp" in mob:
 			mob.hp = 0
 
@@ -455,7 +462,7 @@ func _toggle_fps() -> void:
 		_fps_label.position = Vector2(10, 10)
 		_fps_label.z_index = 100
 		# Add to the HUD's parent so it's always visible.
-		var hud := get_tree().get_first_node_in_group("hud")
+		var hud := Scope.first(self, "hud")
 		if hud:
 			hud.add_child(_fps_label)
 		else:

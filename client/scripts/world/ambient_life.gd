@@ -10,6 +10,7 @@ extends Node2D
 ## game_map.gd adds it; the trees' sway is its shader (sway.gdshader).
 ## It rolls its own dice, so it does not change the game's luck (or tests').
 
+const Scope = preload("res://scripts/scope.gd")
 const BIRD_PATH := "res://assets/environment/critters/bird_%s.png"
 const BUTTERFLY_PATH := "res://assets/environment/critters/butterfly.png"
 const BUTTERFLY_COLORS := [
@@ -65,7 +66,7 @@ func _process(delta: float) -> void:
 		if _wait_to_populate <= 0.0:
 			_populate()
 		return
-	var hero: Node2D = get_tree().get_first_node_in_group("player")
+	var hero: Node2D = Scope.first(self, "player")
 	for bird in birds:
 		_update_bird(bird, hero, delta)
 	for butterfly in butterflies:

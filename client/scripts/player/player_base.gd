@@ -12,6 +12,7 @@ signal respawned
 ## A line for the message log, such as "+20 EXP" or "Your bag is full."
 signal message(text: String, color: Color)
 
+const Scope = preload("res://scripts/scope.gd")
 const CombatRules = preload("res://scripts/combat/combat_rules.gd")
 const PlayerStats = preload("res://scripts/player/player_stats.gd")
 const SaveFile = preload("res://scripts/player/save_file.gd")
@@ -307,7 +308,7 @@ func travel(map_id: String) -> void:
 	_progress_changed()
 	if is_bot:
 		return
-	get_tree().call_group("game", "change_map", map_id, "default")
+	Scope.call_group(self, "game", "change_map", [map_id, "default"])
 
 
 ## Picks up an entry as it is: gear keeps its rarity, upgrades and options.
@@ -462,7 +463,7 @@ func accept_quest(quest_id: String) -> void:
 	if stats.quests.start(quest_id, stats, QuestLog.today()):
 		_say("New quest: %s." % QuestLog.list[quest_id]["name"], QUEST_COLOR)
 		if not is_bot:
-			get_tree().call_group("game", "spawn_quest_targets")  # its monster, if it lives here
+			Scope.call_group(self, "game", "spawn_quest_targets")  # its monster, if it lives here
 		_quests_changed()
 		_progress_changed()
 
@@ -532,7 +533,9 @@ func _advance() -> void:
 	var new_name: String = ClassDb.display_name(stats.class_id, true)
 	_say("You are now a %s! Got %s." % [new_name, _item_name(info["item"])], QUEST_COLOR)
 	if not is_bot:
-		get_tree().call_group("hud", "show_banner", "You are now a %s!" % new_name, "A new skill opens")
+		Scope.call_group(
+			self, "hud", "show_banner", ["You are now a %s!" % new_name, "A new skill opens"]
+		)
 	Burst.spawn(self, Vector2(0, -24), ClassDb.advanced_color(stats.class_id), 60, 280.0)
 	_sfx("levelup")
 	_limits_changed()
@@ -720,7 +723,7 @@ func _level_goals_reached(old_level: int) -> Array:
 ## Quests changed: the marks over the townspeople ("!" and "?") follow.
 func _quests_changed() -> void:
 	if not is_bot:
-		get_tree().call_group("npcs", "refresh_mark")
+		Scope.call_group(self, "npcs", "refresh_mark")
 
 
 func _npc_name(npc_id: String) -> String:
@@ -895,7 +898,7 @@ func _drop_on_ground(stack: Dictionary) -> void:
 	pickup.position = position + FACING_VECTORS[facing] * DROP_DISTANCE
 	if is_bot:
 		pickup.set("owner_hero", self)  # what a bot drops is not the player's
-	var current_map: Node = get_tree().get_first_node_in_group("maps")
+	var current_map: Node = Scope.first(self, "maps")
 	(current_map if current_map != null else get_parent()).call_deferred("add_child", pickup)
 	_say("Dropped %s." % ItemDb.display_name(stack))
 
@@ -910,4 +913,4 @@ func _item_name(item_id: String) -> String:
 
 func _sfx(sound_name: String) -> void:
 	if not is_bot:
-		get_tree().call_group("sfx", "play", sound_name)
+		Scope.call_group(self, "sfx", "play", [sound_name])

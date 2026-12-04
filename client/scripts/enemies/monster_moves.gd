@@ -24,6 +24,7 @@ extends Node
 ## step() while busy, try_start() when a move could begin; damage_taken() when
 ## hit; on_death() when it dies; reset() when it comes back.
 
+const Scope = preload("res://scripts/scope.gd")
 const Telegraph := preload("res://scripts/combat/telegraph.gd")
 const Burst := preload("res://scripts/combat/burst.gd")
 const LobbedRock := preload("res://scripts/combat/lobbed_rock.gd")
@@ -402,7 +403,7 @@ func _sleep() -> void:
 ## Asleep: wakes when a hero comes close.
 func _watch() -> void:
 	monster.play_move("sleep")  # (nothing else may change its pose while it sleeps)
-	for hero in monster.get_tree().get_nodes_in_group("heroes"):
+	for hero in Scope.nodes(monster, "heroes"):
 		if hero.get("is_dead"):
 			continue
 		var gap: float = hero.global_position.distance_to(monster.global_position)

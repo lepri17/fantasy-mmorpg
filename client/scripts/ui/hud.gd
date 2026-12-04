@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Connects the HUD widgets to the player. Only shows state, decides nothing:
 ## requests from the inventory are passed on to the player.
 
+const Scope = preload("res://scripts/scope.gd")
 const UpgradePanel := preload("res://scripts/ui/upgrade_panel.gd")
 const ACTION_INVENTORY := "inventory"
 ## The quest tracker at the top right: two short lines, the quest to do now
@@ -124,7 +125,7 @@ func _ready() -> void:
 	_inventory.connect("upgrade_requested", _open_upgrade)
 	_character.connect("close_requested", toggle_character)
 	_character.connect("request", _on_character_request)
-	_player = get_tree().get_first_node_in_group("player")
+	_player = Scope.first(self, "player")
 	if _player == null:
 		push_warning("Hud: no node in group 'player'")
 		return
@@ -160,7 +161,7 @@ func _apply_class(stats) -> void:
 	UiStyle.resource_short = info["resource_short"]
 	var class_text: String = ClassDb.display_name(stats.class_id, stats.advanced)
 	_panel.set_identity(class_text, ClassDb.resource_color(stats.class_id))
-	for button in get_tree().get_nodes_in_group(ACTION_BUTTONS_GROUP):
+	for button in Scope.nodes(self, ACTION_BUTTONS_GROUP):
 		var action: String = button.get("action")
 		if not action.begins_with("skill"):
 			continue
@@ -258,7 +259,7 @@ func _show_window(window: Control, open: bool) -> void:
 		_upgrade.hide()  # the upgrade window goes with the bag
 	get_tree().paused = open and window == _menu
 	_refresh_windows()
-	get_tree().call_group(ACTION_BUTTONS_GROUP, "set_visible", not open)
+	Scope.call_group(self, ACTION_BUTTONS_GROUP, "set_visible", [not open])
 	_update_talk_button()
 
 
@@ -306,13 +307,13 @@ func _on_menu_request(method: String) -> void:
 			if _menu.visible:
 				toggle_menu()
 		"settings_changed":
-			get_tree().call_group("touch_controls", "apply_settings")
-			get_tree().call_group("game", "refresh_ambience")
+			Scope.call_group(self, "touch_controls", "apply_settings")
+			Scope.call_group(self, "game", "refresh_ambience")
 			UiStyle.apply_text_scale(self)
 			_refresh_windows()
 		"edit_buttons":
 			_show_window(null, false)
-			get_tree().call_group("touch_controls", "start_editing")
+			Scope.call_group(self, "touch_controls", "start_editing")
 		"change_hero":
 			_player.call("_progress_changed")
 			_show_window(null, false)
@@ -335,7 +336,7 @@ func _update_dps() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or _menu == null:
 		return
-	var touch: Node = get_tree().get_first_node_in_group("touch_controls")
+	var touch: Node = Scope.first(self, "touch_controls")
 	if touch != null and touch.get("editing") == true:
 		touch.call("stop_editing")
 	elif not _menu.visible and _windows().any(func(window) -> bool: return window.visible):
@@ -473,7 +474,7 @@ func _on_character_request(method: String, argument: Variant) -> void:
 ## when they would do nothing, and show what opens them ("Lv3", "BOOK").
 func _update_action_buttons() -> void:
 	var stats = _player.get("stats")
-	for button in get_tree().get_nodes_in_group(ACTION_BUTTONS_GROUP):
+	for button in Scope.nodes(self, ACTION_BUTTONS_GROUP):
 		var action: String = button.get("action")
 		if action == "use_potion":
 			button.set("badge", str(stats.potions))
@@ -617,7 +618,7 @@ func _on_player_respawned() -> void:
 
 
 func _on_town_pressed() -> void:
-	get_tree().call_group("game", "return_to_town")
+	Scope.call_group(self, "game", "return_to_town")
 
 
 func _build_town_windows() -> void:
@@ -677,7 +678,7 @@ static func _place(control: Control, preset: int, rect: Rect2) -> void:
 ## C9: a wide health bar at the top while a boss is near.
 func _update_boss_bar() -> void:
 	var shown: Node2D = null
-	for boss in get_tree().get_nodes_in_group("bosses"):
+	for boss in Scope.nodes(self, "bosses"):
 		var near: bool = boss.global_position.distance_to(_player.global_position) < BOSS_VIEW
 		if not boss.get("is_dead") and near and boss.is_in_group("enemies"):
 			shown = boss  # (not while it sleeps as a statue: a surprise)

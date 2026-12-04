@@ -2,6 +2,7 @@ extends Area2D
 ## A glowing swirl that takes the warrior to another map when he walks in.
 ## The name of the place it leads to floats above it.
 
+const Scope = preload("res://scripts/scope.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const SWIRL := Color(0.55, 0.85, 1.0)
 const RINGS := 3
@@ -52,4 +53,4 @@ func _on_body_entered(body: Node) -> void:
 	if _armed_in > 0.0:
 		return
 	if body.is_in_group("player") and not body.get("is_dead"):
-		get_tree().call_group("game", "change_map", to_map, to_spawn)
+		Scope.call_group(self, "game", "change_map", [to_map, to_spawn])

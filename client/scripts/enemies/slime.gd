@@ -6,6 +6,7 @@ extends CharacterBody2D
 ## Every kind of slime is this scene with a different monster_id; the numbers
 ## come from res://data/monsters.json.
 
+const Scope = preload("res://scripts/scope.gd")
 const FloatingText = preload("res://scripts/ui/floating_text.gd")
 const GameData = preload("res://scripts/data/game_data.gd")
 const CombatRules = preload("res://scripts/combat/combat_rules.gd")
@@ -304,7 +305,7 @@ func _push(from_position: Vector2, knockback: float) -> Vector2:
 ## The warrior, if the slime should be chasing him right now. Otherwise null.
 func _chase_target() -> Node2D:
 	if _player == null:
-		_player = get_tree().get_first_node_in_group("player") as Node2D
+		_player = Scope.first(self, "player") as Node2D
 	var distance_from_home: float = global_position.distance_to(_spawn_position)
 	if distance_from_home > LEASH_RADIUS:
 		_is_returning = true
@@ -323,7 +324,7 @@ func _chase_target() -> Node2D:
 func _nearest_hero(reach: float) -> Node2D:
 	var best: Node2D = null
 	var best_distance: float = reach
-	for hero in get_tree().get_nodes_in_group("heroes"):
+	for hero in Scope.nodes(self, "heroes"):
 		if hero.get("is_dead"):
 			continue
 		var distance: float = hero.global_position.distance_to(global_position)
@@ -345,7 +346,7 @@ func _killer() -> Node2D:
 				best_damage = int(_threat[attacker])
 	if best == null:
 		if _player == null:
-			_player = get_tree().get_first_node_in_group("player") as Node2D
+			_player = Scope.first(self, "player") as Node2D
 		best = _player
 	return best
 
@@ -693,7 +694,7 @@ func _die() -> void:
 				_drop("item", 1, drop["item"])
 	_maybe_drop_gear()
 	if not boss.is_empty():
-		get_tree().call_group("hud", "show_banner", "%s is defeated!" % display_name, "")
+		Scope.call_group(self, "hud", "show_banner", ["%s is defeated!" % display_name, ""])
 		Burst.spawn(get_parent(), position, Color(1.0, 0.86, 0.4), 60, 280.0)
 	if not respawns:
 		await _wait(1.0)

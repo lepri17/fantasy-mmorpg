@@ -5,7 +5,8 @@ extends Node2D
 ## "invasion" in maps.json, monsters invade at set minutes of the clock. The
 ## bosses roam, and are not always there (roaming_bosses.gd).
 
-const GhostPlayers = preload("res://scripts/bots/ghost_players.gd")
+const Scope = preload("res://scripts/scope.gd")
+const GhostWorlds = preload("res://scripts/bots/ghost_worlds.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Language = preload("res://scripts/i18n/language.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
@@ -36,7 +37,7 @@ var map = null
 var bosses = null
 ## The random events in the hunting maps (map_events.gd).
 var events = null
-## The ghost players (QA bots in this world), or null when they are off.
+## The ghost players (QA bots, each in its own game), or null when not here.
 var ghosts = null
 var _invasion_check: float = 0.0
 var _sky_check: float = 0.0
@@ -69,9 +70,9 @@ func _ready() -> void:
 	events.name = "MapEvents"
 	add_child(events)
 	events.setup(self, _player)
-	if GhostPlayers.allowed(get_tree()):
-		ghosts = GhostPlayers.new()
-		ghosts.name = "GhostPlayers"
+	if GhostWorlds.allowed(self):
+		ghosts = GhostWorlds.new()
+		ghosts.name = "GhostWorlds"
 		add_child(ghosts)
 		ghosts.setup(self)
 	map = _world.get_node("Map")
@@ -98,7 +99,7 @@ func _process(delta: float) -> void:
 	if window != "" and window != _invaded_window:
 		_invaded_window = window
 		start_invasion()
-	elif window == "" and not get_tree().get_nodes_in_group(INVADERS).is_empty():
+	elif window == "" and not Scope.nodes(self, INVADERS).is_empty():
 		end_invasion()
 
 
@@ -133,7 +134,7 @@ func start_invasion() -> void:
 
 
 func end_invasion() -> void:
-	for invader in get_tree().get_nodes_in_group(INVADERS):
+	for invader in Scope.nodes(self, INVADERS):
 		if not invader.get("is_dead"):
 			invader.queue_free()
 	_hud.call("show_banner", "The invaders ran off", "")
@@ -264,8 +265,6 @@ func _build_sky() -> void:
 
 func _arrive(point: Vector2) -> void:
 	_player.call("enter_map", map.map_id, point, map.spawn_point("default"), map.bounds())
-	if ghosts != null:
-		ghosts.map_changed()  # they come along
 	_fade_in()
 	_play_music(_maps()[map.map_id].get("music", ""))
 	_play_ambience(_maps()[map.map_id].get("ambience", ""))
@@ -286,7 +285,7 @@ func _arrive(point: Vector2) -> void:
 func spawn_quest_targets() -> void:
 	if map == null:
 		return
-	var here: Array = get_tree().get_nodes_in_group("enemies")
+	var here: Array = Scope.nodes(self, "enemies")
 	for entry in _player.stats.quests.spawns_in(map.map_id, _player.stats):
 		var made: bool = here.any(
 			func(enemy) -> bool:

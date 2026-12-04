@@ -11,6 +11,7 @@ extends Node
 ## game.gd makes this node and calls map_arrived() on each new map; leaving the
 ## map ends the event.
 
+const Scope = preload("res://scripts/scope.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const Chest := preload("res://scripts/world/chest.gd")
 const Burst := preload("res://scripts/combat/burst.gd")
@@ -71,7 +72,7 @@ func huntable() -> bool:
 
 ## The map's own monsters out now (not bosses, nor those an event brought).
 func prey() -> Array:
-	return get_tree().get_nodes_in_group("enemies").filter(
+	return Scope.nodes(self, "enemies").filter(
 		func(enemy) -> bool:
 			return (
 				not enemy.get("is_dead")
@@ -233,7 +234,7 @@ func _pick() -> String:
 
 
 func _tell(title: String, subtitle: String) -> void:
-	get_tree().call_group("hud", "show_banner", title, subtitle)
+	Scope.call_group(self, "hud", "show_banner", [title, subtitle])
 
 
 func _roll(span: Array) -> float:

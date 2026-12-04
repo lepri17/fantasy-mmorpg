@@ -6,6 +6,7 @@ extends PanelContainer
 signal close_requested
 signal request(method: String, argument: Variant)
 
+const Scope = preload("res://scripts/scope.gd")
 const UiStyle := preload("res://scripts/ui/ui_style.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const OPTION := Color(0.32, 0.22, 0.42)
@@ -72,7 +73,7 @@ func option(text: String) -> Button:
 func _add_travel_options() -> void:
 	var maps: Dictionary = GameData.table("maps")
 	var here: String = maps["town"]
-	var game = get_tree().get_first_node_in_group("game")
+	var game = Scope.first(self, "game")
 	if game != null and game.map != null:
 		here = game.map.map_id  # a guide in any town sends you anywhere but here
 	for map_id in maps["maps"]:

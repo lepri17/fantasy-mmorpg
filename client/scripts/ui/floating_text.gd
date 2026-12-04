@@ -4,6 +4,7 @@ extends RefCounted
 ## Q11: finished labels wait in a pool node (game.gd adds it) and are used
 ## again, instead of a new label for every number.
 
+const Scope = preload("res://scripts/scope.gd")
 const POOL_GROUP := "floating_text_pool"
 ## The pool keeps at most this many labels.
 const POOL_SIZE := 40
@@ -32,7 +33,7 @@ static func spawn(
 
 
 static func _take(parent: Node) -> Label:
-	var pool: Node = parent.get_tree().get_first_node_in_group(POOL_GROUP)
+	var pool: Node = Scope.first(parent, POOL_GROUP)
 	if pool != null and pool.get_child_count() > 0:
 		var label: Label = pool.get_child(pool.get_child_count() - 1)
 		pool.remove_child(label)
@@ -43,7 +44,7 @@ static func _take(parent: Node) -> Label:
 static func _put_back(label: Label) -> void:
 	if not is_instance_valid(label) or not label.is_inside_tree():
 		return
-	var pool: Node = label.get_tree().get_first_node_in_group(POOL_GROUP)
+	var pool: Node = Scope.first(label, POOL_GROUP)
 	if pool == null or pool.get_child_count() >= POOL_SIZE:
 		label.queue_free()
 		return

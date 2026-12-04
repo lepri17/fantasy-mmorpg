@@ -3,6 +3,7 @@ extends Node2D
 ## its warning circle and shatters, hurting and slowing whoever is still in the
 ## circle.
 
+const Scope = preload("res://scripts/scope.gd")
 const CombatRules := preload("res://scripts/combat/combat_rules.gd")
 const Burst := preload("res://scripts/combat/burst.gd")
 const ICE := Color(0.84, 0.94, 1.0)
@@ -29,7 +30,7 @@ func _process(delta: float) -> void:
 func _shatter() -> void:
 	set_process(false)
 	Burst.spawn(get_parent(), position, ICE, 14, 120.0)
-	for hero in get_tree().get_nodes_in_group("heroes"):
+	for hero in Scope.nodes(self, "heroes"):
 		if hero.get("is_dead") or hero.global_position.distance_to(global_position) > radius:
 			continue
 		var stats = hero.get("stats")

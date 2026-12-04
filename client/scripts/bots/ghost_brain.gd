@@ -10,10 +10,12 @@ const SkillTree := preload("res://scripts/player/skill_tree.gd")
 const PlayerStats := preload("res://scripts/player/player_stats.gd")
 const ItemDb := preload("res://scripts/items/item_db.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
+const MapGuide := preload("res://scripts/maps/map_guide.gd")
+const Scope := preload("res://scripts/scope.gd")
 
 const MOVES := ["move_left", "move_right", "move_up", "move_down"]
 const BASE := {
-	"hunt": 48.0, "auto": 20.0, "wander": 18.0, "follow": 3.0, "pause": 3.0, "rest": 0.0,
+	"hunt": 45.0, "auto": 20.0, "wander": 14.0, "explore": 12.0, "pause": 3.0, "rest": 0.0,
 }
 const HUNT_REACH := 700.0
 const HOUSEKEEPING := Vector2(15.0, 35.0)
@@ -41,6 +43,8 @@ var _recent: Array = []
 var _block_left: float = 0.8
 var _block_from: Vector2 = Vector2.ZERO
 var _blocked_in_row: int = 0
+var _map_id: String = ""
+var _exit: Node2D = null
 
 
 func setup(the_hero, the_watch, seed_value: int, bot_number: int) -> void:
@@ -50,8 +54,11 @@ func setup(the_hero, the_watch, seed_value: int, bot_number: int) -> void:
 	rng.seed = seed_value
 
 
-func on_map_changed(_map_id: String, safe: bool) -> void:
-	_safe_map = safe
+## Its own game changed map (it walked out of the last one).
+func on_map_changed(map_id: String) -> void:
+	_map_id = map_id
+	_safe_map = bool(MapGuide.maps().get(map_id, {}).get("safe", false))
+	_exit = null
 	_mode_left = 0.0
 	_path = PackedVector2Array()
 	_path_goal = Vector2.INF
@@ -63,6 +70,9 @@ func tick(delta: float) -> void:
 	if hero.is_dead:
 		_release_all()
 		return
+	if String(hero.stats.map_id) != _map_id:
+		on_map_changed(String(hero.stats.map_id))
+		watch.action(hero, "map", _map_id)
 	_tick_holds(delta)
 	_housekeeping_left -= delta
 	if _housekeeping_left <= 0.0:
@@ -77,8 +87,10 @@ func tick(delta: float) -> void:
 	match mode:
 		"hunt":
 			_hunt(delta)
-		"wander", "follow":
+		"wander":
 			_walk_on(delta)
+		"explore":
+			_explore(delta)
 		"rest":
 			_rest(delta)
 		_:
@@ -89,9 +101,12 @@ func tick(delta: float) -> void:
 
 func _pick() -> String:
 	var weights: Dictionary = BASE.duplicate()
-	if _safe_map or hero.get_tree().get_nodes_in_group("enemies").is_empty():
+	if _safe_map or Scope.nodes(hero, "enemies").is_empty():
 		weights["hunt"] = 0.0
 		weights["auto"] = 0.0
+		weights["explore"] *= 4.0  # nothing to hunt here: go somewhere
+	if hero.hp < hero.max_hp * 0.6:
+		weights["explore"] *= 0.3
 	for choice in weights:
 		weights[choice] *= pow(0.5, _recent.count(choice))  # no long loops of one thing
 	var total: float = 0.0
@@ -124,8 +139,11 @@ func _start(next: String) -> void:
 		"wander":
 			_mode_left = rng.randf_range(8.0, 20.0)
 			_path_goal = _random_spot(hero.global_position, 700.0)
-		"follow":
-			_mode_left = rng.randf_range(5.0, 10.0)
+		"explore":
+			_mode_left = rng.randf_range(60.0, 120.0)
+			_exit = _choose_exit()
+			if _exit == null:
+				_mode_left = 0.0
 		"rest":
 			_mode_left = rng.randf_range(6.0, 12.0)
 		_:
@@ -262,17 +280,58 @@ func _go_to(goal: Vector2, delta: float, near: float = 30.0) -> bool:
 	return false
 
 
-func _walk_on(delta: float) -> void:
-	if mode == "follow":
-		var player: Node2D = hero.get_tree().get_first_node_in_group("player") as Node2D
-		if player == null:
-			_mode_left = 0.0
-			return
-		if hero.global_position.distance_to(player.global_position) < 160.0:
-			_steer(Vector2.ZERO)
-			return
-		_go_to(player.global_position, delta, 140.0)
+## A road out of this map (or a gate) to somewhere it can handle: maps it
+## has not seen yet first, sometimes one a little above its level.
+func _choose_exit() -> Node2D:
+	var counters: Dictionary = hero.stats.record.counters
+	var options: Array = []
+	var weights: Array = []
+	for portal in Scope.nodes(hero, "portals"):
+		var to: String = String(portal.get("to_map"))
+		if to == "" or not MapGuide.maps().has(to):
+			continue
+		var low: int = _min_level(to)
+		if low > int(hero.stats.level) + (3 if rng.randf() < 0.15 else 1):
+			continue
+		var weight: float = 3.0 if not counters.has("visits:" + to) else 1.0
+		if MapGuide.maps()[to].has("dungeon"):
+			weight *= 0.4
+		var to_safe: bool = bool(MapGuide.maps()[to].get("safe", false))
+		if _safe_map:
+			weight *= 0.25 if to_safe else 4.0  # from town, mostly back out to hunt
+		options.append(portal)
+		weights.append(weight)
+	if options.is_empty():
+		return null
+	var total: float = 0.0
+	for weight in weights:
+		total += weight
+	var roll: float = rng.randf() * total
+	for i in options.size():
+		roll -= weights[i]
+		if roll <= 0.0:
+			watch.action(hero, "explore", options[i].get("to_map"))
+			return options[i]
+	return options[0]
+
+
+static func _min_level(map_id: String) -> int:
+	var regex := RegEx.new()
+	regex.compile("[0-9]+")
+	var found: RegExMatch = regex.search(String(MapGuide.maps().get(map_id, {}).get("levels", "")))
+	return int(found.get_string()) if found != null else 1
+
+
+## Walks to the chosen road; stepping on it, its game takes it to the next map.
+func _explore(delta: float) -> void:
+	if _exit == null or not is_instance_valid(_exit):
+		_mode_left = 0.0
 		return
+	if _go_to(_exit.global_position, delta, 4.0):
+		_steer(_exit.global_position - hero.global_position)  # into the road
+
+
+func _walk_on(delta: float) -> void:
 	if _path_goal == Vector2.INF or _go_to(_path_goal, delta, 40.0):
 		_path_goal = _random_spot(hero.global_position, 700.0)
 		if rng.randf() < 0.25 and _open_toward(hero.velocity, 150.0) != Vector2.INF:
@@ -284,7 +343,7 @@ func _walk_on(delta: float) -> void:
 func _target() -> Node2D:
 	var best: Node2D = null
 	var best_distance: float = HUNT_REACH
-	for enemy in hero.get_tree().get_nodes_in_group("enemies"):
+	for enemy in Scope.nodes(hero, "enemies"):
 		if enemy.get("is_dead"):
 			continue
 		var distance: float = enemy.global_position.distance_to(hero.global_position)

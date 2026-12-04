@@ -5,6 +5,7 @@ extends Node
 ## monsters of a run do not come back. Entries per day are counted by the
 ## warrior (player_base.gd enter_dungeon) before the map loads.
 
+const Scope = preload("res://scripts/scope.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const SLIME_SCENE := preload("res://scenes/enemies/slime.tscn")
 const PORTAL_SCENE := preload("res://scenes/maps/portal.tscn")
@@ -75,8 +76,8 @@ func _finish() -> void:
 	cleared = true
 	var map_name: String = get_parent().call("display_name")
 	_banner("%s cleared!" % map_name, "A way out has opened")
-	get_tree().call_group("player", "record_clear", String(get_parent().get("map_id")))
-	get_tree().call_group("player", "dungeon_reward", _rules.get("reward", {}))
+	Scope.call_group(self, "player", "record_clear", [String(get_parent().get("map_id"))])
+	Scope.call_group(self, "player", "dungeon_reward", [_rules.get("reward", {})])
 	var exit: Dictionary = _rules["exit"]
 	var portal: Node2D = PORTAL_SCENE.instantiate()
 	portal.set("to_map", exit["to"])
@@ -86,4 +87,4 @@ func _finish() -> void:
 
 
 func _banner(title: String, subtitle: String) -> void:
-	get_tree().call_group("hud", "show_banner", title, subtitle)
+	Scope.call_group(self, "hud", "show_banner", [title, subtitle])

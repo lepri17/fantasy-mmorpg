@@ -13,6 +13,7 @@ const ItemDb := preload("res://scripts/items/item_db.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const CombatRules := preload("res://scripts/combat/combat_rules.gd")
 const SaveFile := preload("res://scripts/player/save_file.gd")
+const Scope := preload("res://scripts/scope.gd")
 
 const LOG_PATH := "user://logs/godot.log"
 const CHECK_EVERY := 1.0
@@ -134,7 +135,7 @@ func _check_hero(hero, step: float) -> void:
 	if stats.bag.size() > PlayerStats.bag_size:
 		report(hero, "inventory", "high", true, "Bag holds more than it has room for",
 			"At most %d stacks" % PlayerStats.bag_size, "%d stacks" % stats.bag.size())
-	var map = get_tree().get_first_node_in_group("maps")
+	var map = Scope.first(hero, "maps")
 	if map != null and map.has_method("bounds"):
 		var bounds: Rect2 = map.bounds()
 		if bounds.size != Vector2.ZERO and not bounds.grow(96.0).has_point(hero.global_position):

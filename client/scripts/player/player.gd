@@ -46,12 +46,11 @@ var _aura_time: float = 0.0
 
 
 func _ready() -> void:
-	add_to_group("heroes")  # everyone monsters fight: the player and bot heroes
+	add_to_group("heroes")
+	add_to_group("player")  # in its own game (scope.gd), a bot hero is that game's player
 	if is_bot:
 		add_to_group("bot_heroes")
 		_camera.enabled = false
-	else:
-		add_to_group("player")
 	auto.hero = self
 	stats.from_dict(SaveFile.load_from(save_path) if is_bot else SaveFile.load_data())
 	if stats.notice != "":
@@ -655,7 +654,7 @@ func play_sound(sound: String) -> void:
 
 func _alive_enemies() -> Array[Node2D]:
 	var result: Array[Node2D] = []
-	for node in get_tree().get_nodes_in_group("enemies"):
+	for node in Scope.nodes(self, "enemies"):
 		var enemy := node as Node2D
 		if enemy != null and not enemy.get("is_dead"):
 			result.append(enemy)
@@ -880,7 +879,7 @@ func _update_silhouette(delta: float) -> void:
 
 
 func _behind_tree() -> bool:
-	for tree in get_tree().get_nodes_in_group("trees"):
+	for tree in Scope.nodes(self, "trees"):
 		var gap: Vector2 = tree.global_position - global_position
 		var cover: Vector2 = TREE_COVER * tree.scale  # the deep forest has bigger trees
 		if gap.y > 0.0 and gap.y < cover.y and absf(gap.x) < cover.x:

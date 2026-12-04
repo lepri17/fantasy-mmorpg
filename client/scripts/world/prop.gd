@@ -7,6 +7,8 @@ extends Node2D
 ## (a market's wishing fountain).
 
 ## The drawing's ground line: design y 120 of 128, in a 256 px image.
+
+const Scope = preload("res://scripts/scope.gd")
 const GROUND_Y := 240.0
 const SIZE := 256.0
 
@@ -74,9 +76,9 @@ func _make_talkable() -> void:
 
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("player"):
-		get_tree().call_group("hud", "set_nearby_npc", self)
+		Scope.call_group(self, "hud", "set_nearby_npc", [self])
 
 
 func _on_body_exited(body: Node) -> void:
 	if body.is_in_group("player"):
-		get_tree().call_group("hud", "clear_nearby_npc", self)
+		Scope.call_group(self, "hud", "clear_nearby_npc", [self])
