@@ -13,7 +13,7 @@ const GameData := preload("res://scripts/data/game_data.gd")
 
 const MOVES := ["move_left", "move_right", "move_up", "move_down"]
 const BASE := {
-	"hunt": 45.0, "auto": 18.0, "wander": 16.0, "follow": 12.0, "pause": 4.0, "rest": 0.0,
+	"hunt": 48.0, "auto": 20.0, "wander": 18.0, "follow": 3.0, "pause": 3.0, "rest": 0.0,
 }
 const HUNT_REACH := 700.0
 const HOUSEKEEPING := Vector2(15.0, 35.0)
@@ -25,6 +25,8 @@ var rng := RandomNumberGenerator.new()
 var mode: String = ""
 ## True while the brain holds a direction: the watch's stuck check uses it.
 var wants_to_move: bool = false
+## How many times it found itself walking into something (for tests).
+var blocked_count: int = 0
 
 var _mode_left: float = 0.0
 var _safe_map: bool = false
@@ -36,6 +38,9 @@ var _path_index: int = 0
 var _path_goal: Vector2 = Vector2.INF
 var _path_age: float = 0.0
 var _recent: Array = []
+var _block_left: float = 0.8
+var _block_from: Vector2 = Vector2.ZERO
+var _blocked_in_row: int = 0
 
 
 func setup(the_hero, the_watch, seed_value: int, bot_number: int) -> void:
@@ -53,6 +58,8 @@ func on_map_changed(_map_id: String, safe: bool) -> void:
 
 
 func tick(delta: float) -> void:
+	if not hero.is_physics_processing():
+		return  # between maps: the hero waits to be placed, so the brain waits too
 	if hero.is_dead:
 		_release_all()
 		return
@@ -63,6 +70,7 @@ func tick(delta: float) -> void:
 		_housekeeping()
 	if hero.hp < hero.max_hp * 0.3 and mode != "rest":
 		_start("rest")
+	_check_blocked(delta)
 	_mode_left -= delta
 	if _mode_left <= 0.0:
 		_start(_pick())
@@ -117,7 +125,7 @@ func _start(next: String) -> void:
 			_mode_left = rng.randf_range(8.0, 20.0)
 			_path_goal = _random_spot(hero.global_position, 700.0)
 		"follow":
-			_mode_left = rng.randf_range(10.0, 25.0)
+			_mode_left = rng.randf_range(5.0, 10.0)
 		"rest":
 			_mode_left = rng.randf_range(6.0, 12.0)
 		_:
@@ -161,6 +169,55 @@ func _steer(direction: Vector2) -> void:
 		hero.controls.press("move_down", direction.y)
 
 
+## Walking but not moving (a wall, a tree, a corner): drop the route, step
+## aside and pick another; after three in a row, do something else.
+func _check_blocked(delta: float) -> void:
+	_block_left -= delta
+	if _block_left > 0.0:
+		return
+	_block_left = 0.8
+	var moved: float = hero.global_position.distance_to(_block_from)
+	_block_from = hero.global_position
+	if not wants_to_move or hero.statuses.is_active("stun") or moved > 8.0:
+		_blocked_in_row = 0
+		return
+	_blocked_in_row += 1
+	blocked_count += 1
+	watch.action(hero, "blocked", _blocked_in_row)
+	_path = PackedVector2Array()
+	_path_goal = Vector2.INF
+	var side: Vector2 = _open_toward(Vector2.from_angle(rng.randf() * TAU), 120.0)
+	if side != Vector2.INF:
+		_steer(side - hero.global_position)
+	if _blocked_in_row >= 3:
+		_blocked_in_row = 0
+		_mode_left = 0.0
+
+
+## A walkable point about `reach` away in that direction, or INF when a wall
+## or the map's edge is in the way (so the bot does not walk into it).
+func _open_toward(direction: Vector2, reach: float) -> Vector2:
+	if direction.length() < 0.01:
+		return Vector2.INF
+	var wanted: Vector2 = hero.global_position + direction.normalized() * reach
+	var point: Vector2 = NavigationServer2D.map_get_closest_point(_nav(), wanted)
+	if point.distance_to(wanted) > reach * 0.35:
+		return Vector2.INF
+	return point
+
+
+## Moves away from a threat on open ground: straight back, or to a side, or
+## stands its ground when cornered.
+func _back_off(threat: Vector2, delta: float) -> void:
+	var away: Vector2 = hero.global_position - threat
+	for direction in [away, away.rotated(PI / 3.0), away.rotated(-PI / 3.0), away.orthogonal()]:
+		var spot: Vector2 = _open_toward(direction, 160.0)
+		if spot != Vector2.INF:
+			_go_to(spot, delta, 20.0)
+			return
+	_steer(Vector2.ZERO)
+
+
 func _release_moves() -> void:
 	for action in MOVES:
 		hero.controls.release(action)
@@ -195,7 +252,10 @@ func _go_to(goal: Vector2, delta: float, near: float = 30.0) -> bool:
 		_path_goal = goal
 		_path_age = 0.0
 		_path_index = 0
-	while _path_index < _path.size() and hero.global_position.distance_to(_path[_path_index]) < 14.0:
+		if _path.is_empty():
+			_steer(Vector2.ZERO)  # no way there: never a straight line into a wall
+			return true
+	while _path_index < _path.size() and hero.global_position.distance_to(_path[_path_index]) < 24.0:
 		_path_index += 1
 	var aim: Vector2 = _path[_path_index] if _path_index < _path.size() else goal
 	_steer(aim - hero.global_position)
@@ -215,7 +275,7 @@ func _walk_on(delta: float) -> void:
 		return
 	if _path_goal == Vector2.INF or _go_to(_path_goal, delta, 40.0):
 		_path_goal = _random_spot(hero.global_position, 700.0)
-		if rng.randf() < 0.25:
+		if rng.randf() < 0.25 and _open_toward(hero.velocity, 150.0) != Vector2.INF:
 			_tap("dash")
 
 
@@ -247,7 +307,7 @@ func _hunt(delta: float) -> void:
 		_go_to(target.global_position, delta, 240.0)
 		return
 	if distance < 110.0:
-		_steer(hero.global_position - target.global_position)  # step back
+		_back_off(target.global_position, delta)  # step back, on open ground
 	else:
 		_steer(Vector2.ZERO)
 	_hold("attack", 0.3)
@@ -270,9 +330,12 @@ func _hunt(delta: float) -> void:
 			watch.action(hero, "skill", skill_id)
 	elif roll < 0.82:
 		var side: Vector2 = (hero.global_position - target.global_position).orthogonal()
-		_steer(side * (1.0 if rng.randf() < 0.5 else -1.0))
-		_tap("dash")
-		watch.action(hero, "dash", null)
+		side *= 1.0 if rng.randf() < 0.5 else -1.0
+		var spot: Vector2 = _open_toward(side, 150.0)
+		if spot != Vector2.INF:  # only a dash with room for it
+			_steer(spot - hero.global_position)
+			_tap("dash")
+			watch.action(hero, "dash", null)
 
 
 func _rest(delta: float) -> void:
@@ -283,7 +346,7 @@ func _rest(delta: float) -> void:
 		return
 	var threat: Node2D = _target()
 	if threat != null and threat.global_position.distance_to(hero.global_position) < 320.0:
-		_steer(hero.global_position - threat.global_position)
+		_back_off(threat.global_position, delta)
 	else:
 		_steer(Vector2.ZERO)
 	if hero.hp >= hero.max_hp * 0.8:

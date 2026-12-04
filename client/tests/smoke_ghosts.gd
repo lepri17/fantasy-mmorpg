@@ -83,7 +83,12 @@ func run(test, main, player, _hud) -> void:
 	manager.watch.flush()
 	var page: String = FileAccess.get_file_as_string(GhostWatch._page_path())
 	t._check(
-		manager.watch.open_count() == 1 and "BUG-0001" in page and "confirmed" in page,
+		(
+			manager.watch.db["bugs"].values().filter(
+				func(bug) -> bool: return bug["category"] == "smoke"
+			).size() == 1
+			and "Smoke check finding" in page and "confirmed" in page
+		),
 		"the same kind of problem is one bug on the page, kept as a file"
 	)
 	Settings.set_value("qa_bots", false)

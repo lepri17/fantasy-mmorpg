@@ -235,8 +235,8 @@ func _check_skills() -> void:
 			continue
 		_pending_skills.erase(pending)
 		var hero = pending["hero"]
-		if not is_instance_valid(hero) or hero.is_dead:
-			continue
+		if not is_instance_valid(hero) or hero.is_dead or not hero.is_physics_processing():
+			continue  # gone, dead, or paused for a map change: no verdict
 		var fired: bool = int(hero.stats.record.counters.get("skills_used", 0)) > int(pending["used"])
 		if pending["ready"] and not fired and not hero.statuses.is_active("stun"):
 			report(hero, "skill", "medium", false, "%s did not fire though it was ready" % pending["skill"],
