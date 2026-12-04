@@ -12,6 +12,7 @@ extends "res://scripts/player/player_base.gd"
 const SkyClock = preload("res://scripts/world/sky.gd")
 const AdminPanel = preload("res://scripts/ui/admin_panel.gd")
 const Spells = preload("res://scripts/player/spells.gd")
+const HeroControls = preload("res://scripts/player/hero_controls.gd")
 const AutoPilot = preload("res://scripts/player/auto_pilot.gd")
 const CombatLog = preload("res://scripts/combat/combat_log.gd")
 ## Casts whose targets are remembered (one hit per target per cast).
@@ -28,6 +29,9 @@ void fragment() {
 
 ## Auto hunt and walking to a quest's target (auto_pilot.gd).
 var auto = AutoPilot.new()
+## Where this hero's commands come from (hero_controls.gd): real input for the
+## player, virtual buttons for a bot hero.
+var controls = HeroControls.new()
 ## Damage dealt lately, for the DPS meter and the tests.
 var combat_log = CombatLog.new()
 ## The attack or skill being used now: hits carry its number, and each target
@@ -79,6 +83,7 @@ func _draw() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	controls.begin_step()
 	combat_log.advance(delta)
 	if stats.advanced:
 		_aura_time += delta
@@ -92,7 +97,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_auto_drink(delta)
 	var stunned: bool = statuses.is_active("stun")
-	var direction: Vector2 = Input.get_vector(ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN)
+	var direction: Vector2 = controls.get_vector(ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN)
 	if direction != Vector2.ZERO and not auto.walk_goal.is_empty():
 		auto.walk_goal = {}  # moving by hand ends a walk
 	if stunned:
@@ -139,17 +144,17 @@ func _physics_process(delta: float) -> void:
 		_skill_cooldowns[skill_id] = maxf(0.0, float(_skill_cooldowns[skill_id]) - delta)
 	if stunned:
 		return
-	if Input.is_action_pressed(ACTION_ATTACK) and _attack_ready_in == 0.0:
+	if controls.is_pressed(ACTION_ATTACK) and _attack_ready_in == 0.0:
 		_attack()
 	for skill_id in class_skills():
-		if Input.is_action_just_pressed(skills_data()[skill_id]["action"]):
+		if controls.just_pressed(skills_data()[skill_id]["action"]):
 			if not use_skill(skill_id):
 				_explain_lock(skill_id)
-	if Input.is_action_just_pressed(ACTION_DASH):
+	if controls.just_pressed(ACTION_DASH):
 		dash(direction)
-	if Input.is_action_just_pressed(ACTION_POTION):
+	if controls.just_pressed(ACTION_POTION):
 		use_potion()
-	if Input.is_action_just_pressed(ACTION_AUTO):
+	if controls.just_pressed(ACTION_AUTO):
 		toggle_auto_hunt()
 
 
