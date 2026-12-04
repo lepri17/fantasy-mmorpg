@@ -21,3 +21,8 @@ server.db*
 !client/assets/characters/warrior/warrior_parts.png.import
 !client/assets/characters/mage/mage_parts.png.import
 !client/assets/characters/archer/archer_parts.png.import
+
+# QA bot runs (reports and the read-only game copy)
+qa/output/
+qa/runtime/
+qa/tools/

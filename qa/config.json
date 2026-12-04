@@ -1,0 +1,17 @@
+{
+  "hours": 8,
+  "bots": 3,
+  "seed": 0,
+  "render": "auto",
+  "godot": "",
+  "time_scale": 1.0,
+  "window_size": [640, 360],
+  "freeze_timeout": 120,
+  "finish_grace_seconds": 180,
+  "max_restarts": 25,
+  "resource_sample_seconds": 30,
+  "memory_per_bot_mb_render": 700,
+  "memory_per_bot_mb_headless": 450,
+  "low_memory_mb": 400,
+  "min_disk_mb": 2000
+}
