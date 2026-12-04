@@ -13,6 +13,7 @@ const UiStyle := preload("res://scripts/ui/ui_style.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const Language := preload("res://scripts/i18n/language.gd")
 const Settings := preload("res://scripts/settings.gd")
+const QaAutostart := preload("res://scripts/qa_autostart.gd")
 const MAIN_SCENE := "res://scenes/main.tscn"
 const TEST_NAME := "Tester"
 ## The hero sheets: cell size, and the idle frames in the first row (facing down).
@@ -54,6 +55,13 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 	_build()
 	show_slots()
+	var qa_note: String = QaAutostart.start(get_tree())
+	if qa_note != "":
+		var note: Label = UiStyle.label(qa_note, 13, DIM_TEXT)
+		note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		note.offset_top = -26.0
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		add_child(note)
 
 
 ## The phone's back button: from NEW HERO back to the slots, from the slots out.

@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bug_book  # noqa: E402
 import report  # noqa: E402
 import sandbox  # noqa: E402
 
@@ -53,11 +54,19 @@ BENIGN_ERRORS = [
     "QA self-test",
 ]
 STARTUP_GRACE = 300.0
+BOT_SAVES = QA_DIR / "bot_saves"
+LOCK = QA_DIR / "runtime" / "orchestrator.lock"
+LOG_FILE: list = []  # the run's orchestrator.log, once the run folder exists
 
 
 def log(text: str) -> None:
     stamp = dt.datetime.now().strftime("%H:%M:%S")
-    print(f"[{stamp}] {text}", flush=True)
+    line = f"[{stamp}] {text}"
+    if sys.stdout is not None:  # pythonw (started by the game) has no console
+        print(line, flush=True)
+    if LOG_FILE:
+        with open(LOG_FILE[0], "a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
 
 
 # --- configuration -----------------------------------------------------------------
@@ -75,11 +84,19 @@ def load_config(argv: list[str]) -> dict:
     parser.add_argument("--time-scale", type=float, dest="time_scale")
     parser.add_argument("--freeze-timeout", type=float, dest="freeze_timeout")
     parser.add_argument("--keep-snapshot", action="store_true", dest="keep_snapshot")
+    parser.add_argument("--auto", action="store_true",
+                        help="started by the game: the 'auto' settings of config.json, until the game closes")
+    parser.add_argument("--watch-pid", type=int, dest="watch_pid",
+                        help="stop the bots and write the reports when this process (the game) ends")
+    parser.add_argument("--fresh", action="store_true",
+                        help="forget the bots' saved heroes: each bot starts again as a level 1 Archer")
     parser.add_argument(
         "--selftest", action="store_true",
         help="prove the watchdog: bot 2 crashes on purpose after 90 s, bot 3 hangs after 150 s (first segment only)",
     )
     args = parser.parse_args(argv)
+    if args.auto:
+        config.update(config.get("auto", {}))
     for key, value in vars(args).items():
         if value is not None and value is not False:
             config[key] = value
@@ -201,6 +218,7 @@ def make_snapshot(godot: Path, runtime: Path) -> Path:
         capture_output=True,
         text=True,
         timeout=1800,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     (runtime / "import.log").write_text(result.stdout + result.stderr)
     if not (snapshot / ".godot").exists():
@@ -218,7 +236,7 @@ class Bot:
         self.config = config
         self.seed = int(config["seed"]) + number * 1_000_003
         self.out = run_dir / f"bot_{number}"
-        self.home = runtime / f"bot_{number}_home"
+        self.home = BOT_SAVES / f"bot_{number}"  # kept between runs: the bot's hero goes on
         self.logs = self.out / "logs"
         self.snapshot = snapshot
         self.godot = godot
@@ -256,12 +274,11 @@ class Bot:
             "-s", "res://qa_bot/bot_main.gd", "--",
             "--bot", str(self.number), "--seed", str(self.seed), "--segment", str(self.segment),
             "--minutes", f"{minutes:.2f}", "--out", str(self.out),
-            "--probe", str(CLIENT / "qa_write_probe.tmp"),
+            "--probe", "|".join(str(p) for p in probe_targets()),
             "--time-scale", str(self.config["time_scale"]),
         ]
-        if self.segment > 0:
-            command.append("--resume")
-        elif self.selftest:
+        command.append("--resume")  # load the bot's hero if it has one (else a new level 1 Archer)
+        if self.segment == 0 and self.selftest:
             command += ["--selftest", self.selftest]
         if render and os.name != "nt":
             screen = f"-screen 0 {self.config['window_size'][0]}x{self.config['window_size'][1]}x24"
@@ -276,7 +293,8 @@ class Bot:
         sandbox.grant_bot_folder(self.home)
         command = self.command(minutes, render)
         console = self.logs / f"segment_{self.segment}.console.log"
-        self.process = sandbox.launch(command, env, [self.out, self.home], console)
+        self.process = sandbox.launch(command, env, [self.out, self.home], console,
+                                      low_priority=bool(self.config.get("low_priority", True)))
         self.started = time.time()
         self.state = "running"
         self.segments.append({"segment": self.segment, "started": self.started, "pid": self.process.pid,
@@ -401,6 +419,49 @@ class Bot:
         return entry
 
 
+def probe_targets() -> list[Path]:
+    """Files each bot must fail to create: in the real project and real saves."""
+    targets = [CLIENT / "qa_write_probe.tmp"]
+    for folder in real_save_folders():
+        targets.append(folder / "qa_write_probe.tmp")
+    return targets
+
+
+def take_lock() -> bool:
+    """Only one set of bots at a time (the game may be opened twice)."""
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        pid = int(LOCK.read_text().strip())
+        if pid != os.getpid() and sandbox.process_alive(pid):
+            return False
+    except (OSError, ValueError):
+        pass
+    LOCK.write_text(str(os.getpid()))
+    return True
+
+
+def clean_old_runtime(keep: Path) -> None:
+    """Game copies left behind when the computer was switched off mid-run."""
+    for folder in (QA_DIR / "runtime").glob("2*"):
+        if folder.is_dir() and folder != keep:
+            sandbox.unlock_snapshot(folder)
+            shutil.rmtree(folder, ignore_errors=True)
+
+
+def prune_outputs(keep_runs: int) -> None:
+    runs = sorted((p for p in (QA_DIR / "output").glob("2*") if p.is_dir()), key=lambda p: p.name)
+    for folder in runs[:-keep_runs] if keep_runs > 0 else []:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def refresh_reports(run_dir: Path) -> None:
+    try:
+        report.build(run_dir)
+        bug_book.merge(run_dir)
+    except Exception as error:  # noqa: BLE001 - a report problem must not stop the bots
+        log(f"Report update failed: {error}")
+
+
 # --- the run ----------------------------------------------------------------------------------
 
 
@@ -408,8 +469,19 @@ def run(config: dict) -> Path:
     run_id = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = QA_DIR / "output" / run_id
     runtime = QA_DIR / "runtime" / run_id
+    if not take_lock():
+        print("Another set of QA bots is already running; not starting a second one.")
+        return None
     run_dir.mkdir(parents=True)
     runtime.mkdir(parents=True)
+    LOG_FILE.append(run_dir / "orchestrator.log")
+    clean_old_runtime(runtime)
+    prune_outputs(int(config.get("keep_runs", 0)))
+    if config.get("fresh"):
+        sandbox.unlock_snapshot(BOT_SAVES)
+        shutil.rmtree(BOT_SAVES, ignore_errors=True)
+        log("Fresh start: the bots' saved heroes were removed")
+    watch_pid = config.get("watch_pid")
     godot = find_godot(config)
     render_setting = config["render"]
     render = render_setting == "on" or (
@@ -425,6 +497,8 @@ def run(config: dict) -> Path:
         "sandbox": sandbox.describe(),
         "render": render,
         "started": time.time(),
+        "watch_pid": watch_pid,
+        "until_game_closes": bool(watch_pid),
     }
     resources = check_resources(config, run_dir, render)
     meta["resources"] = resources
@@ -441,6 +515,11 @@ def run(config: dict) -> Path:
         report.build(run_dir)
         raise SystemExit(meta["aborted"])
     hashes_before = protected_hashes()
+    if watch_pid:
+        # The player's own game saves while the bots run: comparing the real
+        # saves would only show the player's progress. Each bot's probe still
+        # proves it cannot write there.
+        hashes_before.pop("real_saves", None)
     snapshot = make_snapshot(godot, runtime)
     bots = [Bot(n, config, run_dir, runtime, snapshot, godot) for n in range(1, int(config["bots"]) + 1)]
     end_time = time.time() + float(config["hours"]) * 3600.0
@@ -448,11 +527,29 @@ def run(config: dict) -> Path:
         bot.start((end_time - time.time()) / 60.0, render)
     resource_samples = []
     next_sample = 0.0
+    next_report = time.time() + float(config.get("report_every_seconds", 600))
     low_memory_reported = False
     try:
         while any(not bot.done for bot in bots):
             time.sleep(2.0)
             now = time.time()
+            if watch_pid and not sandbox.process_alive(int(watch_pid)):
+                log("The game was closed: stopping the bots and writing the reports")
+                for bot in bots:
+                    if bot.process is not None and bot.process.poll() is None:
+                        bot.process.kill()
+                        bot.segments[-1].update({"ended": now, "exit_code": "stopped_game_closed"})
+                    bot.done = True
+                    bot.state = "stopped"
+                break
+            if now >= next_report:
+                next_report = now + float(config.get("report_every_seconds", 600))
+                for bot in bots:
+                    bot.scan_logs()
+                _write(run_dir / "run.json", {**meta, "bots": {
+                    b.number: {"seed": b.seed, "segments": b.segments, "restarts": b.restarts,
+                               "resource_samples": b.samples} for b in bots}})
+                refresh_reports(run_dir)
             for bot in bots:
                 if bot.done:
                     continue
@@ -495,7 +592,7 @@ def run(config: dict) -> Path:
                     log(f"RESOURCES: only {free:.0f} MB memory left")
                     resources["problems"].append(f"Memory fell to {free:.0f} MB during the run.")
                 _write(run_dir / "resources.json", {"samples": resource_samples})
-                _progress(bots, end_time)
+                _progress(bots, end_time, bool(watch_pid))
     finally:
         for bot in bots:
             if bot.process is not None and bot.process.poll() is None:
@@ -517,8 +614,13 @@ def run(config: dict) -> Path:
     if not config.get("keep_snapshot"):
         sandbox.unlock_snapshot(runtime)
         shutil.rmtree(runtime, ignore_errors=True)
-    report.build(run_dir)
-    log(f"Reports: {run_dir / 'QA_REPORT.md'}")
+    refresh_reports(run_dir)
+    log(f"Reports: {run_dir / 'QA_REPORT.md'} and {bug_book.PAGE}")
+    try:
+        if LOCK.read_text().strip() == str(os.getpid()):
+            LOCK.unlink()
+    except OSError:
+        pass
     return run_dir
 
 
@@ -528,7 +630,7 @@ def _write(path: Path, data: dict) -> None:
     tmp.replace(path)
 
 
-def _progress(bots: list, end_time: float) -> None:
+def _progress(bots: list, end_time: float, until_closed: bool = False) -> None:
     parts = []
     for bot in bots:
         status = {}
@@ -538,7 +640,8 @@ def _progress(bots: list, end_time: float) -> None:
             pass
         parts.append(f"bot{bot.number}: {bot.state} Lv{status.get('level', '?')} {status.get('map', '?')} "
                      f"{status.get('behavior', '')}")
-    log(" | ".join(parts) + f" | {max(0, end_time - time.time()) / 60:.0f} min left")
+    left = "until the game closes" if until_closed else f"{max(0, end_time - time.time()) / 60:.0f} min left"
+    log(" | ".join(parts) + " | " + left)
 
 
 def _freeze(bot: Bot, age: float) -> None:

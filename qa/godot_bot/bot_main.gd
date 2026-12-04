@@ -121,13 +121,13 @@ static func _parse(args: PackedStringArray) -> Dictionary:
 
 
 ## The bot must not be able to change the game. It tries to write a file in
-## the game folder it runs from (res://) and, if the orchestrator gives one,
-## in the original project. Both must fail; a file that did get made is the
-## probe's own empty file and is removed at once.
+## the game folder it runs from (res://) and in every path the orchestrator
+## gives (the real project and the real saves, separated by |). All must
+## fail; a file that did get made is the probe's own empty file, removed at once.
 func _probe_sandbox(original: String) -> Dictionary:
 	var targets: Array = [ProjectSettings.globalize_path("res://qa_write_probe.tmp")]
-	if original != "":
-		targets.append(original)
+	for path in original.split("|", false):
+		targets.append(path)
 	var results: Array = []
 	var sandboxed: bool = true
 	for target in targets:

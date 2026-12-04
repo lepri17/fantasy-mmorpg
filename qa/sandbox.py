@@ -73,6 +73,7 @@ def grant_bot_folder(folder: Path) -> None:
             ["icacls", str(folder), "/setintegritylevel", "(OI)(CI)low"],
             capture_output=True,
             text=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         if result.returncode != 0:
             raise SandboxError(f"icacls failed on {folder}: {result.stdout} {result.stderr}")
@@ -148,14 +149,38 @@ class BotProcess:
         return _linux_group_usage(self._popen.pid)
 
 
-def launch(command: list[str], env: dict, writable: list[Path], console_log: Path) -> BotProcess:
+def process_alive(pid: int) -> bool:
+    """True while that process runs (the game the bots started with)."""
+    if pid <= 0:
+        return False
+    if IS_WINDOWS:  # pragma: no cover
+        import ctypes
+
+        handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)  # query limited information
+        if not handle:
+            return False
+        code = ctypes.c_ulong()
+        ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code))
+        ctypes.windll.kernel32.CloseHandle(handle)
+        return code.value == 259  # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def launch(command: list[str], env: dict, writable: list[Path], console_log: Path,
+           low_priority: bool = True) -> BotProcess:
     mode = describe()
     if mode == "unavailable":
         raise SandboxError(
             "No sandbox available: on Linux run as root with setpriv, or install bubblewrap (bwrap)."
         )
     if IS_WINDOWS:
-        return BotProcess(win=_WindowsLowProcess(command, env))
+        return BotProcess(win=_WindowsLowProcess(command, env, low_priority))
     if mode == "linux-setpriv-nobody":
         wrapped = [
             "setpriv",
@@ -169,6 +194,8 @@ def launch(command: list[str], env: dict, writable: list[Path], console_log: Pat
         for folder in writable:
             wrapped += ["--bind", str(folder), str(folder)]
         wrapped += ["--die-with-parent", *command]
+    if low_priority and shutil.which("nice"):
+        wrapped = ["nice", "-n", "10", *wrapped]  # the player's game comes first
     handle = open(console_log, "ab")
     popen = subprocess.Popen(
         wrapped,
@@ -276,13 +303,14 @@ if IS_WINDOWS:  # pragma: no cover - only runs on Windows
     _SE_GROUP_INTEGRITY = 0x20
     _CREATE_UNICODE_ENVIRONMENT = 0x00000400
     _CREATE_NEW_PROCESS_GROUP = 0x00000200
+    _BELOW_NORMAL_PRIORITY = 0x00004000
 
     def _check(ok, what):
         if not ok:
             raise SandboxError(f"{what} failed (Windows error {ctypes.get_last_error()})")
 
     class _WindowsLowProcess:
-        def __init__(self, command: list[str], env: dict):
+        def __init__(self, command: list[str], env: dict, low_priority: bool = True):
             token = wintypes.HANDLE()
             _check(
                 _advapi32.OpenProcessToken(_kernel32.GetCurrentProcess(), _TOKEN_ALL, ctypes.byref(token)),
@@ -314,7 +342,8 @@ if IS_WINDOWS:  # pragma: no cover - only runs on Windows
             _check(
                 _advapi32.CreateProcessAsUserW(
                     low_token, None, command_line, None, None, False,
-                    _CREATE_UNICODE_ENVIRONMENT | _CREATE_NEW_PROCESS_GROUP,
+                    _CREATE_UNICODE_ENVIRONMENT | _CREATE_NEW_PROCESS_GROUP
+                    | (_BELOW_NORMAL_PRIORITY if low_priority else 0),
                     ctypes.addressof(env_buffer), None, ctypes.addressof(startup), ctypes.addressof(info),
                 ),
                 "CreateProcessAsUser (Low integrity)",

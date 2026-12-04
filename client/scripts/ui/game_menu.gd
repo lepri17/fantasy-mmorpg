@@ -28,6 +28,7 @@ const TOGGLES := [
 	["settings", "colorblind", "Colour-blind colours"],
 	["settings", "show_dps", "Show DPS"],
 	["settings", "ambience", "Background sounds"],
+	["settings", "qa_bots", "QA bots (PC)"],
 	["controls", "floating_joystick", "Floating joystick"],
 	["controls", "left_handed", "Left-handed"],
 ]
@@ -163,6 +164,8 @@ func _settings_page(page_id: String, heading: String) -> VBoxContainer:
 	for full in TOGGLES:
 		if full[0] != page_id:
 			continue
+		if full[1] == "qa_bots" and OS.has_feature("mobile"):
+			continue  # the QA bots run only on a computer
 		var toggle := _button("", BLUE, _on_toggle.bind(full[1]))
 		page.add_child(toggle)
 		_toggles[full[1]] = [toggle, full[2]]

@@ -26,6 +26,9 @@ const DEFAULTS := {
 	## On once the admin panel was opened (five taps on MENU): the character
 	## screen then also offers a test hero.
 	"developer": false,
+	## On a computer, from the project folder: the QA bots start with the game
+	## (qa_autostart.gd). Never on a phone.
+	"qa_bots": true,
 }
 ## The two sound buses and the setting each one follows.
 const BUSES := {"Music": "music", "Sounds": "sounds"}

@@ -26,3 +26,5 @@ server.db*
 qa/output/
 qa/runtime/
 qa/tools/
+qa/bot_saves/
+qa/bugs/

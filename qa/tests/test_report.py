@@ -74,3 +74,36 @@ def test_harness_problems_are_not_game_bugs(tmp_path):
     ids = {b["title"]: b["id"] for b in bugs}
     assert ids["real one"].startswith("BUG-")
     assert ids["bot code broke"].startswith("QA-")
+
+
+def test_bug_book_merges_runs_and_reopens_after_fix(tmp_path, monkeypatch):
+    import bug_book
+
+    monkeypatch.setattr(bug_book, "BOOK", tmp_path / "bugs")
+    monkeypatch.setattr(bug_book, "DB", tmp_path / "bugs" / "bugs_db.json")
+    monkeypatch.setattr(bug_book, "PAGE", tmp_path / "bugs" / "BUGS.md")
+    monkeypatch.setattr(bug_book, "EVIDENCE", tmp_path / "bugs" / "evidence")
+    monkeypatch.setattr(bug_book, "STATES", tmp_path / "bug_states.json")
+
+    def run(name, started, findings):
+        folder = _write_run(tmp_path / name, findings)
+        meta = json.loads((folder / "run.json").read_text())
+        meta.update({"run_id": name, "started": started})
+        (folder / "run.json").write_text(json.dumps(meta))
+        return folder
+
+    first = run("r1", 100.0, {1: [_finding(1, "Spin 3 broke")]})
+    db = bug_book.merge(first)
+    bug_book.merge(first)  # merged again while running: no double count
+    entry = next(iter(db["bugs"].values()))
+    assert entry["id"] == "BUG-0001" and list(entry["runs"]) == ["r1"]
+    db = bug_book.merge(run("r2", 200.0, {2: [_finding(2, "Spin 9 broke")]}))
+    entry = next(iter(db["bugs"].values()))
+    assert entry["id"] == "BUG-0001" and len(entry["runs"]) == 2  # same bug, same id
+
+    bug_book.mark("BUG-0001", "fixed", "commit abc")
+    db = bug_book.merge(run("r3", 300.0, {1: []}))  # first run after the fix: not seen
+    assert next(iter(db["bugs"].values()))["state"] == "fixed"
+    db = bug_book.merge(run("r4", 400.0, {3: [_finding(3, "Spin 1 broke")]}))
+    assert next(iter(db["bugs"].values()))["state"] == "reopened"
+    assert "BUG-0001 [reopened]" in (tmp_path / "bugs" / "BUGS.md").read_text()

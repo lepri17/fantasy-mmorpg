@@ -6,7 +6,33 @@ report: they never change game code, assets, configuration or real saves, and
 the operating system enforces that (see "Sandbox"). Nothing is fixed
 automatically; the reports are for a person (or Claude) to review.
 
-## Run it
+## They start with the game (default)
+
+When the game is opened on a computer from the project folder
+(`play_game.bat`, or F5 in the Godot editor), it starts the bots in the
+background (`client/scripts/qa_autostart.gd` runs `qa/orchestrator.py
+--auto`). In this mode they:
+
+- play without windows and at low priority, so the game in front of you stays
+  smooth (no screenshots in this mode; each bug keeps a save copy and log);
+- keep their heroes in `qa/bot_saves/bot_N/` and continue them next time
+  (`--fresh` starts them again at level 1);
+- run until the game closes, then write the reports; every 10 minutes the
+  reports and the bug page are updated anyway (a crash of the computer loses
+  at most 10 minutes);
+- never start twice (a lock), and never on the phone, in an exported game, or
+  in the tests. Turn them off with MENU > SETTINGS > "QA bots (PC)".
+
+## The bug page
+
+`qa/bugs/BUGS.md` grows with every run: each bug once, with a stable id, how
+many runs and times it was seen, steps, expected and actual, and evidence in
+`qa/bugs/evidence/<id>/`. It stays on this computer (not in git); send it (or
+the whole `qa/bugs` folder) to Claude to have the bugs fixed. After a fix,
+Claude marks it in `qa/bug_states.json` (in git); after a pull the page shows
+it as fixed, or as **reopened** if a later run sees it again.
+
+## Run it by hand
 
 Windows (needs Python 3.9+ and Godot 4.3, both free):
 
