@@ -29,6 +29,15 @@ static func save_data(data: Dictionary) -> void:
 	_write(path, data)
 
 
+## A save kept somewhere else (a bot hero's own file).
+static func load_from(file_path: String) -> Dictionary:
+	return _read(file_path)
+
+
+static func save_to(file_path: String, data: Dictionary) -> void:
+	_write(file_path, data)
+
+
 static func slot_path(slot: int) -> String:
 	return slot_pattern % slot
 

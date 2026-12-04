@@ -89,6 +89,13 @@ var combo_step: int = 0
 ## Poison, slow and stun on the warrior.
 var statuses = StatusEffects.new()
 
+## A bot hero (ghost player, scripts/bots/): plays in the same world with its
+## own save and controls, and never touches the player's save, camera, screen
+## messages, sounds or map. Set before it enters the tree.
+var is_bot: bool = false
+## Where a bot hero keeps its save.
+var save_path: String = ""
+
 var _attack_ready_in: float = 0.0
 ## Skill id -> seconds until it can be used again.
 var _skill_cooldowns: Dictionary = {}
@@ -298,6 +305,8 @@ func travel(map_id: String) -> void:
 		return
 	stats.gold -= cost
 	_progress_changed()
+	if is_bot:
+		return
 	get_tree().call_group("game", "change_map", map_id, "default")
 
 
@@ -452,7 +461,8 @@ func dungeon_reward(reward: Dictionary) -> void:
 func accept_quest(quest_id: String) -> void:
 	if stats.quests.start(quest_id, stats, QuestLog.today()):
 		_say("New quest: %s." % QuestLog.list[quest_id]["name"], QUEST_COLOR)
-		get_tree().call_group("game", "spawn_quest_targets")  # its monster, if it lives here
+		if not is_bot:
+			get_tree().call_group("game", "spawn_quest_targets")  # its monster, if it lives here
 		_quests_changed()
 		_progress_changed()
 
@@ -521,7 +531,8 @@ func _advance() -> void:
 	stats.add_item(info["item"], 1)
 	var new_name: String = ClassDb.display_name(stats.class_id, true)
 	_say("You are now a %s! Got %s." % [new_name, _item_name(info["item"])], QUEST_COLOR)
-	get_tree().call_group("hud", "show_banner", "You are now a %s!" % new_name, "A new skill opens")
+	if not is_bot:
+		get_tree().call_group("hud", "show_banner", "You are now a %s!" % new_name, "A new skill opens")
 	Burst.spawn(self, Vector2(0, -24), ClassDb.advanced_color(stats.class_id), 60, 280.0)
 	_sfx("levelup")
 	_limits_changed()
@@ -633,6 +644,10 @@ func use_potion() -> void:
 
 
 func _progress_changed() -> void:
+	if is_bot:
+		if save_path != "":
+			SaveFile.save_to(save_path, stats.to_dict())
+		return
 	SaveFile.save_data(stats.to_dict())
 	stats_changed.emit()
 
@@ -704,7 +719,8 @@ func _level_goals_reached(old_level: int) -> Array:
 
 ## Quests changed: the marks over the townspeople ("!" and "?") follow.
 func _quests_changed() -> void:
-	get_tree().call_group("npcs", "refresh_mark")
+	if not is_bot:
+		get_tree().call_group("npcs", "refresh_mark")
 
 
 func _npc_name(npc_id: String) -> String:
@@ -877,13 +893,15 @@ func _drop_on_ground(stack: Dictionary) -> void:
 	pickup.set("pickup_delay", 1.0)
 	pickup.set("magnetic", false)
 	pickup.position = position + FACING_VECTORS[facing] * DROP_DISTANCE
+	if is_bot:
+		pickup.set("owner_hero", self)  # what a bot drops is not the player's
 	var current_map: Node = get_tree().get_first_node_in_group("maps")
 	(current_map if current_map != null else get_parent()).call_deferred("add_child", pickup)
 	_say("Dropped %s." % ItemDb.display_name(stack))
 
 
 func _say(text: String, color: Color = Color.WHITE) -> void:
-	message.emit(text, color)
+	message.emit(text, color)  # a bot's messages go to its own listener, not the screen
 
 
 func _item_name(item_id: String) -> String:
@@ -891,4 +909,5 @@ func _item_name(item_id: String) -> String:
 
 
 func _sfx(sound_name: String) -> void:
-	get_tree().call_group("sfx", "play", sound_name)
+	if not is_bot:
+		get_tree().call_group("sfx", "play", sound_name)

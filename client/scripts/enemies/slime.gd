@@ -120,6 +120,8 @@ var _is_returning: bool = false
 var _player: Node2D = null
 ## Attacker -> damage it has done: the slime goes after whoever hurt it most.
 var _threat: Dictionary = {}
+## The bot hero that made the last kill, while its loot drops (else null).
+var _loot_owner: Node2D = null
 var _sprite_scale: Vector2 = Vector2.ONE * ART_SCALE
 var _attack_count: int = 0
 var _casting_left: float = 0.0
@@ -314,11 +316,38 @@ func _chase_target() -> Node2D:
 	var hated: Node2D = _most_threatening()
 	if hated != null:
 		return hated
-	if _player == null or _player.get("is_dead"):
-		return null
-	if _player.global_position.distance_to(global_position) > detect_radius:
-		return null
-	return _player
+	return _nearest_hero(detect_radius)
+
+
+## The closest living hero (the player or a bot hero) within reach, or null.
+func _nearest_hero(reach: float) -> Node2D:
+	var best: Node2D = null
+	var best_distance: float = reach
+	for hero in get_tree().get_nodes_in_group("heroes"):
+		if hero.get("is_dead"):
+			continue
+		var distance: float = hero.global_position.distance_to(global_position)
+		if distance <= best_distance:
+			best = hero
+			best_distance = distance
+	return best
+
+
+## Who gets the kill: the hero that did the most damage (the player when
+## no one is known, as before bot heroes).
+func _killer() -> Node2D:
+	var best: Node2D = null
+	var best_damage: int = 0
+	for attacker in _threat.keys():
+		if is_instance_valid(attacker) and attacker.is_in_group("heroes"):
+			if int(_threat[attacker]) > best_damage:
+				best = attacker
+				best_damage = int(_threat[attacker])
+	if best == null:
+		if _player == null:
+			_player = get_tree().get_first_node_in_group("player") as Node2D
+		best = _player
+	return best
 
 
 ## The living attacker that did the most damage, if any.
@@ -649,15 +678,17 @@ func _die() -> void:
 	var fade: Tween = create_tween()
 	fade.tween_interval(0.4)
 	fade.tween_property(_sprite, "modulate:a", 0.0, 0.35)
-	if _player != null:
-		_player.call("record_kill", monster_id, is_elite)
-		_player.call("gain_kill_xp", xp_reward, level)
+	var killer: Node2D = _killer()
+	_loot_owner = killer if killer != null and killer.get("is_bot") else null
+	if killer != null:
+		killer.call("record_kill", monster_id, is_elite)
+		killer.call("gain_kill_xp", xp_reward, level)
 	_drop("gold", randi_range(gold_min, gold_max))
 	for drop in drops:
 		if _for_player(drop["item"]) and randf() < float(drop["chance"]):
 			_drop("item", 1, drop["item"])
-	if _player != null and _player.has_method("quest_drops"):
-		for drop in _player.call("quest_drops", monster_id):  # only while a quest wants them
+	if killer != null and killer.has_method("quest_drops"):
+		for drop in killer.call("quest_drops", monster_id):  # only while a quest wants them
 			if randf() < float(drop["chance"]):
 				_drop("item", 1, drop["item"])
 	_maybe_drop_gear()
@@ -679,9 +710,7 @@ func _die() -> void:
 func _should_rest() -> bool:
 	if not boss.is_empty() or has_meta("event") or not _threat.is_empty():
 		return false
-	if _player == null:
-		_player = get_tree().get_first_node_in_group("player") as Node2D
-	return _player != null and _player.global_position.distance_to(global_position) > REST_DISTANCE
+	return _nearest_hero(REST_DISTANCE) == null
 
 
 func make_elite() -> void:
@@ -848,9 +877,10 @@ func _wait(seconds: float) -> void:
 ## Loot is for the player's class: gear it cannot wear and other classes'
 ## skill books do not drop.
 func _for_player(item_id: String) -> bool:
-	if _player == null:
+	var hero: Node2D = _loot_owner if is_instance_valid(_loot_owner) else _player
+	if hero == null:
 		return true
-	var class_id: String = _player.get("stats").class_id
+	var class_id: String = hero.get("stats").class_id
 	var item: Dictionary = ItemDb.items.get(item_id, {})
 	if item.has("teaches"):
 		return GameData.table("skills")[item["teaches"]].get("class", "warrior") == class_id
@@ -893,6 +923,8 @@ func _drop(kind: String, amount: int, item_id: String = "") -> void:
 	pickup.set("amount", amount)
 	pickup.set("item_id", item_id)
 	pickup.position = position + Vector2(randf_range(-24.0, 24.0), randf_range(-16.0, 16.0))
+	if _loot_owner != null and is_instance_valid(_loot_owner):
+		pickup.set("owner_hero", _loot_owner)  # a bot hero's kill: only it picks it up
 	get_parent().call_deferred("add_child", pickup)
 
 

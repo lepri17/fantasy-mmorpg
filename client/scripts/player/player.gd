@@ -46,9 +46,14 @@ var _aura_time: float = 0.0
 
 
 func _ready() -> void:
-	add_to_group("player")
+	add_to_group("heroes")  # everyone monsters fight: the player and bot heroes
+	if is_bot:
+		add_to_group("bot_heroes")
+		_camera.enabled = false
+	else:
+		add_to_group("player")
 	auto.hero = self
-	stats.from_dict(SaveFile.load_data())
+	stats.from_dict(SaveFile.load_from(save_path) if is_bot else SaveFile.load_data())
 	if stats.notice != "":
 		_say.call_deferred(stats.notice, LEVEL_COLOR)
 	_load_tuning()
@@ -189,8 +194,9 @@ func enter_map(map_id: String, point: Vector2, respawn_point: Vector2, limits: R
 	velocity = Vector2.ZERO
 	_spawn_position = respawn_point
 	camera_limits = limits
-	_apply_camera_limits()
-	_camera.reset_smoothing()
+	if not is_bot:
+		_apply_camera_limits()
+		_camera.reset_smoothing()
 	if stats.map_id != map_id:
 		stats.map_id = map_id
 		_announce(_count("visits:" + map_id))  # "visit" quest goals
@@ -788,12 +794,17 @@ func _hit_stop(seconds: float) -> void:
 
 
 func _vibrate(milliseconds: int) -> void:
+	if is_bot:
+		return
 	if OS.has_feature("mobile"):
 		Input.vibrate_handheld(milliseconds)
 
 
 func _update_target_marker() -> void:
 	if _target_marker == null or not is_instance_valid(_target_marker):
+		return
+	if is_bot:
+		_target_marker.hide()  # the ring under the target is the player's
 		return
 	var target: Node2D = _nearest_enemy(attack_range * TARGET_MARKER_REACH)
 	_target_marker.visible = target != null
@@ -823,6 +834,8 @@ func _blink_while_invincible(delta: float) -> void:
 
 
 func _shake_camera() -> void:
+	if is_bot:
+		return
 	var shake: Tween = create_tween()
 	for offset in [Vector2(6, -4), Vector2(-5, 3), Vector2(3, 2), Vector2.ZERO]:
 		shake.tween_property(_camera, "offset", offset, 0.04)
@@ -887,6 +900,8 @@ func _play(animation_name: String) -> void:
 
 
 func _apply_camera_limits() -> void:
+	if is_bot:
+		return
 	if not camera_limits.has_area():
 		return
 	_camera.limit_left = int(camera_limits.position.x)

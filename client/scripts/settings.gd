@@ -26,8 +26,8 @@ const DEFAULTS := {
 	## On once the admin panel was opened (five taps on MENU): the character
 	## screen then also offers a test hero.
 	"developer": false,
-	## On a computer, from the project folder: the QA bots start with the game
-	## (qa_autostart.gd). Never on a phone.
+	## QA bots: three ghost Archers play in the player's world (scripts/bots/),
+	## and on a computer the PC bots start with the game too (qa_autostart.gd).
 	"qa_bots": true,
 }
 ## The two sound buses and the setting each one follows.

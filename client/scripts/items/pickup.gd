@@ -7,6 +7,8 @@ const ItemDb := preload("res://scripts/items/item_db.gd")
 const COIN_TEXTURE := preload("res://assets/items/coin.png")
 ## Q7: loot this close to the warrior drifts to him, at this speed.
 const MAGNET_RADIUS := 90.0
+## A bot hero's loot comes to it from further (bots do not walk to loot).
+const BOT_MAGNET_RADIUS := 420.0
 const MAGNET_SPEED := 280.0
 ## Loot blinks for this long before it disappears.
 const BLINK_SECONDS := 5.0
@@ -30,6 +32,8 @@ var lifetime: float = 30.0
 ## Seconds before it can be picked up, so a dropped item is not picked straight
 ## back up by the warrior who dropped it.
 var pickup_delay: float = 0.0
+## Loot of a bot hero's kill: only that hero picks it up (null: the player's).
+var owner_hero: Node2D = null
 
 var _age: float = 0.0
 var _waiting_for_delay: bool = true
@@ -106,9 +110,10 @@ func _process(delta: float) -> void:
 	if has_beam():
 		queue_redraw()  # the beam pulses
 	if magnetic and _age >= pickup_delay:
-		var player: Node2D = get_tree().get_first_node_in_group("player") as Node2D
+		var player: Node2D = _taker()
 		if player != null and not player.get("is_dead"):
-			if global_position.distance_to(player.global_position) < MAGNET_RADIUS:
+			var reach: float = BOT_MAGNET_RADIUS if owner_hero != null else MAGNET_RADIUS
+			if global_position.distance_to(player.global_position) < reach:
 				global_position = global_position.move_toward(
 					player.global_position, MAGNET_SPEED * delta
 				)
@@ -119,8 +124,15 @@ func _process(delta: float) -> void:
 			_on_body_entered(body)
 
 
+## Who may take this: its bot hero, or else the player.
+func _taker() -> Node2D:
+	if owner_hero != null:
+		return owner_hero if is_instance_valid(owner_hero) else null
+	return get_tree().get_first_node_in_group("player") as Node2D
+
+
 func _on_body_entered(body: Node) -> void:
-	if _age < pickup_delay or is_queued_for_deletion() or not body.is_in_group("player"):
+	if _age < pickup_delay or is_queued_for_deletion() or body != _taker():
 		return
 	if kind == "item":
 		var picked: bool = (

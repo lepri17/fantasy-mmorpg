@@ -5,6 +5,7 @@ extends Node2D
 ## "invasion" in maps.json, monsters invade at set minutes of the clock. The
 ## bosses roam, and are not always there (roaming_bosses.gd).
 
+const GhostPlayers = preload("res://scripts/bots/ghost_players.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Language = preload("res://scripts/i18n/language.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
@@ -35,6 +36,8 @@ var map = null
 var bosses = null
 ## The random events in the hunting maps (map_events.gd).
 var events = null
+## The ghost players (QA bots in this world), or null when they are off.
+var ghosts = null
 var _invasion_check: float = 0.0
 var _sky_check: float = 0.0
 var _daylight: CanvasModulate
@@ -66,6 +69,11 @@ func _ready() -> void:
 	events.name = "MapEvents"
 	add_child(events)
 	events.setup(self, _player)
+	if GhostPlayers.allowed(get_tree()):
+		ghosts = GhostPlayers.new()
+		ghosts.name = "GhostPlayers"
+		add_child(ghosts)
+		ghosts.setup(self)
 	map = _world.get_node("Map")
 	var saved: String = _player.stats.map_id
 	if saved != "" and saved != map.map_id and _maps().has(saved):
@@ -256,6 +264,8 @@ func _build_sky() -> void:
 
 func _arrive(point: Vector2) -> void:
 	_player.call("enter_map", map.map_id, point, map.spawn_point("default"), map.bounds())
+	if ghosts != null:
+		ghosts.map_changed()  # they come along
 	_fade_in()
 	_play_music(_maps()[map.map_id].get("music", ""))
 	_play_ambience(_maps()[map.map_id].get("ambience", ""))

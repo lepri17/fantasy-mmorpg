@@ -46,7 +46,7 @@ func _draw() -> void:
 func _on_body_entered(body: Node) -> void:
 	if is_queued_for_deletion():
 		return
-	if body.is_in_group("player"):
+	if body.is_in_group("heroes"):
 		_hit(body)
 		queue_free()
 	elif body.is_in_group("obstacles"):

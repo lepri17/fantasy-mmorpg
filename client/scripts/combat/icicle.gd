@@ -29,7 +29,7 @@ func _process(delta: float) -> void:
 func _shatter() -> void:
 	set_process(false)
 	Burst.spawn(get_parent(), position, ICE, 14, 120.0)
-	for hero in get_tree().get_nodes_in_group("player"):
+	for hero in get_tree().get_nodes_in_group("heroes"):
 		if hero.get("is_dead") or hero.global_position.distance_to(global_position) > radius:
 			continue
 		var stats = hero.get("stats")

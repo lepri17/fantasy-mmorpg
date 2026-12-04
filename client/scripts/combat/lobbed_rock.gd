@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 func _land() -> void:
 	set_process(false)
 	Burst.spawn(get_parent(), position, ROCK_LIGHT, 12, 110.0)
-	for hero in get_tree().get_nodes_in_group("player"):
+	for hero in get_tree().get_nodes_in_group("heroes"):
 		if hero.get("is_dead") or hero.global_position.distance_to(global_position) > radius:
 			continue
 		var stats = hero.get("stats")

@@ -402,7 +402,7 @@ func _sleep() -> void:
 ## Asleep: wakes when a hero comes close.
 func _watch() -> void:
 	monster.play_move("sleep")  # (nothing else may change its pose while it sleeps)
-	for hero in monster.get_tree().get_nodes_in_group("player"):
+	for hero in monster.get_tree().get_nodes_in_group("heroes"):
 		if hero.get("is_dead"):
 			continue
 		var gap: float = hero.global_position.distance_to(monster.global_position)

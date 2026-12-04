@@ -43,7 +43,7 @@ func _process(delta: float) -> void:
 
 ## The hero under the icicles, if one is.
 func hero_under() -> Node2D:
-	for hero in get_tree().get_nodes_in_group("player"):
+	for hero in get_tree().get_nodes_in_group("heroes"):
 		if not hero.get("is_dead") and area.has_point(hero.global_position):
 			return hero
 	return null

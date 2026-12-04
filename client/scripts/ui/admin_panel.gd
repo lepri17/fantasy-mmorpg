@@ -135,6 +135,7 @@ func _ready() -> void:
 	stack.add_child(_button("TOGGLE FPS", BLUE, _toggle_fps))
 	stack.add_child(_button("RESET TUTORIAL", BROWN, _reset_tutorial))
 	stack.add_child(_button("CLEAR BAG", RED, _clear_bag))
+	_add_qa_tools(stack)
 
 	# -- Back ----------------------------------------------------------------
 	stack.add_child(_button("BACK", BROWN, func() -> void: back_pressed.emit()))
@@ -178,6 +179,51 @@ func _refresh_level() -> void:
 			p.stats.quests.progress(quest_id, p.stats),
 			p.stats.quests.goal_count(quest_id),
 		]
+
+
+## The ghost QA bots' bug page: how many bugs, copy it (to paste to Claude),
+## clear it, or start the bots again at level 1.
+func _add_qa_tools(stack: VBoxContainer) -> void:
+	var section := UiStyle.label("QA BOTS", 20, UiStyle.GOLD_TEXT)
+	section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(section)
+	var watch = _ghost_watch()
+	var note := UiStyle.label(
+		"Bots off (SETTINGS > QA bots)" if watch == null else "%d bugs on the page" % watch.open_count(),
+		16, Color(0.85, 0.85, 0.9)
+	)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(note)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(_small_button("COPY BUG PAGE", BLUE, func() -> void:
+		var w = _ghost_watch()
+		if w != null:
+			w.flush()
+			DisplayServer.clipboard_set(w.page_text())
+			note.text = "Copied %d bugs - paste them to Claude" % w.open_count()
+	))
+	row.add_child(_small_button("CLEAR PAGE", RED, func() -> void:
+		var w = _ghost_watch()
+		if w != null:
+			w.clear_page()
+			note.text = "Page cleared"
+	))
+	row.add_child(_small_button("BOTS TO LV1", BROWN, func() -> void:
+		var game = _game()
+		if game != null and game.ghosts != null:
+			game.ghosts.reset_heroes()
+			note.text = "Bots start again at level 1"
+	))
+	stack.add_child(row)
+
+
+func _ghost_watch():
+	var game = _game()
+	if game == null or game.ghosts == null or game.ghosts.ghosts.is_empty():
+		return null
+	return game.ghosts.watch
 
 
 ## Quest tools: the quest the tracker shows, and buttons for it; then one
