@@ -34,6 +34,17 @@ var dimmed: bool = false:
 			dimmed = value
 			modulate.a = 0.45 if dimmed else 1.0
 
+## A picture in the middle (a skill's icon, skill_icons.gd), in place of the
+## word on the button. null = the word (the Label child) shows.
+var icon: Texture2D = null:
+	set(value):
+		if value != icon:
+			icon = value
+			var label := get_node_or_null("Label") as Label
+			if label != null:
+				label.visible = value == null
+			queue_redraw()
+
 var _touch_index: int = NO_TOUCH
 var _badge_style: StyleBoxFlat = null
 
@@ -80,6 +91,9 @@ func _draw() -> void:
 	var is_held: bool = _touch_index != NO_TOUCH
 	draw_circle(center, radius, Color(color, HELD_ALPHA if is_held else FILL_ALPHA))
 	draw_arc(center, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.8 if is_held else 0.55), 2.5, true)
+	if icon != null:
+		var side: float = radius * 1.5
+		draw_texture_rect(icon, Rect2(center - Vector2(side, side) / 2.0, Vector2(side, side)), false)
 	if cooldown > 0.0:
 		var wedge := PackedVector2Array([center])
 		var steps: int = maxi(2, int(40 * cooldown))

@@ -12,6 +12,9 @@ signal request(method: String, argument: Variant)
 
 const UiStyle := preload("res://scripts/ui/ui_style.gd")
 const SkillTree := preload("res://scripts/player/skill_tree.gd")
+const SkillIcons := preload("res://scripts/ui/skill_icons.gd")
+## The picture on a skill's button in the window, and on a path's button.
+const ICON_SIDE := 50
 const NODE_SIZE := Vector2(158, 76)
 const DETAILS_WIDTH := 330.0
 const LEARNED := Color(0.2, 0.4, 0.3)
@@ -155,7 +158,10 @@ func _build_branches() -> void:
 			var button := Button.new()
 			button.custom_minimum_size = NODE_SIZE
 			button.focus_mode = Control.FOCUS_NONE
-			button.add_theme_font_size_override("font_size", 15)
+			button.add_theme_font_size_override("font_size", 14)
+			button.add_theme_constant_override("icon_max_width", ICON_SIDE)
+			button.add_theme_constant_override("h_separation", 6)
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.pressed.connect(select.bind(skill_id))
 			column.add_child(button)
 			_node_buttons[skill_id] = button
@@ -177,6 +183,7 @@ func _paint_node(skill_id: String) -> void:
 	elif SkillTree.is_passive(_class_id, skill_id):
 		lines.append("passive")
 	button.text = "\n".join(lines)
+	button.icon = SkillIcons.for_skill(skill_id, path_id)
 	var open: bool = SkillTree.raise_problem(_stats, skill_id) == ""
 	var fill: Color = CAN_RAISE if open else (LEARNED if level > 0 else LOCKED)
 	for state in ["normal", "hover", "pressed", "focus"]:
@@ -280,6 +287,8 @@ func _show_paths(level: int, path_id: String) -> void:
 		var option: Dictionary = options[option_id]
 		if level >= at:
 			var button := UiStyle.button(String(option["name"]).to_upper(), PURPLE, Vector2(0, 52))
+			button.icon = SkillIcons.for_skill(option_id)
+			button.add_theme_constant_override("icon_max_width", 40)
 			var choice: Array = [selected, option_id]
 			button.pressed.connect(func() -> void: request.emit("choose_skill_path", choice))
 			_path_box.add_child(button)

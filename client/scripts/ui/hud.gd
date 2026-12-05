@@ -3,6 +3,7 @@ extends CanvasLayer
 ## requests from the inventory are passed on to the player.
 
 const Scope = preload("res://scripts/scope.gd")
+const SkillIcons := preload("res://scripts/ui/skill_icons.gd")
 const UpgradePanel := preload("res://scripts/ui/upgrade_panel.gd")
 const ACTION_INVENTORY := "inventory"
 ## The quest tracker at the top right: two short lines, the quest to do now
@@ -169,6 +170,8 @@ func _apply_class(stats) -> void:
 		var label := button.get_node_or_null("Label") as Label
 		if label != null and skill_id != "":
 			label.text = GameData.table("skills")[skill_id]["button"]
+		var path_id: String = String(stats.skill_paths.get(skill_id, ""))
+		button.set("icon", SkillIcons.for_skill(skill_id, path_id) if skill_id != "" else null)
 		button.visible = (
 			skill_id != ""
 			and (action != JOB_ACTION or stats.advanced)

@@ -8,6 +8,7 @@ extends RefCounted
 
 const PlayerStats = preload("res://scripts/player/player_stats.gd")
 const SkillTree = preload("res://scripts/player/skill_tree.gd")
+const SkillIcons = preload("res://scripts/ui/skill_icons.gd")
 ## Where the monsters not in a test wait, frozen.
 const PARK := Vector2(2300, 1350)
 
@@ -335,6 +336,20 @@ func _check_window(player, hud) -> void:
 		),
 		"a path button takes that path, and the skill's button shows it"
 	)
+	hud.call("_refresh_progress")
+	var round_button: Control = _button(hud, "skill")
+	var node_button: Button = panel.get("_node_buttons")["multi_shot"]
+	var focus_icon: Texture2D = SkillIcons.for_skill("multi_shot", "focus")
+	t._check(
+		(
+			focus_icon != null and focus_icon != SkillIcons.for_skill("multi_shot")
+			and round_button.get("icon") == focus_icon
+			and not round_button.get_node("Label").visible
+			and node_button.icon == focus_icon
+			and SkillIcons.for_skill("spin_slash") == null
+		),
+		"skill icons: Multi Shot's round button and its button in the window show Focus Fire's picture"
+	)
 	Input.action_press("skills")
 	await t._frames(2)
 	Input.action_release("skills")
@@ -345,6 +360,12 @@ func _check_window(player, hud) -> void:
 	t._check(
 		closed and not panel.visible and not hud.get_node("SkillsButton").visible,
 		"K closes it; a Warrior has no SKILLS button and no tree"
+	)
+	var spin: Control = _button(hud, "skill")
+	t._check(
+		spin.get("icon") == null and spin.get_node("Label").visible
+		and spin.get_node("Label").text == "SPIN",
+		"the Warrior's skill buttons keep their words (no icons yet)"
 	)
 
 
