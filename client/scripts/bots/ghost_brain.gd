@@ -67,6 +67,8 @@ func on_map_changed(map_id: String) -> void:
 func tick(delta: float) -> void:
 	if not hero.is_physics_processing():
 		return  # between maps: the hero waits to be placed, so the brain waits too
+	if NavigationServer2D.map_get_iteration_id(_nav()) == 0:
+		return  # the world's navigation is not ready yet (its first frame)
 	if hero.is_dead:
 		_release_all()
 		return

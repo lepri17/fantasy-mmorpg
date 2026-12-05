@@ -7,6 +7,8 @@ extends Node
 ## It only reads the game and reports. It never fixes anything; the one thing
 ## it does to the game is QA recovery: a ghost stuck for long is moved.
 
+## How many log lines before an engine error go on the bug page.
+const LOG_CONTEXT := 8
 const PlayerStats := preload("res://scripts/player/player_stats.gd")
 const SkillTree := preload("res://scripts/player/skill_tree.gd")
 const ItemDb := preload("res://scripts/items/item_db.gd")
@@ -330,7 +332,20 @@ func _scan_log() -> void:
 		var script: bool = "SCRIPT" in kind
 		report(null, "script_error" if script else "engine_error", "high" if script else "medium",
 			script, "%s: %s" % [kind, message.left(200)], "No errors in the game log",
-			"%s at %s" % [message, where], {"location": where})
+			"%s at %s" % [message, where], {"location": where, "log_before": _lines_before(lines, i)})
+
+
+## The few log lines just before an error (the "[QA]" marks say what the player
+## and the bots were doing), so an engine error with no script line can be traced.
+static func _lines_before(lines: PackedStringArray, index: int) -> PackedStringArray:
+	var before := PackedStringArray()
+	var i: int = index - 1
+	while i >= 0 and before.size() < LOG_CONTEXT:
+		var line: String = lines[i].strip_edges()
+		if line != "" and not line.begins_with("at: "):
+			before.insert(0, line.left(160))
+		i -= 1
+	return before
 
 
 # --- the bug page --------------------------------------------------------------------
@@ -371,6 +386,8 @@ func report(hero, category: String, severity: String, confirmed: bool, title: St
 		bug["recent"] = _ghosts[hero]["recent"].duplicate()
 	if extra.has("location"):
 		bug["location"] = extra["location"]
+	if extra.has("log_before") and int(bug["count"]) <= 3:
+		bug["log_before"] = Array(extra["log_before"])
 	_dirty = true
 
 
@@ -437,6 +454,10 @@ func page_text() -> String:
 			lines.append("- Code: %s" % bug["location"])
 		if bug.has("save"):
 			lines.append("- Save of the bot at the first time: %s" % bug["save"])
+		if bug.has("log_before"):
+			lines.append("- Log lines just before it:")
+			for line in bug["log_before"]:
+				lines.append("  - %s" % line)
 		if bug.has("recent"):
 			lines.append("- Last steps of the bot:")
 			for step in bug["recent"]:

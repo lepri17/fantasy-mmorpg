@@ -73,3 +73,13 @@ func _draw() -> void:
 		draw_circle(Vector2(0, -73 + bob), 18.0, Color(glow.r, glow.g, glow.b, 0.25))
 	draw_colored_polygon(crystal, color)
 	draw_polyline(crystal + PackedVector2Array([crystal[0]]), Color(1, 1, 1, 0.6), 1.5)
+
+
+## Map memory (map_memory.gd): a used shrine keeps resting while no one is here.
+func save_state() -> Dictionary:
+	return {"rest_in": _rest_in}
+
+
+func restore_state(state: Dictionary, elapsed: float) -> void:
+	_rest_in = maxf(0.0, float(state.get("rest_in", 0.0)) - elapsed)
+	queue_redraw()

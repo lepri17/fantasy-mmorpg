@@ -7,6 +7,7 @@ extends Node2D
 
 const Scope = preload("res://scripts/scope.gd")
 const GhostWorlds = preload("res://scripts/bots/ghost_worlds.gd")
+const MapMemory := preload("res://scripts/maps/map_memory.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Language = preload("res://scripts/i18n/language.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
@@ -39,6 +40,9 @@ var bosses = null
 var events = null
 ## The ghost players (QA bots, each in its own game), or null when not here.
 var ghosts = null
+## Each map as it was left (map_memory.gd), by map id. In memory only: the
+## world is not part of the hero's save.
+var map_states: Dictionary = {}
 var _invasion_check: float = 0.0
 var _sky_check: float = 0.0
 var _daylight: CanvasModulate
@@ -160,6 +164,9 @@ static func _maps() -> Dictionary:
 
 
 func _swap_map(map_id: String, spawn: String) -> void:
+	print("[QA] %s: map %s -> %s" % [_who(), map.map_id, map_id])  # context for the bug page
+	if MapMemory.remembers(map):
+		map_states[map.map_id] = MapMemory.snapshot(map)
 	_world.remove_child(map)
 	map.queue_free()
 	var scene_path: String = _maps()[map_id].get("scene", "")
@@ -168,6 +175,8 @@ func _swap_map(map_id: String, spawn: String) -> void:
 	map.name = "Map"
 	_world.add_child(map)
 	_world.move_child(map, 0)
+	if map_states.has(map_id) and MapMemory.remembers(map):
+		MapMemory.restore(map, map_states[map_id])
 	_arrive(map.spawn_point(spawn))
 
 
@@ -346,3 +355,8 @@ func _fade_in() -> void:
 		layer.add_child(_fade)
 	_fade.color = Color(0.02, 0.01, 0.04, 0.85)
 	create_tween().tween_property(_fade, "color:a", 0.0, fade_seconds)
+
+
+## Whose game this is, for the "[QA]" marks in the log.
+func _who() -> String:
+	return "bot %d" % int(get_meta("ghost_world")) if has_meta("ghost_world") else "player"

@@ -113,6 +113,8 @@ var is_dead: bool = false
 var resting: bool = false
 
 var _attack_ready_in: float = 0.0
+## When it died (Time.get_ticks_msec), for the map memory; -1 while alive.
+var _died_msec: int = -1
 var _spawn_position: Vector2 = Vector2.ZERO
 var _knockback: Vector2 = Vector2.ZERO
 var _wander_target: Vector2 = Vector2.ZERO
@@ -667,6 +669,7 @@ func _on_animation_finished() -> void:
 
 func _die() -> void:
 	is_dead = true
+	_died_msec = Time.get_ticks_msec()
 	velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
 	_collision.set_deferred("disabled", true)
@@ -930,6 +933,7 @@ func _drop(kind: String, amount: int, item_id: String = "") -> void:
 
 
 func _respawn() -> void:
+	_died_msec = -1
 	global_position = _spawn_position
 	if moves != null:
 		moves.reset()
@@ -955,3 +959,29 @@ func _respawn() -> void:
 	_hp_bar.set_label("Lv.%d %s" % [level, display_name])
 	_hp_bar.set_values(hp, max_hp)
 	_hp_bar.show()
+
+
+# --- map memory (map_memory.gd keeps a map's monsters while no one is on it)
+
+## Seconds until it comes back, while dead.
+func respawn_left() -> float:
+	return respawn_seconds - (Time.get_ticks_msec() - _died_msec) / 1000.0
+
+
+## Back to an ordinary (not elite) monster of its kind, at full HP.
+func clear_elite() -> void:
+	_load_monster_data()
+	_clear_elite()
+	hp = max_hp
+
+
+## Dead already when the hero comes (no loot, no XP): back in `seconds`.
+func lie_dead(seconds: float) -> void:
+	is_dead = true
+	hp = 0
+	_died_msec = Time.get_ticks_msec() - roundi((respawn_seconds - seconds) * 1000.0)
+	_collision.set_deferred("disabled", true)
+	_hp_bar.hide()
+	_sprite.modulate.a = 0.0
+	await _wait(seconds)
+	_respawn()

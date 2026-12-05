@@ -502,6 +502,7 @@ func _clear_bag() -> void:
 func _button(text: String, color: Color, action: Callable) -> Button:
 	var button := UiStyle.button(text, color, Vector2(0, 52))
 	button.pressed.connect(action)
+	button.pressed.connect(func() -> void: print("[QA] player: admin %s" % text))
 	return button
 
 
@@ -509,4 +510,5 @@ func _small_button(text: String, color: Color, action: Callable) -> Button:
 	var button := UiStyle.button(text, color, Vector2(0, 40))
 	button.add_theme_font_size_override("font_size", 14)
 	button.pressed.connect(action)
+	button.pressed.connect(func() -> void: print("[QA] player: admin %s" % text))
 	return button

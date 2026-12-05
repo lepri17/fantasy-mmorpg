@@ -257,7 +257,6 @@ func _show_window(window: Control, open: bool) -> void:
 		each.visible = open and each == window
 	if _upgrade != null and not (open and window == _inventory):
 		_upgrade.hide()  # the upgrade window goes with the bag
-	get_tree().paused = open and window == _menu
 	_refresh_windows()
 	Scope.call_group(self, ACTION_BUTTONS_GROUP, "set_visible", [not open])
 	_update_talk_button()
@@ -272,9 +271,11 @@ func _windows() -> Array:
 	return [_inventory, _character, _dialog, _shop, _storage, _menu, _skills]
 
 
-## The game menu pauses the game while it is open.
+## The game menu. The game keeps running behind it (Mor, 2026-12-05): the game
+## will be online, where the world never stops for one player.
 func toggle_menu() -> void:
 	var open: bool = not _menu.visible
+	print("[QA] player: menu %s" % ("open" if open else "closed"))  # context for the bug page
 	_show_window(_menu, open)
 	if open:
 		_menu.show_page("main")

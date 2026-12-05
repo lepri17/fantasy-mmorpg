@@ -47,6 +47,7 @@ const Decor := preload("res://scripts/world/decor.gd")
 const Chest := preload("res://scripts/world/chest.gd")
 const Shrine := preload("res://scripts/world/shrine.gd")
 const AmbientLife := preload("res://scripts/world/ambient_life.gd")
+const MapMemory := preload("res://scripts/maps/map_memory.gd")
 ## Every tree sways in the wind (one material, each tree in its own time).
 const SWAY := preload("res://shaders/sway.gdshader")
 const SCENES := {
@@ -66,6 +67,8 @@ static var _sway_material: ShaderMaterial = null
 @export var map_id: String = ""
 
 var data: Dictionary = {}
+## How many monsters, chests and shrines got a number for the map memory.
+var _remembered: int = 0
 
 
 func _ready() -> void:
@@ -202,6 +205,9 @@ func _add_object(thing: Dictionary) -> void:
 		# Each a little lighter or darker than the next, so no two look cloned.
 		var shade: float = 0.92 + 0.12 * float(posmod(hash(node.position), 100)) / 100.0
 		node.modulate = Color(rgba[0] * shade, rgba[1] * shade, rgba[2] * shade, rgba[3])
+	if thing["type"] in ["monster", "chest", "shrine"]:
+		node.set_meta(MapMemory.INDEX_META, _remembered)  # map_memory.gd finds it again
+		_remembered += 1
 	match thing["type"]:
 		"monster":
 			node.set("monster_id", thing["id"])
@@ -396,6 +402,8 @@ func _add_fireflies(count: int) -> void:
 ## Q1: a navigation mesh over the map that leaves out trees and rocks (the
 ## "obstacles" group), so monsters walk around them instead of into them.
 func _bake_navigation() -> void:
+	if not is_inside_tree():
+		return  # left already (a saved hero starts on another map): nothing to bake
 	var size: Vector2 = map_size()
 	var left: float = EDGE_MARGINS[0]
 	var top: float = EDGE_MARGINS[1]
@@ -410,7 +418,14 @@ func _bake_navigation() -> void:
 	polygon.agent_radius = NAV_AGENT_RADIUS
 	polygon.parsed_geometry_type = NavigationPolygon.PARSED_GEOMETRY_STATIC_COLLIDERS
 	polygon.source_geometry_mode = NavigationPolygon.SOURCE_GEOMETRY_GROUPS_WITH_CHILDREN
-	polygon.source_geometry_group_name = &"obstacles"
+	# Only this map's trees and rocks. The "obstacles" group spans every game in
+	# the program (the ghost players' too), and baking theirs in as well made
+	# crossing edges (BUG-0001) and walls that are not there.
+	var own_group := StringName("obstacles_%d" % get_instance_id())
+	for obstacle in get_tree().get_nodes_in_group("obstacles"):
+		if is_ancestor_of(obstacle):
+			obstacle.add_to_group(own_group)
+	polygon.source_geometry_group_name = own_group
 	var region := NavigationRegion2D.new()
 	region.name = "Navigation"
 	region.navigation_polygon = polygon

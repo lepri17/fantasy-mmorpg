@@ -114,3 +114,14 @@ func _draw() -> void:
 		var arm: float = 7.0 * twinkle
 		draw_line(spot - Vector2(arm, 0), spot + Vector2(arm, 0), Color(1, 1, 0.85), 2.0)
 		draw_line(spot - Vector2(0, arm), spot + Vector2(0, arm), Color(1, 1, 0.85), 2.0)
+
+
+## Map memory (map_memory.gd): opened chests stay open while no one is here.
+func save_state() -> Dictionary:
+	return {"open": is_open, "refill_in": _refill_in}
+
+
+func restore_state(state: Dictionary, elapsed: float) -> void:
+	_refill_in = float(state.get("refill_in", 0.0)) - elapsed
+	is_open = bool(state.get("open", false)) and _refill_in > 0.0
+	queue_redraw()

@@ -29,7 +29,7 @@ func run(test, main, player, hud) -> void:
 		hud.get_node("MenuButton").visible and not menu.visible, "a MENU button sits at the top"
 	)
 	hud.toggle_menu()
-	t._check(menu.visible and t.paused, "MENU opens the menu and pauses the game")
+	t._check(menu.visible and not t.paused, "MENU opens the menu and the game keeps running")
 	t._check(not attack_button.visible, "the round buttons hide behind the menu")
 	menu.show_page("settings")
 
