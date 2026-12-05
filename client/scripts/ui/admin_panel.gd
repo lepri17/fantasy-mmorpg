@@ -190,18 +190,29 @@ func _add_qa_tools(stack: VBoxContainer) -> void:
 	stack.add_child(section)
 	var watch = _ghost_watch()
 	var game = _game()
-	var where: String = ""
-	if watch != null:
-		where = "\n" + "\n".join(game.ghosts.status_lines())
 	var note := UiStyle.label(
-		(
-			"Bots off (SETTINGS > QA bots)" if watch == null
-			else "%d bugs on the page%s" % [watch.open_count(), where]
-		),
+		"Bots off (SETTINGS > QA bots)" if watch == null
+		else "%d bugs on the page" % watch.open_count(),
 		16, Color(0.85, 0.85, 0.9)
 	)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(note)
+	# Live status of each bot, on its own line so copy and clear never hide it.
+	var status := UiStyle.label("", 15, Color(0.7, 0.9, 0.7))
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(status)
+	var refresh := func() -> void:
+		var g = _game()
+		if g == null or g.ghosts == null or g.ghosts.ghosts.is_empty():
+			status.text = "No bots running"
+		else:
+			status.text = "\n".join(g.ghosts.status_lines())
+	refresh.call()
+	var timer := Timer.new()
+	timer.wait_time = 2.0
+	timer.timeout.connect(refresh)
+	stack.add_child(timer)
+	timer.start()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
