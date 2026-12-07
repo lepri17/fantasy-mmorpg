@@ -221,7 +221,9 @@
           "elderwood_band",
           "elderwood_hat",
           "elderwood_gloves",
-          "elderwood_cape"
+          "elderwood_cape",
+          "ironwood_bow",
+          "thicket_vest"
         ]
       },
       "signature": {
@@ -269,7 +271,9 @@
           "elderwood_hat",
           "elderwood_gloves",
           "elderwood_boots",
-          "elderwood_cape"
+          "elderwood_cape",
+          "trailstrider_boots",
+          "watcher_hood"
         ]
       },
       "signature": {

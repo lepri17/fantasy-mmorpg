@@ -102,7 +102,7 @@ func _check_window(player, hud) -> void:
 	inventory.refresh(stats, null)
 	inventory.call("_on_slot_tapped", inventory.gear_slots["weapon"])
 	t._check(
-		"Next +1: 30 gold, 100%" in inventory.get("_info_label").text,
+		"Next +1: 35 gold, 100%" in inventory.get("_info_label").text,
 		"the details show the next +'s gold and chance"
 	)
 	inventory.call("_on_upgrade_pressed")
@@ -111,7 +111,7 @@ func _check_window(player, hud) -> void:
 	t._check(
 		(
 			window.visible
-			and "Cost: 30 gold (you have 5000)" in body
+			and "Cost: 35 gold (you have 5000)" in body
 			and "Chance: 100%" in body
 			and "ATK" in body
 		),
@@ -126,7 +126,7 @@ func _check_window(player, hud) -> void:
 	t._check(
 		(
 			int(stats.equipment["weapon"]["plus"]) == 1
-			and stats.gold == 4970
+			and stats.gold == 4965
 			and window.visible
 			and window.get("_result").text == "Success! Now +1."
 			and "+1 → +2" in window.get("_title").text

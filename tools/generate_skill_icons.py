@@ -1,5 +1,5 @@
 """Skill icons (Mor, 2026-12-05): a small picture for each skill, so it reads at
-a glance like MapleStory's skill icons, instead of a word on the button.
+a glance, instead of a word on the button.
 
 For now the Archer's skills and the two paths of Multi Shot and Piercing Arrow.
 The Warrior and the Mage keep their words until they get icons too.

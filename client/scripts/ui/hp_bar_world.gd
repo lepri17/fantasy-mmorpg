@@ -1,8 +1,8 @@
 extends Node2D
 ## Small health bar with a name line, floating above a character in the world.
 ## The owner calls set_values() when its HP changes and set_label() once.
-## A quiet bar (a plain monster's) shows only once it is hurt, as in
-## MapleStory; at full health it draws nothing at all, so 20 monsters on a map
+## A quiet bar (a plain monster's) shows only once it is hurt; at full health
+## it draws nothing at all, so 20 monsters on a map
 ## do not cost 60 draw calls a frame.
 
 const BAR_SIZE := Vector2(56, 8)

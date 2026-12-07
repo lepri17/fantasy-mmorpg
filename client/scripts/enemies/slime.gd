@@ -21,6 +21,7 @@ const Burst := preload("res://scripts/combat/burst.gd")
 const MonsterMoves := preload("res://scripts/enemies/monster_moves.gd")
 const MonsterLoot := preload("res://scripts/enemies/monster_loot.gd")
 const MonsterTemper := preload("res://scripts/enemies/monster_temper.gd")
+const MonsterElite := preload("res://scripts/enemies/monster_elite.gd")
 const CROWN := preload("res://assets/monsters/slime/crown.png")
 const SLIME_SCENE_PATH := "res://scenes/enemies/slime.tscn"
 const BAR_HEIGHT := 56.0
@@ -114,6 +115,12 @@ var moves = null
 var source: String = ""
 ## "aggressive" or "cautious" (monster_temper.gd), from its data.
 var temper: String = "aggressive"
+## An elite's trait (monster_elite.gd): "swift", "armored", "brutal", "caller", or "".
+var elite_trait: String = ""
+## Damage it takes, times (an Armored elite: less).
+var damage_taken: float = 1.0
+## How far round it a first hit wakes the others (monster_temper.gd).
+var pack_radius: float = MonsterTemper.PACK_RADIUS
 
 var hp: int = 0
 var is_dead: bool = false
@@ -229,6 +236,8 @@ func _physics_process(delta: float) -> void:
 		var distance: float = global_position.distance_to(target.global_position)
 		if _try_move(target, distance):
 			pass  # started its charge, blink or dig
+		elif temper == "skittish":
+			movement = MonsterTemper.flee(self, target) * move_speed * statuses.speed_factor()
 		elif not ranged.is_empty():
 			movement = _ranged_movement(target, distance, delta)
 		elif distance > attack_range:
@@ -279,6 +288,7 @@ func take_damage(
 	_squash = 0.16  # it squashes under the blow (_animate_body)
 	if moves != null:
 		amount = moves.damage_taken(amount)  # less while it hides in its shell
+	amount = maxi(1, roundi(amount * damage_taken))  # an Armored elite takes less
 	hp = maxi(hp - amount, 0)
 	_hp_bar.set_values(hp, max_hp)
 	if crit:
@@ -402,7 +412,7 @@ func _ranged_movement(target: Node2D, distance: float, delta: float) -> Vector2:
 		return _steer_to(target.global_position, delta) * speed
 	if distance < float(ranged.get("keep_distance", 0.0)):
 		return target.global_position.direction_to(global_position) * speed
-	return Vector2.ZERO
+	return MonsterTemper.strafe(self, target, delta) * speed  # sidesteps between shots
 
 
 func _shoot(target: Node2D) -> void:
@@ -737,6 +747,7 @@ func make_elite() -> void:
 	drops = drops + elite.get("extra_drops", [])
 	knockback_resist = maxf(knockback_resist, float(elite.get("knockback_resist", 0.0)))
 	display_name = "Elite " + display_name
+	MonsterElite.add_trait(self)  # Swift, Armored, Brutal or Caller
 	_sprite_scale = Vector2.ONE * ART_SCALE * size_scale * float(elite["scale"])
 	if is_node_ready():
 		_sprite.scale = _sprite_scale
@@ -797,6 +808,9 @@ func _load_monster_data() -> void:
 	max_hp = int(data["max_hp"])
 	move_speed = float(data["move_speed"])
 	temper = MonsterTemper.temper(data)
+	elite_trait = ""
+	damage_taken = 1.0
+	pack_radius = MonsterTemper.PACK_RADIUS
 	detect_radius = float(data["detect_radius"])
 	attack_range = float(data["attack_range"])
 	attack_damage = int(data["attack_damage"])

@@ -364,6 +364,8 @@ def check_monsters(monsters: dict, items: dict) -> None:
                 need_number(where + " summon", summon, "count", 1, 10)
                 need_number(where + " summon", summon, "every", 1.0)
                 need_number(where + " summon", summon, "most", summon.get("count", 1), 20)
+        if monster.get("temper", "aggressive") not in ("aggressive", "cautious", "skittish"):
+            error(f"{where}: temper must be aggressive, cautious or skittish (monster_temper.gd)")
         ranged = monster.get("ranged")
         if ranged is not None:
             keep = need_number(where + " ranged", ranged, "keep_distance", 0)
@@ -1406,6 +1408,14 @@ def main() -> int:
     need_number("combat.json elite", elite, "chance", 0.0, 1.0)
     for key in ("hp", "damage", "xp", "gold", "scale"):
         need_number("combat.json elite", elite, key, 1.0)
+    for trait_id, trait in elite.get("traits", {}).items():  # monster_elite.gd
+        where = f"combat.json elite trait '{trait_id}'"
+        for key in ("move_speed", "attack_cooldown", "damage_taken", "pack_radius"):
+            if key in trait:
+                need_number(where, trait, key, 0.2, 3.0)
+        if "special" in trait:
+            for key in ("every", "radius", "warning_seconds", "damage_multiplier"):
+                need_number(where + " special", trait["special"], key, 0.1)
     for drop in elite.get("extra_drops", []):
         if drop.get("item") not in check_items_cache:
             error(f"combat.json elite: drop '{drop.get('item')}' is not an item")

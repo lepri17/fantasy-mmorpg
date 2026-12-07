@@ -7,7 +7,7 @@ extends Node2D
 ## ground: tufts and flowers on grass, leaves in the woods, pebbles and cracks
 ## on paths and stone, shells on sand, sparkles on snow and ice. Along the
 ## map's edges, except where a road leads out, a frame of bushes (or rocks, or
-## snow banks) closes the picture, as MapleStory's maps never just stop. The
+## snow banks) closes the picture, so a map never just stops. The
 ## shapes are worked out once, in setup(); _draw() only paints them.
 
 const GameData := preload("res://scripts/data/game_data.gd")

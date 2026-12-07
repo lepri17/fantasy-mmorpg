@@ -660,6 +660,15 @@ LOOK_VARIANTS = {
         [("hue", 20, 45)],
     ),
     "duelist_cape": ("red_cape", "cape", ["cape", "scarf"], [("hue", 355, 215)]),
+    # The Archer's shop gear of levels 10-12 (Lanternhold, 2026-12-07).
+    "ironwood_bow": (
+        "short_bow", "bow", ["sword_back", "sword_body", "sword_front", "quiver"], [("hue", 26, 12)]
+    ),
+    "thicket_vest": ("ranger_vest", "vest", ["vest"], [("hue", 26, 115)]),
+    "trailstrider_boots": (
+        "leather_boots", "boots", ["boots", "boots_far", "boots_near"], [("hue", 20, 35)]
+    ),
+    "watcher_hood": ("green_hood", "hood", ["hood"], [("hue", 131, 215)]),
     # The family uniques (loot.json "signature", 2026-12-07): each its own colour.
     "jellystring_bow": (
         "short_bow", "bow", ["sword_back", "sword_body", "sword_front", "quiver"], [("hue", 26, 100)]
@@ -830,7 +839,7 @@ def recolor(image: Image.Image, rules) -> Image.Image:
 # ---------------------------------------------------------------- townspeople
 # Every townsperson is drawn on their own (not the hero dyed): a face, hair,
 # a hat, clothes and a thing to hold that show their job, like the NPCs of
-# MapleStory or MU Online. NPC_FRAMES frames facing down: four of breathing
+# old MMORPGs. NPC_FRAMES frames facing down: four of breathing
 # (with a blink), then four of the person's own action (the smith hammers,
 # the healer raises her staff, the guide's orb glows, others wave).
 NPC_FRAMES = 8
@@ -1351,7 +1360,8 @@ def build_jelly(out_size: int = 32, shadow: bool = True) -> Image.Image:
 CLASS_ONLY_VARIANTS = {
     "archer": {"jellystring_bow", "sporecap_hood", "bramblehide_vest", "frogleap_boots",
                "royal_jelly_circlet", "wispglass_bow", "mossbound_gloves", "galefeather_cape",
-               "stormcaller_longbow"},
+               "stormcaller_longbow", "ironwood_bow", "thicket_vest", "trailstrider_boots",
+               "watcher_hood"},
 }
 
 
@@ -2081,7 +2091,7 @@ def build_tree() -> Image.Image:
     return c.finish()
 
 
-# Scenery in a MapleStory-like style: puffy, outlined, lit from the top left.
+# Scenery in a soft, cute style: puffy, outlined, lit from the top left.
 # Each map picks its kinds (maps.json "tree_style", "rock_style"); every kind
 # has two shapes. Drawn at twice the design size and shown at half (tree.tscn,
 # rock.tscn), so they stay crisp on a phone.

@@ -42,7 +42,33 @@
     ],
     "gear_chance": 0.012,
     "rarity_rolls": 2,
-    "knockback_resist": 0.5
+    "knockback_resist": 0.5,
+    "traits": {
+      "swift": {
+        "name": "Swift",
+        "move_speed": 1.4,
+        "attack_cooldown": 0.8
+      },
+      "armored": {
+        "name": "Armored",
+        "damage_taken": 0.6,
+        "move_speed": 0.85
+      },
+      "brutal": {
+        "name": "Brutal",
+        "melee_only": true,
+        "special": {
+          "every": 3,
+          "radius": 120,
+          "warning_seconds": 1.0,
+          "damage_multiplier": 1.7
+        }
+      },
+      "caller": {
+        "name": "Caller",
+        "pack_radius": 2.0
+      }
+    }
   },
   "max_crit": 0.6
 }

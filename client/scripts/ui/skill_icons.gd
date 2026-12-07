@@ -1,6 +1,6 @@
 extends RefCounted
 ## Skill icons (Mor, 2026-12-05): a picture for a skill, so it reads at a
-## glance (like MapleStory's skill icons). Drawn by tools/generate_skill_icons.py
+## glance. Drawn by tools/generate_skill_icons.py
 ## into assets/ui/skills/<id>.png. A skill whose path was taken shows the
 ## path's picture (Volley, Focus Fire, Lance, Heartseeker). For now only the
 ## Archer has icons: a skill without one keeps its word on the button.

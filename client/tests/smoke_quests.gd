@@ -241,7 +241,7 @@ func _check_world_counts(main, player) -> void:
 		func(enemy): return enemy.get("monster_id") == "green_slime" and not enemy.is_dead
 	)
 	if not slimes.is_empty():
-		slimes[0].take_damage(slimes[0].hp + 10)
+		slimes[0].take_damage(slimes[0].hp * 3 + 10)  # also an Armored elite
 	await t._frames(3)
 	var scrolls: Array = t.get_nodes_in_group("pickups").filter(
 		func(pickup): return pickup.get("item_id") == "rebirth_scroll"
@@ -273,7 +273,7 @@ func _check_quest_monster(main, player) -> void:
 	marked = _quest_monsters("zz_spawn")
 	t._check(marked.size() == 1, "coming back does not make a second one")
 	if not marked.is_empty():
-		marked[0].take_damage(marked[0].hp + 10)
+		marked[0].take_damage(marked[0].hp * 3 + 10)  # also an Armored elite
 	await t._frames(3)
 	t._check(
 		player.stats.quests.state("zz_spawn", player.stats, DAY) == "ready",

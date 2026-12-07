@@ -3,7 +3,7 @@ extends Control
 ## the item icon, the stack count, the upgrade level ("+3") and a mark in the
 ## top right corner (see mark).
 ## Emits tapped when it is touched or clicked, and double_tapped on a quick
-## second tap (like double-clicking an item in MapleStory).
+## second tap (like double-clicking an item).
 
 signal tapped(slot: Control)
 signal double_tapped(slot: Control)

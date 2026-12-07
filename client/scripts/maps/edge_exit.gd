@@ -11,7 +11,7 @@ const DEPTH := 64.0
 ## The edge walls of a map, as in game_map.gd EDGE_MARGINS: left, top, right, bottom.
 const WALLS := [24.0, 80.0, 24.0, 20.0]
 const CHEVRON := Color(1.0, 0.92, 0.6)
-## The wooden signpost the next place's name hangs on, as in MapleStory.
+## The wooden signpost the next place's name hangs on.
 const BOARD := Color(0.62, 0.42, 0.26)
 const BOARD_LIGHT := Color(0.74, 0.54, 0.34)
 const SIGN_EDGE := Color(0.2, 0.14, 0.18)

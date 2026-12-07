@@ -140,7 +140,7 @@ func _check_split(main, player) -> void:
 	var bubble = _monster_near("bubble_slime", Vector2(2702, 560))
 	_heal(player)
 	player.global_position = Vector2(1472, 350)
-	bubble.take_damage(bubble.hp + 10)
+	bubble.take_damage(bubble.hp * 3 + 10)  # also an Armored elite
 	await t._frames(4)
 	var small: Array = t.get_nodes_in_group("enemies").filter(
 		func(enemy): return enemy.monster_id == "bubblet"

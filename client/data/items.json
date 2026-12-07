@@ -1265,13 +1265,73 @@
       "icon": "res://assets/items/icons/stormcaller_longbow.png",
       "text": "Unique. The string hums before a storm. Only the Stormcrest Roc carries one.",
       "price": 3600
+    },
+    "ironwood_bow": {
+      "name": "Ironwood Bow",
+      "slot": "weapon",
+      "level": 10,
+      "look": "short_bow",
+      "classes": [
+        "archer"
+      ],
+      "attack": 9,
+      "crit_chance": 0.04,
+      "icon": "res://assets/items/icons/ironwood_bow.png",
+      "text": "A stiff bow of dark wood. Sold in Lanternhold.",
+      "price": 1800
+    },
+    "thicket_vest": {
+      "name": "Thicket Vest",
+      "slot": "armor",
+      "level": 10,
+      "look": "ranger_vest",
+      "classes": [
+        "archer"
+      ],
+      "max_hp": 32,
+      "defense": 4,
+      "evasion": 0.03,
+      "icon": "res://assets/items/icons/thicket_vest.png",
+      "text": "Quilted for long nights in the woods. Sold in Lanternhold.",
+      "price": 1500
+    },
+    "trailstrider_boots": {
+      "name": "Trailstrider Boots",
+      "slot": "boots",
+      "level": 11,
+      "look": "leather_boots",
+      "classes": [
+        "archer"
+      ],
+      "max_hp": 12,
+      "evasion": 0.03,
+      "attack_speed": 0.04,
+      "icon": "res://assets/items/icons/trailstrider_boots.png",
+      "text": "Soft soles for a long hunt. Sold in Lanternhold.",
+      "price": 1500
+    },
+    "watcher_hood": {
+      "name": "Watcher's Hood",
+      "slot": "head",
+      "level": 12,
+      "look": "green_hood",
+      "classes": [
+        "archer"
+      ],
+      "max_hp": 12,
+      "evasion": 0.02,
+      "accuracy": 0.04,
+      "crit_chance": 0.01,
+      "icon": "res://assets/items/icons/watcher_hood.png",
+      "text": "A deep hood that keeps the glare out. Sold in Lanternhold.",
+      "price": 1400
     }
   },
   "upgrades": {
     "max_plus": 15,
     "gold": {
-      "base": 30,
-      "growth": 1.32,
+      "base": 35,
+      "growth": 1.45,
       "per_item_level": 0.2
     },
     "chances": [

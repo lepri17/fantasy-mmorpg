@@ -1,6 +1,6 @@
 extends RefCounted
-## The stages of each hunting region (Mor, 2026-11-20): like MapleStory's
-## Hunting Ground I, II, III, each region is a chain of maps with the same
+## The stages of each hunting region (Mor, 2026-11-20): as stages I, II,
+## III, each region is a chain of maps with the same
 ## family of monsters in a shifting mix, 17-23 monsters a map. The map that was
 ## there before is the deepest stage; Green Meadow, where heroes start, is the
 ## first. smoke_test.gd runs it; t is the test (a SceneTree).
