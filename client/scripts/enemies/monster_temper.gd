@@ -1,0 +1,45 @@
+extends RefCounted
+## How a monster reacts to being hit (2026-12-07), so a fight asks for choices
+## and monsters are not all the same:
+## - the pack: the first hit from a hero wakes the monsters round it, so
+##   shooting into a group brings the group;
+## - "aggressive" (melee monsters, by default): hit from beyond its reach, it
+##   rushes in for a moment, so a slow monster still closes on an archer;
+## - "cautious" (monsters that shoot): no rush; they keep their distance.
+## monsters.json "temper" can set it; slime.gd calls on_hit() and speed().
+
+const Scope = preload("res://scripts/scope.gd")
+
+## How far round a hit monster the others join in, in pixels.
+const PACK_RADIUS := 320.0
+## The rush of an aggressive monster hit from afar: seconds, and speed times.
+const FURY_SECONDS := 1.8
+const FURY_SPEED := 1.7
+
+
+static func temper(data: Dictionary) -> String:
+	return str(data.get("temper", "cautious" if data.has("ranged") else "aggressive"))
+
+
+## Before the hit's threat is counted: a first hit from this attacker wakes
+## the pack and makes an aggressive monster rush.
+static func on_hit(monster, attacker: Node2D) -> void:
+	if attacker == null or monster._threat.has(attacker):
+		return
+	for other in Scope.nodes(monster, "enemies"):
+		if other == monster or other.is_dead or not other.boss.is_empty():
+			continue
+		if other.moves != null and other.moves.dormant():
+			continue  # a statue or a chest asleep stays asleep
+		if other.global_position.distance_to(monster.global_position) <= PACK_RADIUS:
+			if not other._threat.has(attacker):
+				other._threat[attacker] = 1
+	if monster.temper == "aggressive":
+		var gap: float = monster.global_position.distance_to(attacker.global_position)
+		if gap > monster.attack_range + 80.0:
+			monster._fury_left = FURY_SECONDS
+
+
+## The chase speed now: faster while it rushes.
+static func speed(monster) -> float:
+	return FURY_SPEED if monster._fury_left > 0.0 else 1.0

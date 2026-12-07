@@ -10,7 +10,11 @@
   ],
   "classes": {
     "warrior": {
-      "level_gate": {"level": 15, "awakening": false, "message": "Your next path is not available yet."},
+      "level_gate": {
+        "level": 15,
+        "awakening": false,
+        "message": "Your next path is not available yet."
+      },
       "name": "Warrior",
       "text": "Sword and armour. Strong up close and hard to bring down.",
       "parts": "res://assets/characters/warrior/warrior_parts",
@@ -113,7 +117,11 @@
       }
     },
     "archer": {
-      "level_gate": {"level": 15, "awakening": true, "message": "Level 15 is as far as you go for now: your next path is not ready yet."},
+      "level_gate": {
+        "level": 15,
+        "awakening": true,
+        "message": "Level 15 is as far as you go for now: your next path is not ready yet."
+      },
       "name": "Archer",
       "text": "Bow and quick feet. Strikes from far away, with many critical hits.",
       "parts": "res://assets/characters/archer/archer_parts",
@@ -159,8 +167,9 @@
           "max_hp": 2
         },
         "dexterity": {
-          "text": "+7 Attack for every 10 points. +0.5% Crit, +0.6% Attack speed and +1% Accuracy for every point.",
-          "attack": 0.7
+          "text": "+7 Attack for every 10 points. +0.35% Crit, +0.6% Attack speed and +1% Accuracy for every point.",
+          "attack": 0.7,
+          "crit_chance": 0.0035
         }
       },
       "advanced": {

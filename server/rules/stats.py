@@ -11,7 +11,7 @@ import random
 from ..data import roundi, table
 from . import items as item_db
 
-SAVE_VERSION = 11
+SAVE_VERSION = 13
 # Version 11 reworked the stats (AGI became DEX): older saves get their points back.
 STATS_REWORK_VERSION = 11
 STATS_REWORK_NOTICE = "The stats were reworked: all your stat points are free to spend again."
@@ -257,6 +257,13 @@ class Stats:
         self.rng = rng
         self.class_id = class_id if class_exists(class_id) else DEFAULT_CLASS
         self.advanced = False
+        # Kept as they are, as in a save (player_stats.gd): the Archer's skill
+        # tree (version 12) and the level gate (version 13). The frozen server
+        # does not play them yet.
+        self.skill_levels: dict = {}
+        self.skill_paths: dict = {}
+        self.awakening = ""
+        self.held_xp = 0
         self.hero_name = ""
         self.tutorial = 0
         self.level = 1
@@ -579,6 +586,8 @@ class Stats:
             "version": SAVE_VERSION,
             "class": self.class_id,
             "advanced": self.advanced,
+            "awakening": self.awakening,
+            "held_xp": self.held_xp,
             "name": self.hero_name,
             "tutorial": self.tutorial,
             "level": self.level,
@@ -588,6 +597,8 @@ class Stats:
             "equipment": {k: dict(v, options=dict(v.get("options", {}))) for k, v in self.equipment.items()},
             "stat_points": dict(self.stat_points),
             "learned_skills": list(self.learned_skills),
+            "skill_levels": dict(self.skill_levels),
+            "skill_paths": dict(self.skill_paths),
             "auto_potion": self.auto_potion,
             "map": self.map_id,
             "storage": [dict(s) for s in self.storage],
@@ -602,6 +613,11 @@ class Stats:
         if not class_exists(self.class_id):
             self.class_id = DEFAULT_CLASS
         self.advanced = data.get("advanced", False) is True
+        self.awakening = str(data.get("awakening", ""))
+        self.held_xp = max(0, _int(data.get("held_xp", 0)))
+        levels, paths = data.get("skill_levels", {}), data.get("skill_paths", {})
+        self.skill_levels = dict(levels) if isinstance(levels, dict) else {}
+        self.skill_paths = dict(paths) if isinstance(paths, dict) else {}
         self.hero_name = str(data.get("name", ""))[:16]
         self.tutorial = min(max(_int(data.get("tutorial", 99 if "equipment" in data else 0)), 0), 99)
         self.level = max(1, _int(data.get("level", 1), 1))

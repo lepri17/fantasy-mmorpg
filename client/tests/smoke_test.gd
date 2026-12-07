@@ -40,6 +40,7 @@ const SmokeGhosts = preload("res://tests/smoke_ghosts.gd")
 const SmokeMapMemory = preload("res://tests/smoke_map_memory.gd")
 const SmokeLevelGate = preload("res://tests/smoke_level_gate.gd")
 const SmokeLootFamilies = preload("res://tests/smoke_loot_families.gd")
+const SmokeCombatFeel = preload("res://tests/smoke_combat_feel.gd")
 const MapEvents = preload("res://scripts/world/map_events.gd")
 const RoamingBosses = preload("res://scripts/world/roaming_bosses.gd")
 const Settings = preload("res://scripts/settings.gd")
@@ -123,7 +124,10 @@ func _run() -> void:
 	CombatRules.max_evasion = 1.0  # without the cap, so the next check does not hang on luck
 	_check(CombatRules.resolve_hit(10, 0.0, 0, 1.0)["miss"], "100% evasion always misses")
 	CombatRules.max_evasion = evasion_cap
+	var crit_cap: float = CombatRules.max_crit
+	CombatRules.max_crit = 1.0  # without the cap (60%), so this hit is surely a crit
 	var crit_hit: Dictionary = CombatRules.resolve_hit(10, 1.0, 3, 0.0)
+	CombatRules.max_crit = crit_cap
 	_check(
 		crit_hit["crit"] and crit_hit["damage"] >= roundi(8 * 1.5) - 3,
 		"a crit multiplies the damage before defense (%d)" % crit_hit["damage"]
@@ -788,6 +792,7 @@ func _run() -> void:
 	await SmokeSkillTree.new().run(self, main, player, hud)
 	await SmokeLevelGate.new().run(self, main, player, hud)
 	await SmokeLootFamilies.new().run(self, main, player, hud)
+	await SmokeCombatFeel.new().run(self, main, player, hud)
 	await SmokeMapMemory.new().run(self, main, player, hud)
 	await SmokeGhosts.new().run(self, main, player, hud)
 

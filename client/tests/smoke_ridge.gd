@@ -107,6 +107,12 @@ func _check_roll(main, player) -> void:
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
 	var beetle = _monster_near("rock_beetle", Vector2(943, 1237))
+	# On the open road by the west way in (monsters stand anywhere since the
+	# maps grew: a rock in its way would turn the roll).
+	var maps: Dictionary = preload("res://scripts/data/game_data.gd").table("maps")["maps"]
+	var road: Array = maps["ridge"]["spawns"]["west"]
+	beetle.global_position = Vector2(road[0] + 250.0, road[1])
+	beetle.set("_spawn_position", beetle.global_position)
 	t._freeze([beetle], false)
 	beetle.moves.set("_ready_in", 0.0)
 	_heal(player)

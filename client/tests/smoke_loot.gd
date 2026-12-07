@@ -120,7 +120,7 @@ func _check_boss(main, player) -> void:
 	player.stats.bag.clear()
 	var piece: Dictionary = dropped[0].get("stack").duplicate(true)
 	player.global_position = dropped[0].global_position
-	await t._frames(4)
+	await t._frames(12)  # the boss's body can push him off the spot; the magnet brings it
 	t._check(player.stats.bag.has(piece), "picking it up keeps the piece whole")
 	for pickup in dropped:
 		if is_instance_valid(pickup):

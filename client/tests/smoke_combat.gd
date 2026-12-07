@@ -37,8 +37,10 @@ func _check_rules() -> void:
 		"defense takes off its value, but a hit keeps at least 20% (and 1)"
 	)
 	var lowest: int = 9999
-	for _i in 40:
-		lowest = mini(lowest, CombatRules.resolve_hit(100, 1.0, 0, 0.0, 0.5)["damage"])
+	for _i in 80:  # crits only (at most max_crit of hits are)
+		var hit: Dictionary = CombatRules.resolve_hit(100, 1.0, 0, 0.0, 0.5)
+		if hit["crit"]:
+			lowest = mini(lowest, hit["damage"])
 	t._check(lowest >= 160, "crit damage +50%%: crits do 2x (lowest crit %d)" % lowest)
 	t._check(
 		(

@@ -17,6 +17,9 @@ static var crit_multiplier: float = float(settings["crit_multiplier"])
 static var defense_floor: float = float(settings.get("defense_floor", 0.0))
 ## Evasion (after the attacker's accuracy) never goes above this.
 static var max_evasion: float = float(settings.get("max_evasion", 0.75))
+## The most a hit can be critical (combat.json "max_crit"), whatever the gear,
+## the points and the buffs add: a crit stays something to notice.
+static var max_crit: float = float(settings.get("max_crit", 1.0))
 
 
 ## One attack against one target. Returns {"damage": int, "crit": bool, "miss": bool}.
@@ -33,7 +36,7 @@ static func resolve_hit(
 	if randf() < hit_evasion(evasion, accuracy):
 		return {"damage": 0, "crit": false, "miss": true}
 	var damage: int = roll_damage(base_damage)
-	var crit: bool = randf() < crit_chance
+	var crit: bool = randf() < minf(crit_chance, max_crit)
 	if crit:
 		damage = roundi(damage * (crit_multiplier + crit_damage))
 	return {"damage": mitigate(damage, defense), "crit": crit, "miss": false}
@@ -78,10 +81,11 @@ static func expected_damage(
 		var roll: int = maxi(1, each)
 		var normal: float = mitigate(roll, defense)
 		var critical: float = mitigate(roundi(roll * (crit_multiplier + crit_damage)), defense)
-		total += lerpf(normal, critical, clampf(crit_chance, 0.0, 1.0))
+		total += lerpf(normal, critical, clampf(crit_chance, 0.0, max_crit))
 		rolls += 1
 	return total / rolls * (1.0 - hit_evasion(evasion, accuracy))
 
 
 static func _spread(base_damage: int) -> int:
 	return maxi(1, roundi(base_damage * damage_spread))
+

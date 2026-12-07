@@ -20,6 +20,7 @@ const Projectile := preload("res://scripts/combat/projectile.gd")
 const Burst := preload("res://scripts/combat/burst.gd")
 const MonsterMoves := preload("res://scripts/enemies/monster_moves.gd")
 const MonsterLoot := preload("res://scripts/enemies/monster_loot.gd")
+const MonsterTemper := preload("res://scripts/enemies/monster_temper.gd")
 const CROWN := preload("res://assets/monsters/slime/crown.png")
 const SLIME_SCENE_PATH := "res://scenes/enemies/slime.tscn"
 const BAR_HEIGHT := 56.0
@@ -111,6 +112,8 @@ var moves = null
 ## unique piece too), "quest" or "dungeon" (no unique piece), "admin" (a test
 ## summon: no loot at all, so it cannot be farmed). "" for other monsters.
 var source: String = ""
+## "aggressive" or "cautious" (monster_temper.gd), from its data.
+var temper: String = "aggressive"
 
 var hp: int = 0
 var is_dead: bool = false
@@ -118,6 +121,8 @@ var is_dead: bool = false
 var resting: bool = false
 
 var _attack_ready_in: float = 0.0
+## Seconds left of a rush after a hit from afar (monster_temper.gd).
+var _fury_left: float = 0.0
 ## When it died (Time.get_ticks_msec), for the map memory; -1 while alive.
 var _died_msec: int = -1
 var _spawn_position: Vector2 = Vector2.ZERO
@@ -199,6 +204,7 @@ func _physics_process(delta: float) -> void:
 	statuses.update(delta)
 	_casting_left = maxf(0.0, _casting_left - delta)
 	_move_ready_in = maxf(0.0, _move_ready_in - delta)
+	_fury_left = maxf(0.0, _fury_left - delta)
 	if _enraged:
 		_summon_tick(delta)
 	var stunned: bool = statuses.is_active("stun")
@@ -226,7 +232,7 @@ func _physics_process(delta: float) -> void:
 		elif not ranged.is_empty():
 			movement = _ranged_movement(target, distance, delta)
 		elif distance > attack_range:
-			var speed: float = move_speed * statuses.speed_factor()
+			var speed: float = move_speed * statuses.speed_factor() * MonsterTemper.speed(self)
 			movement = _steer_to(target.global_position, delta) * speed
 		elif _attack_ready_in == 0.0:
 			_attack(target)
@@ -237,7 +243,7 @@ func _physics_process(delta: float) -> void:
 		_animate_body(delta, movement)
 
 
-## MapleStory-like life: a squash-and-stretch hop while it walks, leaning the
+## A lively body: a squash-and-stretch hop while it walks, leaning the
 ## way it goes; slow breathing while it stands; squashed for a moment when hit;
 ## a short lunge at the target when it attacks.
 func _animate_body(delta: float, movement: Vector2) -> void:
@@ -280,6 +286,7 @@ func take_damage(
 	else:
 		FloatingText.spawn(self, str(amount), Color(1.0, 0.95, 0.4))
 	if attacker != null:
+		MonsterTemper.on_hit(self, attacker)  # wakes the pack; a melee monster rushes in
 		_threat[attacker] = int(_threat.get(attacker, 0)) + amount
 	if from_position != Vector2.ZERO:
 		_knockback = _push(from_position, knockback)
@@ -789,6 +796,7 @@ func _load_monster_data() -> void:
 	level = int(data["level"])
 	max_hp = int(data["max_hp"])
 	move_speed = float(data["move_speed"])
+	temper = MonsterTemper.temper(data)
 	detect_radius = float(data["detect_radius"])
 	attack_range = float(data["attack_range"])
 	attack_damage = int(data["attack_damage"])

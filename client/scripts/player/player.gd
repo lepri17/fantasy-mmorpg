@@ -9,6 +9,8 @@ extends "res://scripts/player/player_base.gd"
 ## use_potion, auto_hunt), so the touch controls drive the same code as the
 ## keyboard. Skills come from res://data/skills.json; each names its action.
 
+## Shots lead a moving target by at most this many pixels (lead_point).
+const LEAD_MOST := 140.0
 const SkyClock = preload("res://scripts/world/sky.gd")
 const AdminPanel = preload("res://scripts/ui/admin_panel.gd")
 const Spells = preload("res://scripts/player/spells.gd")
@@ -319,12 +321,15 @@ func _attack() -> void:
 	# Auto-aim: if an enemy is within reach, turn to it and swing at it.
 	var aim: Vector2 = FACING_VECTORS[facing]
 	var target: Node2D = _nearest_enemy(attack_range)
+	var basic: Dictionary = ClassDb.info(stats.class_id)["attack"]
 	if target != null:
-		var to_target: Vector2 = target.global_position - global_position
+		var spot: Vector2 = target.global_position
+		if basic["type"] == "shot":
+			spot = lead_point(target, float(basic.get("speed", 600.0)))
+		var to_target: Vector2 = spot - global_position
 		if to_target.length() > 1.0:
 			aim = to_target.normalized()
 			facing = _facing_for(aim)
-	var basic: Dictionary = ClassDb.info(stats.class_id)["attack"]
 	if basic["type"] == "shot":
 		_shoot_attack(aim, finisher, basic)
 		return
@@ -560,16 +565,32 @@ func has_damage_bonus() -> bool:
 
 ## Turns to the nearest enemy within max_distance (or keeps the facing), plays
 ## the attack animation, and returns the direction to cast or shoot in.
-func aim(max_distance: float) -> Vector2:
+## A shot (shot_speed above 0) aims where a moving target will be.
+func aim(max_distance: float, shot_speed: float = 0.0) -> Vector2:
 	var direction: Vector2 = FACING_VECTORS[facing]
 	var target: Node2D = _nearest_enemy(max_distance)
 	if target != null and target.global_position.distance_to(global_position) > 1.0:
-		direction = global_position.direction_to(target.global_position)
+		var spot: Vector2 = target.global_position
+		if shot_speed > 0.0:
+			spot = lead_point(target, shot_speed)
+		direction = global_position.direction_to(spot)
 		facing = _facing_for(direction)
 	_attack_animation_left = ATTACK_ANIMATION_SECONDS
 	_sprite.stop()
 	_sprite.play("attack_" + facing)
 	return direction
+
+
+## Where a moving target will be when a shot of this speed reaches it: an
+## arrow no longer flies to where a charging boar or a gliding harpy was.
+## At most LEAD_MOST pixels ahead, so a sudden turn costs only a near miss.
+func lead_point(target: Node2D, shot_speed: float) -> Vector2:
+	var moving: Vector2 = target.get("velocity") if target.get("velocity") != null else Vector2.ZERO
+	var spot: Vector2 = target.global_position
+	for i in 2:  # twice: the time to the new spot
+		var seconds: float = global_position.distance_to(spot) / maxf(shot_speed, 1.0)
+		spot = target.global_position + (moving * seconds).limit_length(LEAD_MOST)
+	return spot
 
 
 ## Where a spell lands: on the nearest enemy within max_distance, or a little

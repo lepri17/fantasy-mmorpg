@@ -43,5 +43,6 @@
     "gear_chance": 0.012,
     "rarity_rolls": 2,
     "knockback_resist": 0.5
-  }
+  },
+  "max_crit": 0.6
 }

@@ -136,12 +136,13 @@
     "action": "skill_2",
     "type": "pierce",
     "stamina": 25,
-    "cooldown": 4.0,
+    "cooldown": 3.5,
     "unlock_level": 1,
     "range": 520,
     "speed": 760,
-    "damage_multiplier": 2.6,
-    "text": "An arrow that flies through every enemy in its way."
+    "damage_multiplier": 3.2,
+    "text": "A heavy arrow through every enemy in its way. It stops a charge in its tracks.",
+    "knockback": 2.5
   },
   "eagle_eye": {
     "name": "Eagle Eye",
@@ -171,7 +172,12 @@
     "every": 0.35,
     "damage_multiplier": 0.9,
     "book": "book_arrow_rain",
-    "text": "Arrows rain four times around the nearest enemy. Learned from a book."
+    "text": "Arrows rain four times round the nearest enemy and slow what they hit. Learned from a book.",
+    "slow": {
+      "effect": "slow",
+      "seconds": 1.5,
+      "value": 0.4
+    }
   },
   "great_cleave": {
     "name": "Great Cleave",

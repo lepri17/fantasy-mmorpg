@@ -97,7 +97,7 @@ func refresh(stats) -> void:
 			UiStyle.resource_short,
 			roundi(stats.max_stamina()),
 			stats.defense(),
-			roundi(stats.crit_chance() * 100.0),
+			roundi(minf(stats.crit_chance(), CombatRules.max_crit) * 100.0),
 			crit_power,
 			roundi(stats.evasion() * 100.0),
 			roundi(stats.total("accuracy") * 100.0),

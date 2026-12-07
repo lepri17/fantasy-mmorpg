@@ -27,16 +27,16 @@
 | רמה | HP | התקפה | הגנה | קריטי | שנ' בין מכות | מפלצת | DPS | שנ' להריגה | שנ' עד שהיא הורגת |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | 80 | 7~11 | 2 | 13.0% | 0.50 | Slime | 21.9 | 1.8 | 15 |
-| 2 | 93 | 10~16 | 2 | 15.5% | 0.49 | Slime | 34.7 | 1.2 | 18 |
-| 3 | 106 | 14~22 | 2 | 18.0% | 0.47 | Blue Slime | 44.9 | 2.4 | 9 |
-| 4 | 119 | 18~26 | 2 | 20.5% | 0.46 | Twin Slime | 58.3 | 2.2 | 12 |
-| 5 | 132 | 22~32 | 2 | 23.0% | 0.45 | Puffcap | 78.4 | 1.1 | 18 |
-| 6 | 145 | 25~37 | 2 | 25.5% | 0.43 | Mossback Beetle | 77.3 | 3.5 | 14 |
-| 8 | 171 | 32~48 | 2 | 30.5% | 0.41 | Snapjaw Turtle | 105.0 | 5.0 | 9 |
-| 10 | 197 | 39~59 | 2 | 35.5% | 0.39 | Lantern Wisp | 167.0 | 1.6 | 14 |
-| 12 | 223 | 46~70 | 2 | 40.5% | 0.38 | Lantern Wisp | 213.4 | 1.2 | 16 |
-| 15 | 262 | 58~86 | 2 | 48.0% | 0.35 | Crag Imp | 284.2 | 1.8 | 14 |
-| 18 | 301 | 68~102 | 2 | 55.5% | 0.33 | Ruin Sentinel | 357.8 | 2.0 | 13 |
+| 2 | 93 | 10~16 | 2 | 14.8% | 0.49 | Slime | 34.6 | 1.2 | 18 |
+| 3 | 106 | 14~22 | 2 | 16.5% | 0.47 | Blue Slime | 44.6 | 2.5 | 9 |
+| 4 | 119 | 18~26 | 2 | 18.2% | 0.46 | Twin Slime | 57.7 | 2.3 | 12 |
+| 5 | 132 | 22~32 | 2 | 20.0% | 0.45 | Puffcap | 77.3 | 1.2 | 18 |
+| 6 | 145 | 25~37 | 2 | 21.8% | 0.43 | Mossback Beetle | 75.7 | 3.6 | 14 |
+| 8 | 171 | 32~48 | 2 | 25.2% | 0.41 | Snapjaw Turtle | 102.0 | 5.1 | 9 |
+| 10 | 197 | 39~59 | 2 | 28.7% | 0.39 | Lantern Wisp | 161.9 | 1.6 | 14 |
+| 12 | 223 | 46~70 | 2 | 32.2% | 0.38 | Lantern Wisp | 205.7 | 1.3 | 16 |
+| 15 | 262 | 58~86 | 2 | 37.5% | 0.35 | Crag Imp | 271.2 | 1.9 | 14 |
+| 18 | 301 | 68~102 | 2 | 42.8% | 0.33 | Ruin Sentinel | 338.0 | 2.1 | 13 |
 
 ### Mage (מוסתר כרגע)
 
@@ -158,7 +158,7 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | Warrior | VIT | max_hp 5, defense 0.3334 | +50 | +3 | +0% |
 | Warrior | ENE | max_stamina 2, skill_damage 0.01 | +0 | +0 | +0% |
 | Archer | STR | attack 0.5, max_hp 2 | +20 | +0 | +31% |
-| Archer | DEX | attack 0.7, crit_chance 0.005, attack_speed 0.006, accuracy 0.01 | +0 | +0 | +64% |
+| Archer | DEX | attack 0.7, crit_chance 0.0035, attack_speed 0.006, accuracy 0.01 | +0 | +0 | +63% |
 | Archer | VIT | max_hp 5, defense 0.3334 | +50 | +3 | +0% |
 | Archer | ENE | max_stamina 2, skill_damage 0.01 | +0 | +0 | +0% |
 | Mage | STR | attack 0.5, max_hp 2 | +20 | +0 | +31% |
@@ -175,8 +175,8 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | Warrior | הכול בסטט הראשי | 235 | 64 | 4 | 8% | 0.45 | 164 | 21 |
 | Warrior | מאוזן | 280 | 49 | 7 | 12% | 0.43 | 141 | 32 |
 | Warrior | הכול ב-VIT | 460 | 19 | 19 | 8% | 0.45 | 45 | 163 |
-| Archer | הכול בסטט הראשי | 197 | 49 | 2 | 36% | 0.39 | 170 | 16 |
-| Archer | מאוזן | 260 | 41 | 5 | 26% | 0.43 | 124 | 26 |
+| Archer | הכול בסטט הראשי | 197 | 49 | 2 | 29% | 0.39 | 165 | 16 |
+| Archer | מאוזן | 260 | 41 | 5 | 22% | 0.43 | 122 | 26 |
 | Archer | הכול ב-VIT | 422 | 18 | 17 | 13% | 0.50 | 39 | 152 |
 | Mage | הכול בסטט הראשי | 169 | 63 | 1 | 5% | 0.60 | 119 | 12 |
 | Mage | מאוזן | 214 | 48 | 4 | 10% | 0.57 | 102 | 19 |
@@ -194,12 +194,12 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | Warrior | War Cry | - | 20.0 | 30 | - | באף | - |
 | Warrior | Ground Slam | x2.2 | 8.0 | 35 | 9.0 | אזור | 72 |
 | Warrior | Great Cleave | x4.0 | 8.0 | 45 | 16.6 | אזור | 132 |
-| Archer | תקיפה רגילה | - | 0.45 | - | 75.7 | 1 / קשת | - |
-| Archer | Multi Shot | x1.4 | 1.4 | 22 | 22.0 | אזור | 40 |
-| Archer | Piercing Arrow | x2.6 | 4.0 | 25 | 19.0 | קו | 76 |
+| Archer | תקיפה רגילה | - | 0.45 | - | 74.6 | 1 / קשת | - |
+| Archer | Multi Shot | x1.4 | 1.4 | 22 | 21.7 | אזור | 40 |
+| Archer | Piercing Arrow | x3.2 | 3.5 | 25 | 26.5 | קו | 93 |
 | Archer | Eagle Eye | - | 20.0 | 30 | - | באף | - |
-| Archer | Arrow Rain | x0.9 x4 | 9.0 | 40 | 11.0 | אזור | 99 |
-| Archer | Spirit Arrow | x4.5 | 7.0 | 45 | 19.2 | קו | 134 |
+| Archer | Arrow Rain | x0.9 x4 | 9.0 | 40 | 10.9 | אזור | 98 |
+| Archer | Spirit Arrow | x4.5 | 7.0 | 45 | 18.9 | קו | 132 |
 | Mage | תקיפה רגילה | - | 0.60 | - | 60.5 | 1 / קשת | - |
 | Mage | Fireball | x2.0 | 1.2 | 18 | 43.9 | אזור | 79 |
 | Mage | Frost Nova | x1.5 | 5.0 | 30 | 11.7 | אזור | 58 |
@@ -216,7 +216,7 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | VOLLEY | Multi Shot | 1 | - | 5 | x1.40, 5 חצים, 1.4 שנ' | x1.64, 5 חצים, 1.4 שנ' | x1.88, 5 חצים, 1.4 שנ' | Volley: x1.88, 7 חצים, 1.4 שנ'<br>Focus Fire: x1.13, 3 חצים (כולם על אחד), 1.4 שנ' |
 | VOLLEY | Arrow Rain | 5 | multi_shot 2 | 5 | x0.90 x4 גלים, אזור 130, 9.0 שנ' | x1.05 x5 גלים, אזור 146, 9.0 שנ' | x1.20 x6 גלים, אזור 162, 9.0 שנ' | - |
 | VOLLEY | Fleet Foot | 6 | arrow_rain 1 | 3 | +4% run_speed, +2% evasion | +12% run_speed, +6% evasion | +12% run_speed, +6% evasion | - |
-| PRECISION | Piercing Arrow | 1 | - | 5 | x2.60, חודר, 4.0 שנ' | x3.10, חודר, 3.6 שנ' | x3.60, חודר, 3.2 שנ' | Lance: x3.80, חודר, 3.2 שנ'<br>Heartseeker: x4.80, עוצר בראשון, +50% עלית, 3.2 שנ' |
+| PRECISION | Piercing Arrow | 1 | - | 5 | x3.20, חודר, 3.5 שנ' | x3.70, חודר, 3.1 שנ' | x4.20, חודר, 2.7 שנ' | Lance: x4.40, חודר, 2.7 שנ'<br>Heartseeker: x5.40, עוצר בראשון, +50% עלית, 2.7 שנ' |
 | PRECISION | Spirit Arrow | 10 | piercing_arrow 3 | 5 | x4.50, חודר, 7.0 שנ' | x5.30, חודר, 6.5 שנ' | x6.10, חודר, 6.0 שנ' | - |
 | HUNTER | Bow Mastery | 2 | - | 5 | +3% attack_percent, +2% accuracy | +9% attack_percent, +6% accuracy | +15% attack_percent, +10% accuracy | - |
 | HUNTER | Eagle Eye | 3 | bow_mastery 1 | 5 | +25.0% קריטי, 10.0 שנ' | +30.0% קריטי, 11.0 שנ' | +35.0% קריטי, 12.0 שנ' | - |
@@ -263,15 +263,15 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | Warrior | 12 | הכי טוב +6 | 110 | 462 | 25 | 338 | +73% | 166 | Elderwood Band, Elderwood Blade, Elderwood Gloves, Elderwood Cape, Elderwood Plate, Elderwood Boots |
 | Archer | 1 | התחלה | 9 | 80 | 2 | 17 | +0% | 7 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
 | Archer | 1 | הכי טוב | 9 | 85 | 2 | 17 | +0% | 7 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots, Red Cape |
-| Archer | 6 | התחלה | 31 | 145 | 2 | 91 | +0% | 12 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
-| Archer | 6 | הכי טוב | 34 | 198 | 3 | 110 | +20% | 19 | Sporecap Hood, Jellystring Bow, Hawk Gloves, Shadow Vest, Verdant Boots, Verdant Cape |
-| Archer | 6 | הכי טוב +6 | 49 | 274 | 12 | 151 | +66% | 63 | Sporecap Hood, Crimson Bow, Hawk Gloves, Shadow Vest, Verdant Boots, Verdant Cape |
-| Archer | 10 | התחלה | 49 | 197 | 2 | 170 | +0% | 16 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
-| Archer | 10 | הכי טוב | 62 | 258 | 4 | 264 | +55% | 26 | Royal Jelly Circlet, Wispglass Bow, Hawk Gloves, Bramblehide Vest, Frogleap Boots, Duelist Cape |
-| Archer | 10 | הכי טוב +6 | 78 | 350 | 14 | 334 | +96% | 105 | Royal Jelly Circlet, Wispglass Bow, Hawk Gloves, Bramblehide Vest, Frogleap Boots, Duelist Cape |
-| Archer | 12 | התחלה | 58 | 223 | 2 | 217 | +0% | 18 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
-| Archer | 12 | הכי טוב | 69 | 315 | 7 | 309 | +43% | 40 | Royal Jelly Circlet, Wispglass Bow, Hawk Gloves, Elderwood Vest, Frogleap Boots, Elderwood Cape |
-| Archer | 12 | הכי טוב +6 | 90 | 424 | 19 | 410 | +89% | 168 | Elderwood Hood, Elderwood Bow, Elderwood Gloves, Elderwood Vest, Elderwood Boots, Elderwood Cape |
+| Archer | 6 | התחלה | 31 | 145 | 2 | 90 | +0% | 12 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
+| Archer | 6 | הכי טוב | 34 | 198 | 3 | 108 | +20% | 19 | Sporecap Hood, Jellystring Bow, Hawk Gloves, Shadow Vest, Verdant Boots, Verdant Cape |
+| Archer | 6 | הכי טוב +6 | 49 | 274 | 12 | 148 | +66% | 63 | Sporecap Hood, Crimson Bow, Hawk Gloves, Shadow Vest, Verdant Boots, Verdant Cape |
+| Archer | 10 | התחלה | 49 | 197 | 2 | 165 | +0% | 16 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
+| Archer | 10 | הכי טוב | 62 | 258 | 4 | 252 | +53% | 26 | Royal Jelly Circlet, Wispglass Bow, Hawk Gloves, Bramblehide Vest, Frogleap Boots, Duelist Cape |
+| Archer | 10 | הכי טוב +6 | 78 | 350 | 14 | 318 | +93% | 105 | Royal Jelly Circlet, Wispglass Bow, Hawk Gloves, Bramblehide Vest, Frogleap Boots, Duelist Cape |
+| Archer | 12 | התחלה | 58 | 223 | 2 | 209 | +0% | 18 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
+| Archer | 12 | הכי טוב | 74 | 319 | 7 | 308 | +48% | 40 | Royal Jelly Circlet, Wispglass Bow, Elderwood Gloves, Elderwood Vest, Elderwood Boots, Elderwood Cape |
+| Archer | 12 | הכי טוב +6 | 90 | 424 | 19 | 392 | +88% | 168 | Elderwood Hood, Elderwood Bow, Elderwood Gloves, Elderwood Vest, Elderwood Boots, Elderwood Cape |
 | Mage | 1 | התחלה | 9 | 70 | 1 | 14 | +0% | 5 | Sage Hat, Oak Staff, Violet Robe, Leather Boots |
 | Mage | 1 | הכי טוב | 10 | 75 | 1 | 16 | +16% | 6 | Sage Hat, Oak Staff, Violet Robe, Leather Boots, Leather Gloves, Red Cape |
 | Mage | 6 | התחלה | 39 | 125 | 1 | 72 | +0% | 9 | Sage Hat, Oak Staff, Violet Robe, Leather Boots |
@@ -331,10 +331,10 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | Archer | 6 | +6 | 49 | 274 | 12 | +38% |
 | Archer | 6 | +10 | 58 | 324 | 18 | +64% |
 | Archer | 6 | +15 | 69 | 388 | 26 | +96% |
-| Archer | 12 | +3 | 79 | 361 | 13 | +11% |
-| Archer | 12 | +6 | 90 | 424 | 19 | +33% |
-| Archer | 12 | +10 | 102 | 499 | 28 | +51% |
-| Archer | 12 | +15 | 118 | 593 | 38 | +75% |
+| Archer | 12 | +3 | 79 | 361 | 13 | +6% |
+| Archer | 12 | +6 | 90 | 424 | 19 | +27% |
+| Archer | 12 | +10 | 102 | 499 | 28 | +44% |
+| Archer | 12 | +15 | 118 | 593 | 38 | +67% |
 
 | משבצת | תוספת לכל + (פריט רמה 1) |
 |---|---|
@@ -399,13 +399,13 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | רמה | מפלצת | הריגות בשעה | זהב בשעה | שיקוי אדום בשעה | שיקוי כחול בשעה | ציוד רגיל בשעה | שעות לנדיר | שעות לאפי | שעות לייחודי |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Slime | 506 | 1761 | 46 | 8 | 1.8 | 3.0 | 17.4 | 3.8 |
-| 3 | Blue Slime | 459 | 5326 | 41 | 7 | 1.7 | 3.3 | 19.2 | 4.2 |
-| 5 | Puffcap | 569 | 5936 | 40 | 23 | 2.1 | 2.7 | 15.5 | 3.4 |
-| 7 | Snapjaw Turtle | 304 | 6346 | 30 | 6 | 1.1 | 5.0 | 29.0 | 6.4 |
-| 9 | Lantern Wisp | 511 | 9481 | 41 | 26 | 1.8 | 3.0 | 17.3 | 3.8 |
-| 11 | Dusk Imp | 503 | 10796 | 40 | 25 | 1.8 | 3.0 | 17.5 | 3.9 |
-| 13 | Rock Beetle | 367 | 11073 | 37 | 0 | 1.3 | 4.1 | 24.0 | 5.3 |
-| 15 | Gale Harpy | 469 | 16320 | 42 | 14 | 1.7 | 3.2 | 18.8 | 4.1 |
+| 3 | Blue Slime | 458 | 5311 | 41 | 7 | 1.7 | 3.3 | 19.3 | 4.2 |
+| 5 | Puffcap | 567 | 5918 | 40 | 23 | 2.0 | 2.7 | 15.6 | 3.4 |
+| 7 | Snapjaw Turtle | 299 | 6248 | 30 | 6 | 1.1 | 5.0 | 29.5 | 6.5 |
+| 9 | Lantern Wisp | 507 | 9404 | 41 | 25 | 1.8 | 3.0 | 17.4 | 3.8 |
+| 11 | Dusk Imp | 498 | 10683 | 40 | 25 | 1.8 | 3.0 | 17.7 | 3.9 |
+| 13 | Rock Beetle | 358 | 10812 | 36 | 0 | 1.3 | 4.2 | 24.6 | 5.4 |
+| 15 | Gale Harpy | 461 | 16046 | 41 | 14 | 1.7 | 3.3 | 19.1 | 4.2 |
 
 ### הפריטים הייחודיים (לקשת)
 

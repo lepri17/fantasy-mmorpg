@@ -169,7 +169,7 @@ static func _meteor_lands(hero: Node2D, skill: Dictionary, point: Vector2, cast:
 
 ## Multi Shot: arrows in a fan towards the nearest enemy.
 static func _multi_shot(hero: Node2D, skill: Dictionary) -> void:
-	var middle: Vector2 = hero.aim(float(skill["range"]))
+	var middle: Vector2 = hero.aim(float(skill["range"]), float(skill.get("speed", 640.0)))
 	var count: int = int(skill["arrows"])
 	var spread: float = deg_to_rad(float(skill["spread_degrees"]))
 	for i in count:
@@ -184,7 +184,7 @@ static func _multi_shot(hero: Node2D, skill: Dictionary) -> void:
 ## its way. Its paths: Lance (a wide glowing arrow, "glow_color") and
 ## Heartseeker ("pierce": false, stops at the first enemy).
 static func _piercing_arrow(hero: Node2D, skill: Dictionary) -> void:
-	var direction: Vector2 = hero.aim(float(skill["range"]))
+	var direction: Vector2 = hero.aim(float(skill["range"]), float(skill.get("speed", 760.0)))
 	var spirit: bool = skill.has("shot_radius")
 	var color: Color = _color(skill, "glow_color", SPIRIT if spirit else ARROW)
 	var extra := {
@@ -220,7 +220,7 @@ static func _rain_wave(hero: Node2D, skill: Dictionary, point: Vector2) -> void:
 		Burst.spawn(world, world.to_local(point) + spot, ARROW, 8, 140.0)
 	var enemies: Array = hero.enemies_near(point, radius)
 	# Every wave may hit again: no cast (each enemy is in the list once).
-	hero.hit_all(enemies, hero.skill_damage(skill), 0.4, {}, true, 0)
+	hero.hit_all(enemies, hero.skill_damage(skill), 0.4, skill.get("slow", {}), true, 0)
 
 
 ## Great Cleave (Champion): one huge swing at everything in front.

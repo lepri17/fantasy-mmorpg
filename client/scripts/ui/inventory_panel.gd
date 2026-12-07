@@ -84,7 +84,7 @@ func refresh(stats, look: Texture2D = null) -> void:
 		damage.y,
 		stats.max_hp(),
 		stats.defense(),
-		roundi(stats.crit_chance() * 100.0),
+		roundi(minf(stats.crit_chance(), CombatRules.max_crit) * 100.0),
 		CombatRules.crit_multiplier + stats.total("crit_damage"),
 		roundi(stats.evasion() * 100.0),
 		roundi(stats.total("accuracy") * 100.0),

@@ -45,7 +45,7 @@ def resolve_hit(
     if rng.random() < hit_evasion(evasion, accuracy):
         return {"damage": 0, "crit": False, "miss": True}
     damage = roll_damage(base_damage, rng)
-    crit = rng.random() < crit_chance
+    crit = rng.random() < min(crit_chance, max_crit())
     if crit:
         damage = roundi(damage * (float(settings()["crit_multiplier"]) + crit_damage))
     return {"damage": mitigate(damage, defense), "crit": crit, "miss": False}
@@ -57,7 +57,13 @@ def expected_damage(
     """What one hit does on average (misses, crits, spread and defense counted)."""
     spread = _spread(base_damage)
     multiplier = float(settings()["crit_multiplier"]) + crit_damage
-    chance = min(max(crit_chance, 0.0), 1.0)
+    chance = min(max(crit_chance, 0.0), max_crit())
     rolls = [max(1, r) for r in range(base_damage - spread, base_damage + spread + 1)]
     total = sum(mitigate(r, defense) * (1 - chance) + mitigate(roundi(r * multiplier), defense) * chance for r in rolls)
     return total / len(rolls) * (1.0 - hit_evasion(evasion, accuracy))
+
+
+def max_crit() -> float:
+    """The most a hit can be critical (combat.json "max_crit", combat_rules.gd)."""
+    return float(settings().get("max_crit", 1.0))
+
