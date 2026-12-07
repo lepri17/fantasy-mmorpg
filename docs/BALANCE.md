@@ -68,15 +68,15 @@
 | Mossback Beetle | 6 | 270 | 18 | 7 | 2% | 79 | 9.5 | 0.29 | 3.0 | 13.3 | 18 |
 | Slime King | 8 | 1500 | 30 | 4 | 0% | 900 | 225.0 | 0.60 | 11.2 | 24.7 | 12 |
 | Golden Slime | 3 | 60 | 8 | 1 | 10% | 60 | 37.5 | 1.00 | 1.1 | 3.8 | 41 |
-| Bramble Boar | 9 | 420 | 34 | 6 | 5% | 150 | 18.0 | 0.36 | 3.1 | 28.5 | 10 |
-| Lantern Wisp | 10 | 260 | 30 | 3 | 18% | 140 | 16.0 | 0.54 | 1.9 | 24.7 | 17 |
-| Dusk Imp | 11 | 350 | 28 | 4 | 12% | 175 | 18.5 | 0.50 | 2.2 | 22.8 | 20 |
-| Rootling | 13 | 650 | 44 | 9 | 6% | 230 | 24.0 | 0.35 | 3.4 | 38.0 | 10 |
+| Bramble Boar | 9 | 420 | 34 | 6 | 5% | 180 | 18.0 | 0.43 | 3.1 | 28.5 | 10 |
+| Lantern Wisp | 10 | 260 | 30 | 3 | 18% | 170 | 16.0 | 0.65 | 1.9 | 24.7 | 17 |
+| Dusk Imp | 11 | 350 | 28 | 4 | 12% | 210 | 18.5 | 0.60 | 2.2 | 22.8 | 20 |
+| Rootling | 13 | 650 | 44 | 9 | 6% | 275 | 24.0 | 0.42 | 3.4 | 38.0 | 10 |
 | Moss Golem | 15 | 1300 | 58 | 14 | 0% | 330 | 36.0 | 0.25 | 5.8 | 51.3 | 11 |
 | Bubble Slime | 6 | 220 | 24 | 3 | 6% | 90 | 12.0 | 0.41 | 2.3 | 19.0 | 11 |
 | Bubblet | 5 | 55 | 12 | 1 | 8% | 20 | 2.5 | 0.36 | 0.7 | 7.6 | 21 |
 | Snapjaw Turtle | 8 | 520 | 32 | 10 | 0% | 150 | 18.0 | 0.29 | 4.4 | 26.6 | 12 |
-| Marsh Frog | 9 | 330 | 30 | 5 | 10% | 140 | 16.0 | 0.42 | 2.5 | 24.7 | 11 |
+| Marsh Frog | 9 | 330 | 30 | 5 | 10% | 170 | 16.0 | 0.52 | 2.5 | 24.7 | 11 |
 | Rock Beetle | 14 | 820 | 46 | 16 | 2% | 260 | 26.0 | 0.32 | 4.2 | 39.9 | 10 |
 | Crag Imp | 15 | 520 | 40 | 6 | 12% | 270 | 27.0 | 0.52 | 2.4 | 34.2 | 16 |
 | Gale Harpy | 16 | 640 | 52 | 8 | 15% | 300 | 30.0 | 0.47 | 2.9 | 45.6 | 9 |
@@ -102,19 +102,19 @@ EXP לרמה: 80 x רמה^2.2. מפלצת שרמתה נמוכה בהרבה נו�
 | 5 | 2759 | Puffcap | 75 (100%) | 37 | 3.7 | 9 |
 | 6 | 4121 | Puffcap | 75 (100%) | 55 | 5.4 | 14 |
 | 7 | 5785 | Snapjaw Turtle | 158 (105%) | 37 | 6.2 | 20 |
-| 8 | 7760 | Marsh Frog | 147 (105%) | 53 | 6.9 | 27 |
-| 9 | 10056 | Lantern Wisp | 147 (105%) | 68 | 8.1 | 35 |
-| 10 | 12679 | Dusk Imp | 184 (105%) | 69 | 8.5 | 44 |
-| 11 | 15637 | Dusk Imp | 175 (100%) | 89 | 10.7 | 54 |
-| 12 | 18936 | Rootling | 242 (105%) | 78 | 11.3 | 66 |
-| 13 | 22582 | Rock Beetle | 273 (105%) | 83 | 13.1 | 79 |
-| 14 | 26581 | Crag Imp | 284 (105%) | 94 | 11.8 | 91 |
-| 15 | 30938 | Gale Harpy | 315 (105%) | 98 | 13.3 | 104 |
-| 16 | 35658 | Stone Gargoyle | 357 (105%) | 100 | 15.1 | 119 |
-| 17 | 40745 | Ruin Sentinel | 378 (105%) | 108 | 14.1 | 133 |
-| 18 | 46205 | Snow Wolf | 399 (105%) | 116 | 15.4 | 148 |
-| 19 | 52041 | Frost Wraith | 420 (105%) | 124 | 15.6 | 164 |
-| 20 | 58258 | Frost Wraith | 400 (100%) | 146 | 18.1 | 182 |
+| 8 | 7760 | Marsh Frog | 179 (105%) | 43 | 5.6 | 26 |
+| 9 | 10056 | Lantern Wisp | 179 (105%) | 56 | 6.6 | 32 |
+| 10 | 12679 | Dusk Imp | 221 (105%) | 57 | 7.1 | 39 |
+| 11 | 15637 | Dusk Imp | 210 (100%) | 74 | 8.9 | 48 |
+| 12 | 18936 | Rootling | 289 (105%) | 66 | 9.5 | 58 |
+| 13 | 22582 | Rootling | 275 (100%) | 82 | 11.5 | 69 |
+| 14 | 26581 | Crag Imp | 284 (105%) | 94 | 11.8 | 81 |
+| 15 | 30938 | Gale Harpy | 315 (105%) | 98 | 13.3 | 94 |
+| 16 | 35658 | Stone Gargoyle | 357 (105%) | 100 | 15.1 | 110 |
+| 17 | 40745 | Ruin Sentinel | 378 (105%) | 108 | 14.1 | 124 |
+| 18 | 46205 | Snow Wolf | 399 (105%) | 116 | 15.4 | 139 |
+| 19 | 52041 | Frost Wraith | 420 (105%) | 124 | 15.6 | 155 |
+| 20 | 58258 | Frost Wraith | 400 (100%) | 146 | 18.1 | 173 |
 
 
 EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
@@ -363,33 +363,33 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 
 | מפלצת | רמה | משפחה | זהב להריגה | Red Potion | Blue Potion | Ember Stone | Moon Stone | ציוד | נדיר ומעלה | פריט ייחודי |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Slime | 1 | Slimes | 3 | 9.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
-| Blue Slime | 3 | Slimes | 12 | 9.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
-| Spore Shroom | 4 | Mushrooms | 8 | 7.0 | 4.0 | 6.0 | 1.0 | 0.43 | 0.066 | Sporecap Hood |
-| Twin Slime | 4 | Slimes | 9 | 9.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
-| Puffcap | 5 | Mushrooms | 10 | 7.0 | 4.0 | 6.0 | 1.0 | 0.43 | 0.066 | Sporecap Hood |
-| Mossback Beetle | 6 | Beetles and Boars | 11 | 10.0 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
+| Slime | 1 | Slimes | 3 | 12.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
+| Blue Slime | 3 | Slimes | 12 | 12.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
+| Spore Shroom | 4 | Mushrooms | 8 | 8.8 | 4.0 | 6.0 | 1.0 | 0.43 | 0.066 | Sporecap Hood |
+| Twin Slime | 4 | Slimes | 9 | 12.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
+| Puffcap | 5 | Mushrooms | 10 | 8.8 | 4.0 | 6.0 | 1.0 | 0.43 | 0.066 | Sporecap Hood |
+| Mossback Beetle | 6 | Beetles and Boars | 11 | 13.6 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
 | Slime King | 8 | Slimes | 225 | 0.0 | 0.0 | 100.0 | 100.0 | 112.00 | 25.267 | Royal Jelly Circlet |
 | Golden Slime | 3 | Slimes | 44 | 4.0 | 0.0 | 27.0 | 0.6 | 0.10 | 0.022 | - |
-| Bramble Boar | 9 | Beetles and Boars | 21 | 10.0 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
-| Lantern Wisp | 10 | Twilight Spirits | 19 | 8.0 | 5.0 | 2.0 | 1.8 | 0.43 | 0.066 | Wispglass Bow |
-| Dusk Imp | 11 | Twilight Spirits | 21 | 8.0 | 5.0 | 2.0 | 1.8 | 0.43 | 0.066 | Wispglass Bow |
-| Rootling | 13 | Grove Guardians | 28 | 10.0 | 3.0 | 5.0 | 1.6 | 0.43 | 0.066 | Mossbound Gloves |
-| Moss Golem | 15 | Grove Guardians | 42 | 10.0 | 3.0 | 5.0 | 1.6 | 0.43 | 0.066 | Mossbound Gloves |
-| Bubble Slime | 6 | Slimes | 14 | 9.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
-| Bubblet | 5 | Slimes | 3 | 9.0 | 1.5 | 3.0 | 0.6 | 0.10 | 0.022 | - |
-| Snapjaw Turtle | 8 | Lakefolk | 21 | 10.0 | 2.0 | 4.0 | 0.6 | 0.43 | 0.066 | Frogleap Boots |
-| Marsh Frog | 9 | Lakefolk | 19 | 10.0 | 2.0 | 4.0 | 0.6 | 0.43 | 0.066 | Frogleap Boots |
-| Rock Beetle | 14 | Beetles and Boars | 30 | 10.0 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
-| Crag Imp | 15 | Ridge Hunters | 31 | 9.0 | 3.0 | 2.0 | 1.8 | 0.43 | 0.066 | Galefeather Cape |
-| Gale Harpy | 16 | Ridge Hunters | 35 | 9.0 | 3.0 | 2.0 | 1.8 | 0.43 | 0.066 | Galefeather Cape |
+| Bramble Boar | 9 | Beetles and Boars | 21 | 13.6 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
+| Lantern Wisp | 10 | Twilight Spirits | 19 | 10.4 | 5.0 | 2.0 | 1.8 | 0.43 | 0.066 | Wispglass Bow |
+| Dusk Imp | 11 | Twilight Spirits | 21 | 10.4 | 5.0 | 2.0 | 1.8 | 0.43 | 0.066 | Wispglass Bow |
+| Rootling | 13 | Grove Guardians | 28 | 13.6 | 3.0 | 5.0 | 1.6 | 0.43 | 0.066 | Mossbound Gloves |
+| Moss Golem | 15 | Grove Guardians | 42 | 13.6 | 3.0 | 5.0 | 1.6 | 0.43 | 0.066 | Mossbound Gloves |
+| Bubble Slime | 6 | Slimes | 14 | 12.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
+| Bubblet | 5 | Slimes | 3 | 12.0 | 1.5 | 3.0 | 0.6 | 0.10 | 0.022 | - |
+| Snapjaw Turtle | 8 | Lakefolk | 21 | 13.6 | 2.0 | 4.0 | 0.6 | 0.43 | 0.066 | Frogleap Boots |
+| Marsh Frog | 9 | Lakefolk | 19 | 13.6 | 2.0 | 4.0 | 0.6 | 0.43 | 0.066 | Frogleap Boots |
+| Rock Beetle | 14 | Beetles and Boars | 30 | 13.6 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
+| Crag Imp | 15 | Ridge Hunters | 31 | 12.0 | 3.0 | 2.0 | 1.8 | 0.43 | 0.066 | Galefeather Cape |
+| Gale Harpy | 16 | Ridge Hunters | 35 | 12.0 | 3.0 | 2.0 | 1.8 | 0.43 | 0.066 | Galefeather Cape |
 | Stormcrest Roc | 17 | Ridge Hunters | 525 | 100.0 | 60.0 | 100.0 | 100.0 | 110.00 | 24.816 | Stormcaller Longbow |
-| Stone Gargoyle | 17 | Ruin Wardens | 39 | 9.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Moonfall Bow |
-| Mimic | 18 | Ruin Wardens | 104 | 9.0 | 4.0 | 5.0 | 12.1 | 3.15 | 0.459 | Moonfall Bow |
-| Ruin Sentinel | 18 | Ruin Wardens | 44 | 9.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Moonfall Bow |
-| Snow Wolf | 19 | Frost Beasts | 44 | 10.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
-| Frost Wraith | 20 | Frost Beasts | 45 | 10.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
-| Ice Golem | 21 | Frost Beasts | 53 | 10.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
+| Stone Gargoyle | 17 | Ruin Wardens | 39 | 12.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Moonfall Bow |
+| Mimic | 18 | Ruin Wardens | 104 | 12.0 | 4.0 | 5.0 | 12.1 | 3.15 | 0.459 | Moonfall Bow |
+| Ruin Sentinel | 18 | Ruin Wardens | 44 | 12.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Moonfall Bow |
+| Snow Wolf | 19 | Frost Beasts | 44 | 13.6 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
+| Frost Wraith | 20 | Frost Beasts | 45 | 13.6 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
+| Ice Golem | 21 | Frost Beasts | 53 | 13.6 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
 | Frost Wyrm | 23 | Frost Beasts | 900 | 100.0 | 80.0 | 100.0 | 100.0 | 112.00 | 34.560 | Frostfang Bow |
 
 ### שלל בשעה (קשת, ציוד התחלה, אותה מפלצת כמו בקצב עליית הרמות)
@@ -398,14 +398,14 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 
 | רמה | מפלצת | הריגות בשעה | זהב בשעה | שיקוי אדום בשעה | שיקוי כחול בשעה | ציוד רגיל בשעה | שעות לנדיר | שעות לאפי | שעות לייחודי |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Slime | 506 | 1761 | 46 | 8 | 1.8 | 3.0 | 17.4 | 3.8 |
-| 3 | Blue Slime | 458 | 5311 | 41 | 7 | 1.7 | 3.3 | 19.3 | 4.2 |
-| 5 | Puffcap | 567 | 5918 | 40 | 23 | 2.0 | 2.7 | 15.6 | 3.4 |
-| 7 | Snapjaw Turtle | 299 | 6248 | 30 | 6 | 1.1 | 5.0 | 29.5 | 6.5 |
-| 9 | Lantern Wisp | 507 | 9404 | 41 | 25 | 1.8 | 3.0 | 17.4 | 3.8 |
-| 11 | Dusk Imp | 498 | 10683 | 40 | 25 | 1.8 | 3.0 | 17.7 | 3.9 |
-| 13 | Rock Beetle | 358 | 10812 | 36 | 0 | 1.3 | 4.2 | 24.6 | 5.4 |
-| 15 | Gale Harpy | 461 | 16046 | 41 | 14 | 1.7 | 3.3 | 19.1 | 4.2 |
+| 1 | Slime | 506 | 1761 | 61 | 8 | 1.8 | 3.0 | 17.4 | 3.8 |
+| 3 | Blue Slime | 458 | 5311 | 55 | 7 | 1.7 | 3.3 | 19.3 | 4.2 |
+| 5 | Puffcap | 567 | 5918 | 50 | 23 | 2.0 | 2.7 | 15.6 | 3.4 |
+| 7 | Snapjaw Turtle | 299 | 6248 | 41 | 6 | 1.1 | 5.0 | 29.5 | 6.5 |
+| 9 | Lantern Wisp | 507 | 9404 | 53 | 25 | 1.8 | 3.0 | 17.4 | 3.8 |
+| 11 | Dusk Imp | 498 | 10683 | 52 | 25 | 1.8 | 3.0 | 17.7 | 3.9 |
+| 13 | Rootling | 420 | 11701 | 57 | 13 | 1.5 | 3.6 | 21.0 | 4.6 |
+| 15 | Gale Harpy | 461 | 16046 | 55 | 14 | 1.7 | 3.3 | 19.1 | 4.2 |
 
 ### תפקיד לכל שלב (U10)
 

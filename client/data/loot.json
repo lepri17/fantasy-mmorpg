@@ -27,7 +27,7 @@
         },
         {
           "item": "red_potion",
-          "chance": 0.05
+          "chance": 0.08
         },
         {
           "item": "blue_potion",
@@ -79,7 +79,7 @@
         },
         {
           "item": "red_potion",
-          "chance": 0.03
+          "chance": 0.048
         },
         {
           "item": "ember_stone",
@@ -121,7 +121,7 @@
       "drops": [
         {
           "item": "red_potion",
-          "chance": 0.06
+          "chance": 0.096
         },
         {
           "item": "ember_stone",
@@ -161,7 +161,7 @@
       "drops": [
         {
           "item": "red_potion",
-          "chance": 0.06
+          "chance": 0.096
         },
         {
           "item": "blue_potion",
@@ -203,7 +203,7 @@
         },
         {
           "item": "red_potion",
-          "chance": 0.04
+          "chance": 0.064
         },
         {
           "item": "moon_stone",
@@ -242,7 +242,7 @@
       "drops": [
         {
           "item": "red_potion",
-          "chance": 0.06
+          "chance": 0.096
         },
         {
           "item": "blue_potion",
@@ -293,7 +293,7 @@
       "drops": [
         {
           "item": "red_potion",
-          "chance": 0.05
+          "chance": 0.08
         },
         {
           "item": "blue_potion",
@@ -334,7 +334,7 @@
       "drops": [
         {
           "item": "red_potion",
-          "chance": 0.05
+          "chance": 0.08
         },
         {
           "item": "blue_potion",
@@ -384,7 +384,7 @@
       "drops": [
         {
           "item": "red_potion",
-          "chance": 0.06
+          "chance": 0.096
         },
         {
           "item": "blue_potion",
