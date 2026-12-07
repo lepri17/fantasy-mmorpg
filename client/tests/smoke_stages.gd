@@ -7,6 +7,10 @@ extends RefCounted
 
 const GameData = preload("res://scripts/data/game_data.gd")
 const MapGuide = preload("res://scripts/maps/map_guide.gd")
+const CombatRules = preload("res://scripts/combat/combat_rules.gd")
+const MonsterElite = preload("res://scripts/enemies/monster_elite.gd")
+const MonsterLoot = preload("res://scripts/enemies/monster_loot.gd")
+const Pickup = preload("res://scripts/items/pickup.gd")
 
 ## [region name, stage I, II, III map ids]
 const REGIONS := [
@@ -17,7 +21,7 @@ const REGIONS := [
 var t = null
 
 
-func run(test, main, player, _hud) -> void:
+func run(test, main, player, hud) -> void:
 	t = test
 	var maps: Dictionary = GameData.table("maps")["maps"]
 	for region in REGIONS:
@@ -74,8 +78,65 @@ func run(test, main, player, _hud) -> void:
 	player.global_position = east.global_position
 	await t._frames(30)
 	t._check(main.map.map_id == "field_3", "its east road leads on to Green Meadow III")
+	await _check_roles(main, player, hud)
 	main.change_map("forest", "west")
 	await t._frames(10)
+
+
+## Each stage has a role of its own (U10, maps.json "stage"): I has few
+## elites, II drops more gear, III has twice the elites; the banner says so.
+func _check_roles(main, player, hud) -> void:
+	var base: float = float(CombatRules.settings["elite"]["chance"])
+	t._check(
+		"Elites gather here" in hud.get("_banner").text
+		and is_equal_approx(MonsterElite.chance(_far(player)), base * 2.0),
+		"Green Meadow III says on arrival that elites gather there, and has twice as many"
+	)
+	var in_third: int = await _gear_rolls(main, player)
+	main.change_map("field_2", "west")
+	await t._frames(10)
+	var in_second: int = await _gear_rolls(main, player)
+	t._check(
+		in_second == 30 and in_third < 30,
+		"gear drops more often in Green Meadow II (%d of 30 rolls; III: %d)" % [in_second, in_third]
+	)
+	main.change_map("field", "default")
+	await t._frames(10)
+	t._check(
+		is_equal_approx(MonsterElite.chance(_far(player)), base * 0.25)
+		and "few elites" in hud.get("_banner").text,
+		"Green Meadow I is calm: a quarter of the elites"
+	)
+
+
+## 30 gear rolls of a monster far from the hero, at a chance that a stage II
+## (x1.5) makes certain; the pieces are cleared away after.
+func _gear_rolls(main, player) -> int:
+	var monster = _far(player)
+	var kept: Dictionary = monster.gear_drops
+	monster.gear_drops = {"chance": 0.67}
+	var before: Array = _pickups(main)
+	for i in 30:
+		MonsterLoot.gear(monster)
+	await t._frames(2)
+	monster.gear_drops = kept
+	var dropped: Array = _pickups(main).filter(func(p) -> bool: return not p in before)
+	for each in dropped:
+		each.queue_free()
+	return dropped.size()
+
+
+func _far(player):
+	var enemies: Array = t.get_nodes_in_group("enemies").filter(func(e) -> bool: return not e.is_dead)
+	enemies.sort_custom(func(a, b) -> bool:
+		return a.global_position.distance_to(player.global_position) > \
+			b.global_position.distance_to(player.global_position)
+	)
+	return enemies[0]
+
+
+func _pickups(main) -> Array:
+	return main.map.get_children().filter(func(c) -> bool: return c.get_script() == Pickup)
 
 
 ## True when a's road goes to b and b's comes back to a.

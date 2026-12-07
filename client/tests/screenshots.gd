@@ -25,6 +25,7 @@ func _initialize() -> void:
 	SaveFile.path = SAVE_PATH
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	GameScript.invasions_enabled = false
+	GameScript.world_kept = false  # nor read or write the world file of this device
 	RoamingBosses.enabled = false
 	MapEvents.enabled = false
 	GameScript.fade_seconds = 0.0

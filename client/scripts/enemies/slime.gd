@@ -731,7 +731,7 @@ func _should_rest() -> bool:
 	return _nearest_hero(REST_DISTANCE) == null
 
 
-func make_elite() -> void:
+func make_elite(elite_trait_id: String = "") -> void:
 	if is_elite:
 		return
 	var elite: Dictionary = CombatRules.settings["elite"]
@@ -747,7 +747,7 @@ func make_elite() -> void:
 	drops = drops + elite.get("extra_drops", [])
 	knockback_resist = maxf(knockback_resist, float(elite.get("knockback_resist", 0.0)))
 	display_name = "Elite " + display_name
-	MonsterElite.add_trait(self)  # Swift, Armored, Brutal or Caller
+	MonsterElite.add_trait(self, elite_trait_id)  # Swift, Armored, Brutal or Caller
 	_sprite_scale = Vector2.ONE * ART_SCALE * size_scale * float(elite["scale"])
 	if is_node_ready():
 		_sprite.scale = _sprite_scale
@@ -782,7 +782,7 @@ func _roll_elite() -> void:
 		return
 	var chance: float = elite_chance_override
 	if chance < 0.0:
-		chance = float(CombatRules.settings["elite"]["chance"])
+		chance = MonsterElite.chance(self)  # fewer in a stage I, more in a III
 	if randf() < chance:
 		make_elite()
 

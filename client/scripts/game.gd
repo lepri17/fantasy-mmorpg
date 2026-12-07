@@ -26,6 +26,9 @@ const RAIN_DIM := Color(0.86, 0.88, 0.94)
 
 ## Off in the smoke test, so the clock cannot start an invasion mid-test.
 static var invasions_enabled: bool = true
+## Whether the maps are kept between starts (off in the smoke test and the
+## screenshots, so they never touch the world file of the game on this device).
+static var world_kept: bool = true
 ## Seconds since midnight to use for the sky instead of the clock (tests,
 ## screenshots), or below 0 for the clock.
 static var sky_seconds: float = -1.0
@@ -40,9 +43,11 @@ var bosses = null
 var events = null
 ## The ghost players (QA bots, each in its own game), or null when not here.
 var ghosts = null
-## Each map as it was left (map_memory.gd), by map id. In memory only: the
-## world is not part of the hero's save.
+## Each map as it was left (map_memory.gd), by map id. Not part of the hero's
+## save: the world is kept in a file of its own (world_path).
 var map_states: Dictionary = {}
+## Where the maps are kept between starts. A ghost player's game has its own.
+var world_path: String = "user://world_maps.cfg"
 var _invasion_check: float = 0.0
 var _sky_check: float = 0.0
 var _daylight: CanvasModulate
@@ -74,6 +79,10 @@ func _ready() -> void:
 		]
 	add_child(bosses)
 	bosses.setup(self)
+	if has_meta("ghost_world"):
+		world_path = "%s/ghost_%d_maps.cfg" % [GhostWorlds.save_dir, int(get_meta("ghost_world"))]
+	if world_kept:
+		map_states = MapMemory.load_world(world_path)
 	events = MapEvents.new()
 	events.name = "MapEvents"
 	add_child(events)
@@ -88,6 +97,7 @@ func _ready() -> void:
 	if saved != "" and saved != map.map_id and _maps().has(saved):
 		_swap_map(saved, "default")
 	else:
+		_restore(map)
 		_arrive(_player.global_position)
 
 
@@ -169,8 +179,7 @@ static func _maps() -> Dictionary:
 
 func _swap_map(map_id: String, spawn: String) -> void:
 	print("[QA] %s: map %s -> %s" % [_who(), map.map_id, map_id])  # context for the bug page
-	if MapMemory.remembers(map):
-		map_states[map.map_id] = MapMemory.snapshot(map)
+	save_world()
 	_world.remove_child(map)
 	map.queue_free()
 	var scene_path: String = _maps()[map_id].get("scene", "")
@@ -179,9 +188,30 @@ func _swap_map(map_id: String, spawn: String) -> void:
 	map.name = "Map"
 	_world.add_child(map)
 	_world.move_child(map, 0)
-	if map_states.has(map_id) and MapMemory.remembers(map):
-		MapMemory.restore(map, map_states[map_id])
+	_restore(map)
 	_arrive(map.spawn_point(spawn))
+
+
+## Puts a newly built map back as it was left, if it was.
+func _restore(new_map) -> void:
+	if map_states.has(new_map.map_id) and MapMemory.remembers(new_map):
+		MapMemory.restore(new_map, map_states[new_map.map_id])
+
+
+## Remembers the map shown now and, unless off, writes every map to the world
+## file (and the roaming bosses to theirs), so the world is there next start.
+func save_world() -> void:
+	if map != null and is_instance_valid(map) and map.is_inside_tree() \
+			and MapMemory.remembers(map):
+		map_states[map.map_id] = MapMemory.snapshot(map)
+	if world_kept and world_path != "":
+		MapMemory.save_world(world_path, map_states)
+		bosses.save()
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED]:
+		save_world()
 
 
 ## W8 / G3: tints the world with the time of day (or the dark of a cellar),
@@ -283,11 +313,14 @@ func _arrive(point: Vector2) -> void:
 	_play_ambience(_maps()[map.map_id].get("ambience", ""))
 	update_sky()
 	var subtitle: String = _maps()[map.map_id].get("levels", "")
+	var note: String = _maps()[map.map_id].get("stage", {}).get("note", "")
+	if note != "":
+		subtitle += "  -  " + note  # what this stage is for (U10)
 	var boss_here: String = bosses.map_arrived(map.map_id)
 	events.map_arrived(map.map_id)
 	spawn_quest_targets()
 	if boss_here != "":
-		subtitle += "  -  %s is here!" % boss_here
+		subtitle += "\n%s is here!" % boss_here  # a line of its own, so it fits
 	_hud.call("show_banner", map.display_name(), subtitle)
 
 

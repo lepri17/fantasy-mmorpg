@@ -64,6 +64,7 @@ func _run() -> void:
 	SlimeScript.elite_chance_override = 0.0  # random elites would change the numbers below
 	seed(20261118)  # the same drops on every run
 	GameScript.invasions_enabled = false  # the clock must not start one mid-test
+	GameScript.world_kept = false  # nor read or write the world file of this device
 	RoamingBosses.enabled = false  # nor bring a boss
 	MapEvents.enabled = false  # nor an event
 	var main: Node = load("res://scenes/main.tscn").instantiate()

@@ -326,6 +326,7 @@ func _on_menu_request(method: String) -> void:
 			Scope.call_group(self, "touch_controls", "start_editing")
 		"change_hero":
 			_player.call("_progress_changed")
+			Scope.call_group(self, "game", "save_world")  # the world stays as it was
 			_show_window(null, false)
 			if leaves_game:
 				get_tree().change_scene_to_file(SELECT_SCENE)

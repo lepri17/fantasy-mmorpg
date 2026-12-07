@@ -407,6 +407,19 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | 13 | Rock Beetle | 358 | 10812 | 36 | 0 | 1.3 | 4.2 | 24.6 | 5.4 |
 | 15 | Gale Harpy | 461 | 16046 | 41 | 14 | 1.7 | 3.3 | 19.1 | 4.2 |
 
+### תפקיד לכל שלב (U10)
+
+לכל שלב באזור (I, II, III) תפקיד משלו (`stage` ב-`maps.json`): ב-I מעט עילית, ב-II יותר ציוד, וב-III פי 2 עילית. לעילית סיכוי פי 10 לפריט הייחודי. הטבלה לקשת, ל-1,000 הריגות, לפי תמהיל המפלצות של המפה. הטור "ציוד" הוא בלי הפריט הייחודי.
+
+| מפה | התפקיד | עילית | ציוד | ציוד ל-1,000 | ייחודי ל-1,000 |
+|---|---|---|---|---|---|
+| Green Meadow I | Calm fields, few elites | 2% | x1 | 3.0 | 0.35 |
+| Green Meadow II | Gear drops more often here | 8% | x1.5 | 5.6 | 0.52 |
+| Green Meadow III | Elites gather here | 16% | x1 | 4.7 | 0.73 |
+| Mossy Woods I | Calm woods, few elites | 2% | x1 | 3.0 | 0.35 |
+| Mossy Woods II | Gear drops more often here | 8% | x1.5 | 5.6 | 0.52 |
+| Mossy Woods III | Elites gather here | 16% | x1 | 4.7 | 0.73 |
+
 ### הפריטים הייחודיים (לקשת)
 
 | פריט | רמה | משבצת | נתונים |

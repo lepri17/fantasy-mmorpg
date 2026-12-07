@@ -554,13 +554,15 @@ def rarity_odds(rolls: int, min_rarity: str = "") -> dict:
     return odds
 
 
-def loot_per_kill(monster: dict, class_id: str = "archer") -> dict:
+def loot_per_kill(monster: dict, class_id: str = "archer", stage=None) -> dict:
     """What one kill drops on average for a hero of class_id, elites counted
     (combat.json "elite"): gold, items {id: count}, gear pieces, rare-or-better
-    pieces, epic pieces, and the family's signature piece (loot.json)."""
+    pieces, epic pieces, and the family's signature piece (loot.json). stage:
+    the map's role (maps.json "stage"), which scales elites and gear."""
+    stage = stage or {}
     elite = combat.settings()["elite"]
     boss = monster.get("boss", {})
-    elite_share = 0.0 if boss else float(elite["chance"])
+    elite_share = 0.0 if boss else min(1.0, float(elite["chance"]) * float(stage.get("elite", 1.0)))
     rare_rank = item_db.rarity_rank("rare")
     gear_drops = monster.get("gear_drops", {})
     wearable = [i for i in gear_drops.get("items", [])
@@ -575,6 +577,7 @@ def loot_per_kill(monster: dict, class_id: str = "archer") -> dict:
         rolls = max(int(boss.get("rarity_rolls", 1)), int(elite["rarity_rolls"]) if is_elite else 1)
         if wearable:
             chance = float(gear_drops.get("chance", 0.0)) + (float(elite["gear_chance"]) if is_elite else 0.0)
+            chance *= 1.0 if boss else float(stage.get("gear", 1.0))
             odds = rarity_odds(rolls, boss.get("min_rarity", ""))
             pieces = share * min(chance, 1.0) * int(boss.get("gear_count", 1))
             out["gear"] += pieces
@@ -658,6 +661,19 @@ def loot_section() -> str:
         if item.get("unique"):
             stats = ", ".join(f"{k} {v}" for k, v in item.items() if k in item_db.random_options())
             unique_rows.append([item["name"], item["level"], item["slot"], stats])
+    stage_rows = []
+    for data in table("maps")["maps"].values():
+        stage = data.get("stage")
+        if not stage:
+            continue
+        kinds = [obj["id"] for obj in data.get("objects", []) if obj.get("type") == "monster"]
+        mix = [loot_per_kill(monsters[kind], "archer", stage) for kind in kinds]
+        gear = sum(each["gear"] - each["signature"] for each in mix) / len(mix)
+        unique = sum(each["signature"] for each in mix) / len(mix)
+        share = min(1.0, float(elite["chance"]) * float(stage.get("elite", 1.0)))
+        stage_rows.append([data["name"], stage["note"], f"{share * 100:.0f}%",
+                           f"x{float(stage.get('gear', 1.0)):g}", f"{gear * 1000:.1f}", f"{unique * 1000:.2f}"])
+    stage_rows.sort(key=lambda row: row[0])  # Green Meadow I, II, III, then the woods
     return "\n".join([
         "## שלל", "",
         "השלל לפי משפחות מפלצות (`client/data/loot.json`): לכל משפחה רשימת ציוד משלה, סיכוי קטן לפריט "
@@ -670,6 +686,11 @@ def loot_section() -> str:
         "\"שעות ל...\": כמה שעות בממוצע עד שנופל אחד. סימולציה של הטלות אמיתיות: `tools/loot_sim.py`.", "",
         md_table(["רמה", "מפלצת", "הריגות בשעה", "זהב בשעה", "שיקוי אדום בשעה", "שיקוי כחול בשעה",
                   "ציוד רגיל בשעה", "שעות לנדיר", "שעות לאפי", "שעות לייחודי"], hour_rows), "",
+        "### תפקיד לכל שלב (U10)", "",
+        ("לכל שלב באזור (I, II, III) תפקיד משלו (`stage` ב-`maps.json`): ב-I מעט עילית, ב-II יותר ציוד, "
+         "וב-III פי 2 עילית. לעילית סיכוי פי 10 לפריט הייחודי. הטבלה לקשת, ל-1,000 הריגות, לפי תמהיל המפלצות "
+         "של המפה. הטור \"ציוד\" הוא בלי הפריט הייחודי."), "",
+        md_table(["מפה", "התפקיד", "עילית", "ציוד", "ציוד ל-1,000", "ייחודי ל-1,000"], stage_rows), "",
         "### הפריטים הייחודיים (לקשת)", "",
         md_table(["פריט", "רמה", "משבצת", "נתונים"], unique_rows), "",
         "### דרגות", "",

@@ -1221,7 +1221,11 @@
           ],
           "id": "blue_slime"
         }
-      ]
+      ],
+      "stage": {
+        "note": "Calm fields, few elites",
+        "elite": 0.25
+      }
     },
     "forest": {
       "name": "Mossy Woods III",
@@ -2052,6 +2056,10 @@
         "butterflies": 4,
         "flocks": true,
         "clouds": 2
+      },
+      "stage": {
+        "note": "Elites gather here",
+        "elite": 2.0
       }
     },
     "lanternhold": {
@@ -10861,7 +10869,11 @@
           "to": "field_3",
           "spawn": "west"
         }
-      ]
+      ],
+      "stage": {
+        "note": "Gear drops more often here",
+        "gear": 1.5
+      }
     },
     "field_3": {
       "music": "music_field",
@@ -11492,7 +11504,11 @@
           "to": "forest_1",
           "spawn": "west"
         }
-      ]
+      ],
+      "stage": {
+        "note": "Elites gather here",
+        "elite": 2.0
+      }
     },
     "forest_1": {
       "music": "music_forest",
@@ -12256,7 +12272,11 @@
           "to": "forest_2",
           "spawn": "west"
         }
-      ]
+      ],
+      "stage": {
+        "note": "Calm woods, few elites",
+        "elite": 0.25
+      }
     },
     "forest_2": {
       "music": "music_forest",
@@ -12919,7 +12939,11 @@
           "to": "forest",
           "spawn": "west"
         }
-      ]
+      ],
+      "stage": {
+        "note": "Gear drops more often here",
+        "gear": 1.5
+      }
     }
   }
 }

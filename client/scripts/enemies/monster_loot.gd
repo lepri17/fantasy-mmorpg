@@ -9,6 +9,7 @@ extends RefCounted
 
 const ItemDb := preload("res://scripts/items/item_db.gd")
 const CombatRules := preload("res://scripts/combat/combat_rules.gd")
+const MonsterElite := preload("res://scripts/enemies/monster_elite.gd")
 const PICKUP_SCENE := preload("res://scenes/items/pickup.tscn")
 
 
@@ -39,6 +40,8 @@ static func gear(monster) -> void:
 		var elite: Dictionary = CombatRules.settings["elite"]
 		chance += float(elite.get("gear_chance", 0.0))
 		rolls = maxi(rolls, int(elite.get("rarity_rolls", 1)))
+	if boss.is_empty():
+		chance *= float(MonsterElite.stage(monster).get("gear", 1.0))  # a stage II: more gear
 	var dropped: int = 0
 	if not pool.is_empty():
 		for i in int(boss.get("gear_count", 1)):

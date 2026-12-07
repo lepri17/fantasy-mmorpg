@@ -1015,6 +1015,18 @@ def check_maps(maps_data: dict, monsters: dict, npcs: dict) -> None:
         if not isinstance(data.get("name"), str):
             error(f"{where}: needs a 'name'")
         need_number(where, data, "teleport_price", 0)
+        stage = data.get("stage")
+        if stage is not None:  # the role of a region's stage I, II or III (U10)
+            if not isinstance(stage, dict) or set(stage) - {"note", "elite", "gear"}:
+                error(f"{where}: 'stage' takes note, elite and gear")
+            else:
+                note = stage.get("note", "")
+                if not isinstance(note, str) or not 0 < len(note) <= 32:
+                    error(f"{where}: stage note must be 1-32 letters (it goes on the map banner)")
+                for key in ("elite", "gear"):
+                    value = stage.get(key, 1.0)
+                    if not (isinstance(value, (int, float)) and 0.0 <= value <= 3.0):
+                        error(f"{where}: stage '{key}' must be a multiplier from 0 to 3")
         life = data.get("life")
         if life is not None:  # birds, butterflies, flocks and cloud shadows (ambient_life.gd)
             if not isinstance(life, dict) or set(life) - {"birds", "bird", "butterflies", "flocks", "clouds"}:
