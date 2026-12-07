@@ -10,6 +10,8 @@ const STAMINA_HEIGHT := 12.0
 const XP_HEIGHT := 15.0
 const GAP := 6.0
 
+## At the level gate the EXP bar says so ("LEVEL 15 LIMIT  held 1,234 EXP").
+var gate_text: String = ""
 var _class_name: String = "Warrior"
 var _resource_color: Color = Color(0.95, 0.75, 0.2)
 var _hp: int = 1
@@ -73,6 +75,8 @@ func _draw() -> void:
 	var xp_ratio: float = float(_xp) / float(maxi(_xp_to_next, 1))
 	_draw_bar(xp_rect, xp_ratio, Color(0.45, 0.7, 1.0))
 	var xp_text: String = tr("EXP %d / %d  (%.2f%%)" % [_xp, _xp_to_next, xp_ratio * 100.0])
+	if gate_text != "":
+		xp_text = gate_text
 	var xp_baseline := Vector2(8.0, xp_rect.end.y - 2.0)
 	draw_string_outline(font, xp_baseline, xp_text, left, -1, 12, 3, Color(0.05, 0.1, 0.2))
 	draw_string(font, xp_baseline, xp_text, left, -1, 12, Color.WHITE)

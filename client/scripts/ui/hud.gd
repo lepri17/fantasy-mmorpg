@@ -2,6 +2,7 @@ extends CanvasLayer
 ## Connects the HUD widgets to the player. Only shows state, decides nothing:
 ## requests from the inventory are passed on to the player.
 
+const LevelGate := preload("res://scripts/player/level_gate.gd")
 const Scope = preload("res://scripts/scope.gd")
 const SkillIcons := preload("res://scripts/ui/skill_icons.gd")
 const UpgradePanel := preload("res://scripts/ui/upgrade_panel.gd")
@@ -500,6 +501,10 @@ func _update_action_buttons() -> void:
 func _refresh_progress() -> void:
 	var stats = _player.get("stats")
 	_apply_class(stats)
+	_panel.gate_text = (
+		"LEVEL %d LIMIT   held %d EXP" % [stats.level, stats.held_xp]
+		if LevelGate.holding(stats) else ""
+	)
 	_panel.set_progress(stats.level, stats.xp, stats.xp_to_next(), stats.gold, stats.potions)
 	var free: int = stats.free_points()
 	_stats_button.text = "STATS" if free == 0 else "STATS\n+%d" % free

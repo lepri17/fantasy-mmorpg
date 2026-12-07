@@ -12,6 +12,7 @@ signal respawned
 ## A line for the message log, such as "+20 EXP" or "Your bag is full."
 signal message(text: String, color: Color)
 
+const LevelGate := preload("res://scripts/player/level_gate.gd")
 const Scope = preload("res://scripts/scope.gd")
 const CombatRules = preload("res://scripts/combat/combat_rules.gd")
 const PlayerStats = preload("res://scripts/player/player_stats.gd")
@@ -90,6 +91,7 @@ var combo_step: int = 0
 ## Poison, slow and stun on the warrior.
 var statuses = StatusEffects.new()
 
+
 ## A bot hero (ghost player, scripts/bots/): plays in the same world with its
 ## own save and controls, and never touches the player's save, camera, screen
 ## messages, sounds or map. Set before it enters the tree.
@@ -97,6 +99,8 @@ var is_bot: bool = false
 ## Where a bot hero keeps its save.
 var save_path: String = ""
 
+## The level gate message was said this session (gain_xp).
+var _gate_told: bool = false
 var _attack_ready_in: float = 0.0
 ## Skill id -> seconds until it can be used again.
 var _skill_cooldowns: Dictionary = {}
@@ -144,11 +148,18 @@ func gain_kill_xp(amount: int, monster_level: int) -> void:
 
 ## Adds XP (from kills, quests and rewards). factor is only for the message.
 func gain_xp(amount: int, factor: float = 1.0) -> void:
+	var held_before: int = stats.held_xp
 	var levels_gained: int = stats.add_xp(amount)
+	var held: bool = stats.held_xp > held_before or LevelGate.holding(stats)
+	var held_note: String = "  (held)" if held else ""
 	if is_equal_approx(factor, 1.0):
-		_say("+%d EXP" % amount, XP_COLOR)
+		_say("+%d EXP%s" % [amount, held_note], XP_COLOR)
 	else:
-		_say("+%d EXP (%d%%)" % [amount, roundi(factor * 100.0)], XP_COLOR)
+		_say("+%d EXP (%d%%)%s" % [amount, roundi(factor * 100.0), held_note], XP_COLOR)
+	if held and not _gate_told:
+		_gate_told = true  # once a session: the bar says it after that
+		_say(str(LevelGate.of(stats).get("message", "")), LEVEL_COLOR)
+		FloatingText.spawn(self, "LEVEL %d LIMIT" % stats.level, LEVEL_COLOR, 120.0, 26)
 	if levels_gained > 0:
 		max_hp = stats.max_hp()
 		hp = max_hp

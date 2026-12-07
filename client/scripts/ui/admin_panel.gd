@@ -15,12 +15,14 @@ extends PanelContainer
 
 signal back_pressed
 
+const LevelGate := preload("res://scripts/player/level_gate.gd")
 const Scope = preload("res://scripts/scope.gd")
 const UiStyle := preload("res://scripts/ui/ui_style.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const ItemDb := preload("res://scripts/items/item_db.gd")
 const Leveling := preload("res://scripts/player/leveling.gd")
 const QuestLog := preload("res://scripts/player/quest_log.gd")
+const SaveFile := preload("res://scripts/player/save_file.gd")
 const GREEN := Color(0.22, 0.48, 0.3)
 const BLUE := Color(0.22, 0.32, 0.55)
 const RED := Color(0.6, 0.18, 0.18)
@@ -99,6 +101,7 @@ func _ready() -> void:
 
 	# -- Quests and bosses ---------------------------------------------------
 	_add_quest_tools(stack)
+	_add_gate_tools(stack)
 	_add_boss_tools(stack)
 
 	# -- Teleport ------------------------------------------------------------
@@ -246,6 +249,92 @@ func _ghost_watch():
 
 ## Quest tools: the quest the tracker shows, and buttons for it; then one
 ## button per quest of the adventure ("Ch1 ..."), to jump there.
+## The level gate at 15 (Mor, 2026-12-07): where the hero stands and quick
+## setups to test it. Only on the test hero (SaveFile.TEST_SLOT), so the real
+## heroes can never be changed by mistake.
+func _add_gate_tools(stack: VBoxContainer) -> void:
+	var section := UiStyle.label("LEVEL GATE", 20, UiStyle.GOLD_TEXT)
+	section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(section)
+	var note := UiStyle.label("", 15, Color.WHITE)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(note)
+	if not is_test_hero():
+		note.text = "Only on the test hero (PLAY TEST on the hero screen)."
+		return
+	var refresh := func() -> void:
+		var p := _player()
+		if p == null:
+			return
+		var gate: Dictionary = LevelGate.of(p.stats)
+		note.text = (
+			"No gate for this class." if gate.is_empty()
+			else "Gate Lv%d: %s. Held %d / %d EXP." % [
+				int(gate["level"]),
+				"open" if p.stats.awakening != "" else "closed",
+				p.stats.held_xp, LevelGate.held_cap(p.stats),
+			]
+		)
+	refresh.call()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(_small_button("LV15 FULL BAR", BLUE, _gate_setup.bind(15, refresh)))
+	row.add_child(_small_button("+5K EXP", GREEN, _gate_exp.bind(5000, refresh)))
+	row.add_child(_small_button("VETERAN LV20", BLUE, _gate_setup.bind(20, refresh)))
+	stack.add_child(row)
+	var row2 := HBoxContainer.new()
+	row2.add_theme_constant_override("separation", 8)
+	row2.alignment = BoxContainer.ALIGNMENT_CENTER
+	row2.add_child(_small_button("OPEN GATE", GREEN, _gate_open.bind(true, refresh)))
+	row2.add_child(_small_button("CLOSE GATE", RED, _gate_open.bind(false, refresh)))
+	stack.add_child(row2)
+
+
+## Playing the test hero (its own save file), not one of the three heroes.
+static func is_test_hero() -> bool:
+	return SaveFile.path == SaveFile.slot_path(SaveFile.TEST_SLOT)
+
+
+## The test hero at `level`, gate closed, nothing held. At 15 the bar is one
+## short of full, so the next kill fills it.
+func _gate_setup(level: int, refresh: Callable) -> void:
+	var p := _player()
+	if p == null:
+		return
+	p.stats.awakening = ""
+	p.stats.held_xp = 0
+	_set_level(level)
+	p.stats.xp = p.stats.xp_to_next() - 2
+	p.call("_progress_changed")
+	refresh.call()
+
+
+func _gate_exp(amount: int, refresh: Callable) -> void:
+	var p := _player()
+	if p != null:
+		p.gain_xp(amount)
+		refresh.call()
+
+
+## Opens the gate as the awakening will (and gives what was held), or closes it.
+func _gate_open(open: bool, refresh: Callable) -> void:
+	var p := _player()
+	if p == null:
+		return
+	if open:
+		p.stats.awakening = "admin_test"
+		var held: int = p.stats.held_xp
+		p.stats.held_xp = 0
+		p.gain_xp(held)
+	else:
+		p.stats.awakening = ""
+	p.call("_progress_changed")
+	_refresh_level()
+	refresh.call()
+
+
 func _add_quest_tools(stack: VBoxContainer) -> void:
 	var section := UiStyle.label("QUESTS", 20, UiStyle.GOLD_TEXT)
 	section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

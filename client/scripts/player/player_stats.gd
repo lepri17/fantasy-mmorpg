@@ -3,6 +3,7 @@ extends RefCounted
 ## the numbers that follow from them. Pure data and rules with no scene
 ## dependencies, so the same logic can move to the server later.
 
+const LevelGate := preload("res://scripts/player/level_gate.gd")
 const ItemDb := preload("res://scripts/items/item_db.gd")
 const GameData := preload("res://scripts/data/game_data.gd")
 const AchievementRecord := preload("res://scripts/player/achievement_record.gd")
@@ -22,7 +23,7 @@ const SkillTree := preload("res://scripts/player/skill_tree.gd")
 ## 8 = adds dungeon entries per day.
 ## 11 = the stats were reworked (AGI became DEX): older saves get their points back.
 ## 12 = adds the skill tree (the Archer's): skill levels and the paths taken.
-const SAVE_VERSION := 12
+const SAVE_VERSION := 13
 const STATS_REWORK_VERSION := 11
 ## Before this version a skill was free once open: an older save keeps those
 ## (Eagle Eye) at Lv1, paid for from the points it gets back.
@@ -45,6 +46,12 @@ static var stat_rules: Dictionary = rules["stats"]
 ## The class (classes.json) and whether it made its job advancement (version 9).
 var class_id: String = ClassDb.DEFAULT
 var advanced: bool = false
+## The Path Awakening (the second advancement, at the level gate) taken: its
+## path id, or "" (version 13). Opens the level gate for good.
+var awakening: String = ""
+## XP earned while held at the level gate (version 13), kept apart and given
+## when the gate opens. Up to about one level of it (LevelGate.held_cap).
+var held_xp: int = 0
 ## The name the player gave the character on the character screen.
 var hero_name: String = ""
 ## The step of the first-minutes hints (tutorial.gd); 8 = done (version 10).
@@ -454,22 +461,29 @@ func xp_to_next() -> int:
 	return Leveling.xp_for_level(level)
 
 
-## Adds XP and returns how many levels were gained.
+## Adds XP and returns how many levels were gained. At the level gate the bar
+## fills up to one short of the next level, and the rest is held (held_xp).
 func add_xp(amount: int) -> int:
 	var gained: int = 0
 	xp += maxi(amount, 0)
-	while xp >= xp_to_next():
+	var cap: int = LevelGate.cap(self)
+	while xp >= xp_to_next() and level < cap:
 		xp -= xp_to_next()
 		level += 1
 		gained += 1
+	if level >= cap and xp >= xp_to_next():
+		var extra: int = xp - (xp_to_next() - 1)
+		xp -= extra
+		held_xp = mini(held_xp + extra, LevelGate.held_cap(self))
 	return gained
-
 
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
 		"class": class_id,
 		"advanced": advanced,
+		"awakening": awakening,
+		"held_xp": held_xp,
 		"name": hero_name,
 		"tutorial": tutorial,
 		"level": level,
@@ -493,6 +507,9 @@ func from_dict(data: Dictionary) -> void:
 	if not ClassDb.exists(class_id):
 		class_id = ClassDb.DEFAULT
 	advanced = data.get("advanced", false) == true
+	# Version 13: before it, no awakening and nothing held.
+	awakening = str(data.get("awakening", ""))
+	held_xp = maxi(0, int(data.get("held_xp", 0)))
 	hero_name = str(data.get("name", "")).left(16)
 	# Heroes from before the hints (they have gear saved) do not get them.
 	tutorial = clampi(int(data.get("tutorial", 0 if not data.has("equipment") else 99)), 0, 99)
