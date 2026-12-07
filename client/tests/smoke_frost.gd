@@ -72,11 +72,11 @@ func _check_pond(main, player) -> void:
 	await t._frames(3)
 	t._freeze(_all_monsters(main), true)
 	_heal(player)
-	player.global_position = Vector2(1300, 1240)
+	player.global_position = Vector2(1495, 1447)
 	await t._frames(2)
 	await t._hold("move_up", 60)
 	t._check(
-		player.global_position.y < 1100.0,
+		player.global_position.y < 1283.0,
 		"the frozen pond is ice: the hero walks out onto it (y %d)" % player.global_position.y
 	)
 
@@ -86,7 +86,7 @@ func _check_icefall(main, player) -> void:
 	await t._frames(3)
 	t._freeze(_all_monsters(main), true)
 	_heal(player)
-	player.global_position = Vector2(1920, 800)  # in the gorge, under the icicles
+	player.global_position = Vector2(2208, 933)  # in the gorge, under the icicles
 	var mark = null
 	for i in 90:
 		await t._frames(1)
@@ -109,7 +109,7 @@ func _check_icefall(main, player) -> void:
 func _check_pounce(main, player) -> void:
 	main.change_map("frostfang", "south")
 	await t._frames(3)
-	var wolf = _one(main, "snow_wolf", Vector2(380, 860))
+	var wolf = _one(main, "snow_wolf", Vector2(437, 1003))
 	wolf.set("_move_ready_in", 0.0)
 	_heal(player)
 	player.global_position = wolf.global_position + Vector2(200, 0)

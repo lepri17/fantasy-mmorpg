@@ -348,12 +348,15 @@ def check_monsters(monsters: dict, items: dict) -> None:
             if roam is not None:
                 if not (isinstance(roam.get("maps"), list) and roam["maps"]):
                     error(f"{where}: a roaming boss needs a list of 'maps'")
-                for key in ("first", "wait"):
-                    span = roam.get(key, roam.get("wait"))
-                    if not (isinstance(span, list) and len(span) == 2 and all(is_number(v) for v in span)
-                            and 0 < span[0] <= span[1]):
-                        error(f"{where}: roam '{key}' must be [shortest, longest] seconds")
-                need_number(where + " roam", roam, "stay", 30, 3600)
+                span = roam.get("wait")  # a field boss: rare, 45 to 120 minutes (2026-12-07)
+                if not (isinstance(span, list) and len(span) == 2 and all(is_number(v) for v in span)
+                        and 1800 <= span[0] <= span[1] <= 3 * 3600):
+                    error(f"{where}: roam 'wait' must be [shortest, longest] seconds, 30 min to 3 h")
+            for move, data in boss.get("phase_two", {}).items():  # the boss's second phase
+                if move not in ("leap", "lob", "swoop", "beam") or not isinstance(data, dict):
+                    error(f"{where}: phase_two '{move}' is not a move a boss can take")
+                elif "warning_seconds" not in data and move != "lob":
+                    error(f"{where}: phase_two '{move}' needs warning_seconds (a sign before it hits)")
             summon = boss.get("summon", {})
             if summon:
                 if summon.get("monster") not in monsters or summon.get("monster") == monster_id:

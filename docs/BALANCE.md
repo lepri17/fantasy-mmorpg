@@ -369,7 +369,7 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | Twin Slime | 4 | Slimes | 9 | 9.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
 | Puffcap | 5 | Mushrooms | 10 | 7.0 | 4.0 | 6.0 | 1.0 | 0.43 | 0.066 | Sporecap Hood |
 | Mossback Beetle | 6 | Beetles and Boars | 11 | 10.0 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
-| Slime King | 8 | Slimes | 225 | 0.0 | 0.0 | 100.0 | 100.0 | 115.00 | 25.944 | Royal Jelly Circlet |
+| Slime King | 8 | Slimes | 225 | 0.0 | 0.0 | 100.0 | 100.0 | 112.00 | 25.267 | Royal Jelly Circlet |
 | Golden Slime | 3 | Slimes | 44 | 4.0 | 0.0 | 27.0 | 0.6 | 0.10 | 0.022 | - |
 | Bramble Boar | 9 | Beetles and Boars | 21 | 10.0 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
 | Lantern Wisp | 10 | Twilight Spirits | 19 | 8.0 | 5.0 | 2.0 | 1.8 | 0.43 | 0.066 | Wispglass Bow |
@@ -383,14 +383,14 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | Rock Beetle | 14 | Beetles and Boars | 30 | 10.0 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
 | Crag Imp | 15 | Ridge Hunters | 31 | 9.0 | 3.0 | 2.0 | 1.8 | 0.43 | 0.066 | Galefeather Cape |
 | Gale Harpy | 16 | Ridge Hunters | 35 | 9.0 | 3.0 | 2.0 | 1.8 | 0.43 | 0.066 | Galefeather Cape |
-| Stormcrest Roc | 17 | Ridge Hunters | 525 | 100.0 | 60.0 | 100.0 | 100.0 | 112.00 | 25.267 | Stormcaller Longbow |
+| Stormcrest Roc | 17 | Ridge Hunters | 525 | 100.0 | 60.0 | 100.0 | 100.0 | 110.00 | 24.816 | Stormcaller Longbow |
 | Stone Gargoyle | 17 | Ruin Wardens | 39 | 9.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Moonfall Bow |
 | Mimic | 18 | Ruin Wardens | 104 | 9.0 | 4.0 | 5.0 | 12.1 | 3.15 | 0.459 | Moonfall Bow |
 | Ruin Sentinel | 18 | Ruin Wardens | 44 | 9.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Moonfall Bow |
 | Snow Wolf | 19 | Frost Beasts | 44 | 10.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
 | Frost Wraith | 20 | Frost Beasts | 45 | 10.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
 | Ice Golem | 21 | Frost Beasts | 53 | 10.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
-| Frost Wyrm | 23 | Frost Beasts | 900 | 100.0 | 80.0 | 100.0 | 100.0 | 120.00 | 42.560 | Frostfang Bow |
+| Frost Wyrm | 23 | Frost Beasts | 900 | 100.0 | 80.0 | 100.0 | 100.0 | 112.00 | 34.560 | Frostfang Bow |
 
 ### שלל בשעה (קשת, ציוד התחלה, אותה מפלצת כמו בקצב עליית הרמות)
 

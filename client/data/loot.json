@@ -508,8 +508,8 @@
       },
       "signature": {
         "item": "royal_jelly_circlet",
-        "chance": 0.15,
-        "elite_chance": 0.15,
+        "chance": 0.12,
+        "elite_chance": 0.12,
         "min_rarity": "uncommon"
       }
     },
@@ -542,8 +542,8 @@
       },
       "signature": {
         "item": "stormcaller_longbow",
-        "chance": 0.12,
-        "elite_chance": 0.12,
+        "chance": 0.1,
+        "elite_chance": 0.1,
         "min_rarity": "uncommon"
       }
     },
@@ -576,8 +576,8 @@
       },
       "signature": {
         "item": "frostfang_bow",
-        "chance": 0.2,
-        "elite_chance": 0.2,
+        "chance": 0.12,
+        "elite_chance": 0.12,
         "min_rarity": "rare"
       }
     }

@@ -67,6 +67,7 @@ func _spawn(monster_id: String) -> void:
 	var monster: Node2D = SLIME_SCENE.instantiate()
 	monster.set("monster_id", monster_id)
 	monster.set("respawns", false)
+	monster.set("source", "dungeon")  # its boss: no unique piece (that is the field boss's)
 	monster.position = Vector2(randf_range(area[0], area[2]), randf_range(area[1], area[3]))
 	get_parent().add_child(monster)
 	_alive.append(monster)

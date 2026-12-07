@@ -71,18 +71,18 @@ func _check_rift(main, player) -> void:
 	t._freeze(t.get_nodes_in_group("enemies"), true)
 	var rift = _water()
 	_heal(player)
-	player.global_position = Vector2(1050, 700)
+	player.global_position = Vector2(1208, 817)
 	await t._frames(2)
 	await t._hold("move_right", 80)
 	t._check(
-		not rift.is_wet(player.global_position) and player.global_position.x < 1285.0,
+		not rift.is_wet(player.global_position) and player.global_position.x < 1478.0,
 		"the rift stops the hero at its edge (x %d)" % player.global_position.x
 	)
-	player.global_position = Vector2(1180, 480)  # the west end of the north bridge
+	player.global_position = Vector2(1357, 560)  # the west end of the north bridge
 	await t._frames(2)
 	await t._hold("move_right", 100)
 	t._check(
-		player.global_position.x > 1490.0,
+		player.global_position.x > 1714.0,
 		"the rope bridge carries him across (x %d)" % player.global_position.x
 	)
 
@@ -92,12 +92,12 @@ func _check_cliff(main, player) -> void:
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
 	_heal(player)
-	player.global_position = Vector2(450, 760)
+	player.global_position = Vector2(518, 887)
 	await t._frames(2)
 	await t._hold("move_up", 80)
-	var cliff = _nearest(t.get_nodes_in_group("cliffs"), Vector2(560, 330))
+	var cliff = _nearest(t.get_nodes_in_group("cliffs"), Vector2(644, 385))
 	t._check(
-		player.global_position.y > 540.0 and not cliff.is_solid(player.global_position),
+		player.global_position.y > 630.0 and not cliff.is_solid(player.global_position),
 		"a cliff's rock face stops him (y %d)" % player.global_position.y
 	)
 
@@ -106,7 +106,7 @@ func _check_roll(main, player) -> void:
 	main.change_map("ridge", "west")
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
-	var beetle = _monster_near("rock_beetle", Vector2(820, 1060))
+	var beetle = _monster_near("rock_beetle", Vector2(943, 1237))
 	t._freeze([beetle], false)
 	beetle.moves.set("_ready_in", 0.0)
 	_heal(player)
@@ -127,19 +127,19 @@ func _check_bounce(main, player) -> void:
 	main.change_map("ridge", "west")
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
-	var beetle = _monster_near("rock_beetle", Vector2(820, 1060))
-	beetle.global_position = Vector2(1150, 700)  # the rift is just east of it
+	var beetle = _monster_near("rock_beetle", Vector2(943, 1237))
+	beetle.global_position = Vector2(1352, 817)  # the rift is just east of it
 	beetle.set("_spawn_position", beetle.global_position)  # its home, so it stays to fight
 	t._freeze([beetle], false)
 	beetle.moves.set("_ready_in", 0.0)
 	_heal(player)
-	player.global_position = Vector2(1450, 700)  # across the rift
+	player.global_position = Vector2(1652, 817)  # across the rift, in its rolling reach
 	var furthest: float = 0.0
 	for i in 70:
 		await t._frames(1)
 		furthest = maxf(furthest, beetle.global_position.x)
 	t._check(
-		furthest < 1285.0 and Vector2(beetle.moves.get("_roll_dir")).x < 0.0,
+		furthest < 1478.0 and Vector2(beetle.moves.get("_roll_dir")).x < 0.0,
 		"it bounces back off the rift's edge instead of rolling in (x %d)" % furthest
 	)
 
@@ -148,7 +148,7 @@ func _check_lob(main, player) -> void:
 	main.change_map("ridge", "west")
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
-	var imp = _monster_near("crag_imp", Vector2(980, 640))
+	var imp = _monster_near("crag_imp", Vector2(1127, 747))
 	t._freeze([imp], false)
 	imp.moves.set("_ready_in", 0.0)
 	_heal(player)
@@ -170,7 +170,7 @@ func _check_swoop(main, player) -> void:
 	main.change_map("ridge", "west")
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
-	var harpy = _monster_near("gale_harpy", Vector2(700, 1010))
+	var harpy = _monster_near("gale_harpy", Vector2(805, 1178))
 	t._freeze([harpy], false)
 	harpy.moves.set("_ready_in", 0.0)
 	_heal(player)

@@ -7,6 +7,7 @@ extends SceneTree
 ## Exit code 0 = all checks passed. It uses its own save file, so the real
 ## save on this computer is left alone.
 
+const GameData = preload("res://scripts/data/game_data.gd")
 const SAVE_PATH := "user://smoke_test_save.cfg"
 const PlayerStats = preload("res://scripts/player/player_stats.gd")
 const SaveFile = preload("res://scripts/player/save_file.gd")
@@ -81,6 +82,18 @@ func _run() -> void:
 		"blue slimes take their numbers from monsters.json"
 	)
 	var enemies: Array = get_nodes_in_group("enemies")
+	# The first checks fight three green slimes one at a time. Monsters stand in
+	# groups (2026-12-07), so the others wait (no physics) until the respawn.
+	var greens: Array = []  # three green slimes far from each other
+	for e in enemies:
+		if e.monster_id == "green_slime" and greens.size() < 3 and greens.all(
+			func(g): return g.global_position.distance_to(e.global_position) > 450.0
+		):
+			greens.append(e)
+	enemies = greens + enemies.filter(func(e): return not e in greens)
+	var bystanders: Array = enemies.slice(3)
+	for other in bystanders:
+		other.set_physics_process(false)
 	var meadow_navigation = main.map.get_node_or_null("Navigation")
 	_check(
 		meadow_navigation != null and meadow_navigation.navigation_polygon.get_polygon_count() > 0,
@@ -694,6 +707,8 @@ func _run() -> void:
 	await _frames(40)
 	_check(player.hp < hp_poisoned, "poison hurts over time (hp %d)" % player.hp)
 	player.statuses.clear()
+	for e in get_nodes_in_group("enemies"):  # no slime's hit just before (its grace second)
+		e.set_physics_process(false)
 	await _frames(70)
 	player.take_damage(1)
 	_check(String(sprite.animation).begins_with("hurt_"), "getting hit plays the hurt frame")
@@ -743,7 +758,13 @@ func _run() -> void:
 	_check(player.global_position == death_position, "a dead warrior cannot move")
 	await _frames(200)
 	_check(not player.is_dead and player.hp == player.max_hp, "respawns with full HP")
-	_check(player.global_position.distance_to(Vector2(1280, 768)) < 5.0, "respawns at the start")
+	var start_spot: Array = GameData.table("maps")["maps"]["field"]["spawns"]["default"]
+	_check(
+		player.global_position.distance_to(Vector2(start_spot[0], start_spot[1])) < 5.0,
+		"respawns at the start"
+	)
+	for other in get_nodes_in_group("enemies"):
+		other.set_physics_process(true)
 	_check(player.stats.record.earned.has("back_again"), "getting back up earns Back Again")
 
 	await SmokeWorld.new().run(self, main, player, hud)

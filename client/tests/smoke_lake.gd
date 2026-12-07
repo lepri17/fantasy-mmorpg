@@ -70,18 +70,18 @@ func _check_water(main, player) -> void:
 	t._freeze(t.get_nodes_in_group("enemies"), true)
 	var water = _water()
 	_heal(player)
-	player.global_position = Vector2(1800, 610)  # the river's north bank
+	player.global_position = Vector2(2070, 712)  # the river's north bank
 	await t._frames(2)
 	await t._hold("move_down", 50)
 	t._check(
-		not water.is_wet(player.global_position) and player.global_position.y < 700.0,
+		not water.is_wet(player.global_position) and player.global_position.y < 817.0,
 		"the river stops the hero at its bank (y %d)" % player.global_position.y
 	)
-	player.global_position = Vector2(2100, 610)  # the end of the east bridge
+	player.global_position = Vector2(2415, 712)  # the end of the east bridge
 	await t._frames(2)
 	await t._hold("move_down", 100)
 	t._check(
-		player.global_position.y > 910.0,
+		player.global_position.y > 1062.0,
 		"the bridge carries him over to the far bank (y %d)" % player.global_position.y
 	)
 
@@ -90,13 +90,13 @@ func _check_chest(main, player) -> void:
 	main.change_map("lake", "north")
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
-	var chest = _nearest(t.get_nodes_in_group("chests"), Vector2(690, 735))
+	var chest = _nearest(t.get_nodes_in_group("chests"), Vector2(793, 858))
 	t._check(not chest.is_open, "the island's chest is shut")
 	_heal(player)
 	var gold_before: int = player.stats.gold
-	player.global_position = Vector2(690, 300)  # the north end of the island bridge
+	player.global_position = Vector2(793, 350)  # the north end of the island bridge
 	await t._frames(2)
-	await t._hold("move_down", 120)
+	await t._hold("move_down", 150)  # the bridge is longer on the bigger map
 	await t._frames(60)  # the spilled gold flies to him
 	t._check(
 		chest.is_open and player.stats.gold > gold_before,
@@ -113,8 +113,8 @@ func _check_shrines(main, player) -> void:
 	main.change_map("lake", "north")
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
-	var heal = _nearest(t.get_nodes_in_group("shrines"), Vector2(1560, 300))
-	var power = _nearest(t.get_nodes_in_group("shrines"), Vector2(1800, 1060))
+	var heal = _nearest(t.get_nodes_in_group("shrines"), Vector2(1794, 350))
+	var power = _nearest(t.get_nodes_in_group("shrines"), Vector2(2070, 1237))
 	_heal(player)
 	player.hp = 10
 	player.global_position = heal.global_position
@@ -137,9 +137,9 @@ func _check_split(main, player) -> void:
 	main.change_map("lake", "north")
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
-	var bubble = _monster_near("bubble_slime", Vector2(2350, 480))
+	var bubble = _monster_near("bubble_slime", Vector2(2702, 560))
 	_heal(player)
-	player.global_position = Vector2(1280, 300)
+	player.global_position = Vector2(1472, 350)
 	bubble.take_damage(bubble.hp + 10)
 	await t._frames(4)
 	var small: Array = t.get_nodes_in_group("enemies").filter(
@@ -162,7 +162,7 @@ func _check_shell(main, player) -> void:
 	main.change_map("lake", "north")
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
-	var turtle = _monster_near("snapjaw_turtle", Vector2(1050, 1060))
+	var turtle = _monster_near("snapjaw_turtle", Vector2(1208, 1237))
 	t._freeze([turtle], false)
 	turtle.moves.set("_ready_in", 0.0)  # its move is ready (a new monster waits up to 2 s)
 	_heal(player)
@@ -199,7 +199,7 @@ func _check_leap(main, player) -> void:
 	main.change_map("lake", "north")
 	await t._frames(3)
 	t._freeze(t.get_nodes_in_group("enemies"), true)
-	var frog = _monster_near("marsh_frog", Vector2(480, 1300))
+	var frog = _monster_near("marsh_frog", Vector2(552, 1517))
 	t._freeze([frog], false)
 	frog.moves.set("_ready_in", 0.0)  # else it may walk up close first, too near to leap
 	_heal(player)

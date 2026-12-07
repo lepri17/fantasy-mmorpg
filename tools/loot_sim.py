@@ -78,6 +78,26 @@ def main() -> int:
             f"{(tally.get('common', 0) + tally.get('uncommon', 0)) / hours:.1f}",
             every(rare), every(tally.get("epic", 0)), every(tally["signature"]),
         ]))
+    print()
+    boss_kills = 100000
+    print(f"Field bosses, {boss_kills} wins each (the Archer): what one win gives, and how long it takes")
+    print("boss | gear pieces/win | rare+ /win | epic /win | unique /win | avg wait h | hours to its unique")
+    for boss in monsters.values():
+        roam = boss.get("boss", {}).get("roam")
+        if not roam:
+            continue
+        tally = {"gold": 0.0, "signature": 0}
+        for _ in range(boss_kills):
+            kill(rng, boss, "archer", tally)
+        pieces = sum(tally.get(r, 0) for r in item_db.rarities())
+        rare = tally.get("rare", 0) + tally.get("epic", 0)
+        wait = sum(roam["wait"]) / 2 / 3600
+        unique = tally["signature"] / boss_kills
+        print(" | ".join([
+            boss["name"], f"{pieces / boss_kills:.2f}", f"{rare / boss_kills:.1%}",
+            f"{tally.get('epic', 0) / boss_kills:.1%}", f"{unique:.1%}", f"{wait:.1f}",
+            f"{wait / unique:.0f}" if unique else "-",
+        ]))
     return 0
 
 

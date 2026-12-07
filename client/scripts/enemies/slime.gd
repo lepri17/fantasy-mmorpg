@@ -19,6 +19,7 @@ const ItemDb := preload("res://scripts/items/item_db.gd")
 const Projectile := preload("res://scripts/combat/projectile.gd")
 const Burst := preload("res://scripts/combat/burst.gd")
 const MonsterMoves := preload("res://scripts/enemies/monster_moves.gd")
+const MonsterLoot := preload("res://scripts/enemies/monster_loot.gd")
 const CROWN := preload("res://assets/monsters/slime/crown.png")
 const SLIME_SCENE_PATH := "res://scenes/enemies/slime.tscn"
 const BAR_HEIGHT := 56.0
@@ -106,6 +107,10 @@ var burrowed: bool = false
 var is_elite: bool = false
 ## The open world's moves (monster_moves.gd: shell, leap, split), if it has any.
 var moves = null
+## Where a boss comes from: "field" (roaming_bosses.gd: the full loot, its
+## unique piece too), "quest" or "dungeon" (no unique piece), "admin" (a test
+## summon: no loot at all, so it cannot be farmed). "" for other monsters.
+var source: String = ""
 
 var hp: int = 0
 var is_dead: bool = false
@@ -687,15 +692,7 @@ func _die() -> void:
 	if killer != null:
 		killer.call("record_kill", monster_id, is_elite)
 		killer.call("gain_kill_xp", xp_reward, level)
-	_drop("gold", randi_range(gold_min, gold_max))
-	for drop in drops:
-		if _for_player(drop["item"]) and randf() < float(drop["chance"]):
-			_drop("item", 1, drop["item"])
-	if killer != null and killer.has_method("quest_drops"):
-		for drop in killer.call("quest_drops", monster_id):  # only while a quest wants them
-			if randf() < float(drop["chance"]):
-				_drop("item", 1, drop["item"])
-	_maybe_drop_gear()
+	MonsterLoot.on_death(self, killer)
 	if not boss.is_empty():
 		Scope.call_group(self, "hud", "show_banner", ["%s is defeated!" % display_name, ""])
 		Burst.spawn(get_parent(), position, Color(1.0, 0.86, 0.4), 60, 280.0)
@@ -842,6 +839,9 @@ func _apply_size() -> void:
 ## Below the boss's enrage line: faster, quicker to attack, and calling help.
 func _enrage() -> void:
 	_enraged = true
+	if moves != null:  # phase two: a new attack (or a faster one), all with warnings
+		for move in boss.get("phase_two", {}):
+			moves.set(move, boss["phase_two"][move])
 	move_speed *= float(boss.get("enrage_speed", 1.3))
 	attack_cooldown *= 0.8
 	_summon_left = 0.0
@@ -891,46 +891,9 @@ func _for_player(item_id: String) -> bool:
 	return ItemDb.usable_by(item_id, class_id)
 
 
-## Gear is rare (data/loot.json, by family): a piece from the family's list
-## now and then (elites: more often, better rarity), and the family's signature
-## piece on its own small roll. A boss drops "gear_count", none below "min_rarity".
+## Gear and the family's unique piece (monster_loot.gd). Tests call it too.
 func _maybe_drop_gear() -> void:
-	var pool: Array = gear_drops.get("items", ItemDb.drop_pool(level)).filter(_for_player)
-	var chance: float = float(gear_drops.get("chance", 0.0))
-	var rolls: int = int(boss.get("rarity_rolls", 1))
-	if is_elite:
-		var elite: Dictionary = CombatRules.settings["elite"]
-		chance += float(elite.get("gear_chance", 0.0))
-		rolls = maxi(rolls, int(elite.get("rarity_rolls", 1)))
-	var dropped: int = 0
-	if not pool.is_empty():
-		for i in int(boss.get("gear_count", 1)):
-			if randf() < chance:
-				var piece: Dictionary = ItemDb.roll_gear(
-					pool.pick_random(), rolls, boss.get("min_rarity", lucky_rarity)
-				)
-				_drop_gear(piece, dropped)
-				dropped += 1
-	var signature: Dictionary = gear_drops.get("signature", {})
-	if signature.is_empty() or not _for_player(str(signature.get("item", ""))):
-		return
-	var odds: float = float(signature.get("elite_chance" if is_elite else "chance", 0.0))
-	if randf() < odds:
-		var floor_rarity: String = str(signature.get("min_rarity", ""))
-		_drop_gear(ItemDb.roll_gear(str(signature["item"]), rolls, floor_rarity), dropped)
-
-
-func _drop_gear(piece: Dictionary, index: int) -> void:
-	var pickup: Node2D = PICKUP_SCENE.instantiate()
-	pickup.set("kind", "item")
-	pickup.set("item_id", piece["id"])
-	pickup.set("stack", piece)
-	pickup.set("lifetime", float(ItemDb.rarities[piece["rarity"]].get("ground_seconds", 60)))
-	pickup.set("announce", true)  # a rare or unique piece says so as it lands
-	pickup.position = position + Vector2(randf_range(-24, 24) + index * 28.0, randf_range(-16, 16))
-	if _loot_owner != null and is_instance_valid(_loot_owner):
-		pickup.set("owner_hero", _loot_owner)
-	get_parent().call_deferred("add_child", pickup)
+	MonsterLoot.gear(self)
 
 
 func _drop(kind: String, amount: int, item_id: String = "") -> void:

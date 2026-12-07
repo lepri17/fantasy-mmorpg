@@ -80,7 +80,7 @@ func _check_ruins(main) -> void:
 func _check_statue(main, player) -> void:
 	main.change_map("ruins", "south")
 	await t._frames(3)
-	var gargoyle = _one(main, "stone_gargoyle", Vector2(420, 840))
+	var gargoyle = _one(main, "stone_gargoyle", Vector2(483, 980))
 	_heal(player)
 	player.global_position = gargoyle.global_position + Vector2(250, 0)
 	var home: Vector2 = gargoyle.global_position
@@ -105,7 +105,7 @@ func _check_statue(main, player) -> void:
 	)
 	await t._frames(45)
 	t._check(player.hp < player.max_hp, "and the blow hits him (%d HP)" % player.hp)
-	var other = _one(main, "stone_gargoyle", Vector2(2000, 640))
+	var other = _one(main, "stone_gargoyle", Vector2(2300, 747))
 	other.take_damage(10)
 	t._check(not other.moves.dormant(), "hitting a statue wakes it too")
 
@@ -113,8 +113,10 @@ func _check_statue(main, player) -> void:
 func _check_mimic(main, player) -> void:
 	main.change_map("ruins", "south")
 	await t._frames(3)
-	var mimic = _one(main, "mimic", Vector2(620, 240))
+	var mimic = _one(main, "mimic", Vector2(713, 280))
 	_heal(player)
+	player.global_position = mimic.global_position + Vector2(420, 0)  # near enough to be awake
+	await t._frames(4)
 	t._check(
 		mimic.moves.dormant() and mimic.get_node("Sprite").animation == "sleep",
 		"a Mimic sits shut like a treasure chest"
@@ -130,7 +132,7 @@ func _check_mimic(main, player) -> void:
 func _check_beam(main, player) -> void:
 	main.change_map("ruins", "south")
 	await t._frames(3)
-	var sentinel = _one(main, "ruin_sentinel", Vector2(2150, 1100))
+	var sentinel = _one(main, "ruin_sentinel", Vector2(2472, 1283))
 	sentinel.moves.set("_ready_in", 0.0)
 	_heal(player)
 	player.global_position = sentinel.global_position + Vector2(0, -300)
@@ -148,11 +150,11 @@ func _check_wall(main, player) -> void:
 	await t._frames(3)
 	t._freeze(_all_monsters(main), true)
 	_heal(player)
-	player.global_position = Vector2(1500, 1300)
+	player.global_position = Vector2(1725, 1517)
 	await t._frames(2)
 	await t._hold("move_up", 60)
 	t._check(
-		player.global_position.y > 1200.0 and player.global_position.y < 1290.0,
+		player.global_position.y > 1400.0 and player.global_position.y < 1505.0,
 		"the old temple wall stops him (y %d)" % player.global_position.y
 	)
 

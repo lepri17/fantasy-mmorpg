@@ -250,15 +250,30 @@
           "field_3",
           "forest"
         ],
-        "first": [
-          120,
-          300
-        ],
         "wait": [
-          420,
-          840
-        ],
-        "stay": 300
+          2700,
+          4500
+        ]
+      },
+      "phase_two": {
+        "leap": {
+          "range": 380,
+          "min_range": 150,
+          "warning_seconds": 0.8,
+          "air_seconds": 0.7,
+          "height": 110,
+          "radius": 150,
+          "damage_multiplier": 1.8,
+          "cooldown": 4.5
+        },
+        "lob": {
+          "range": 420,
+          "min_range": 120,
+          "flight_seconds": 1.0,
+          "radius": 95,
+          "damage_multiplier": 1.6,
+          "cooldown": 4.0
+        }
       }
     },
     "knockback_resist": 1.0,
@@ -782,15 +797,21 @@
         "maps": [
           "ridge"
         ],
-        "first": [
-          120,
-          300
-        ],
         "wait": [
-          420,
-          840
-        ],
-        "stay": 300
+          3600,
+          6000
+        ]
+      },
+      "phase_two": {
+        "beam": {
+          "range": 520,
+          "min_range": 120,
+          "length": 600,
+          "width": 90,
+          "warning_seconds": 0.9,
+          "damage_multiplier": 2.0,
+          "cooldown": 6.0
+        }
       }
     },
     "crown": false
@@ -1078,15 +1099,23 @@
         "maps": [
           "frostfang"
         ],
-        "first": [
-          120,
-          300
-        ],
         "wait": [
-          420,
-          840
-        ],
-        "stay": 300
+          4800,
+          7200
+        ]
+      },
+      "phase_two": {
+        "swoop": {
+          "range": 560,
+          "height": 160,
+          "rise_seconds": 0.7,
+          "glide_speed": 360,
+          "glide_seconds": 1.4,
+          "warning_seconds": 1.0,
+          "radius": 160,
+          "damage_multiplier": 2.2,
+          "cooldown": 8.0
+        }
       }
     },
     "crown": false

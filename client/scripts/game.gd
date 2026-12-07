@@ -68,6 +68,10 @@ func _ready() -> void:
 	add_child(pool)
 	bosses = RoamingBosses.new()
 	bosses.name = "RoamingBosses"
+	if has_meta("ghost_world"):  # a ghost player's world keeps its own bosses
+		bosses.save_path = "%s/ghost_%d_bosses.cfg" % [
+			GhostWorlds.save_dir, int(get_meta("ghost_world"))
+		]
 	add_child(bosses)
 	bosses.setup(self)
 	events = MapEvents.new()
@@ -315,6 +319,8 @@ func _make_quest_target(entry: Dictionary) -> Node2D:
 	monster.set("monster_id", entry["monster"])
 	monster.set("respawns", false)
 	monster.set_meta("quest", entry["quest"])
+	# A quest's boss (no wait for the rare field boss); an admin summon has no loot.
+	monster.set("source", "quest" if entry["quest"] != "" else "admin")
 	var at: Array = entry["at"]
 	var spots: Array = RoamingBosses.spots(map.map_id)
 	if at.size() == 2:
