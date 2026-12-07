@@ -6,6 +6,8 @@ extends RefCounted
 ## JSON has no integers: every number arrives as a float, so callers convert
 ## with int() where they need whole numbers.
 
+const LootTables := preload("res://scripts/items/loot_tables.gd")
+
 const DATA_DIR := "res://data/"
 
 static var _tables: Dictionary = {}
@@ -19,4 +21,6 @@ static func table(table_name: String) -> Dictionary:
 			push_error("GameData: cannot read %s" % path)
 			parsed = {}
 		_tables[table_name] = parsed
+		if table_name == "monsters":
+			LootTables.apply(parsed, table("loot"))  # each monster's loot, by family
 	return _tables[table_name]

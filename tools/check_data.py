@@ -17,6 +17,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from server.data import apply_loot  # noqa: E402  (the same merge as the game's loot_tables.gd)
+
 CLIENT = ROOT / "client"
 DATA = CLIENT / "data"
 
@@ -38,6 +41,8 @@ def load(name: str) -> dict:
     if not isinstance(data, dict):
         error(f"{name}.json: the top level must be an object")
         return {}
+    if name == "monsters":
+        apply_loot(data, load("loot"))  # each monster's loot from its family
     return data
 
 
@@ -587,6 +592,59 @@ def check_gear(items_data: dict, monsters: dict, elite: dict, classes_data: dict
             need_number(f"items.json: '{item_id}'", item, "stamina_fraction", 0.01, 1.0)
     check_upgrades(items_data)
     check_sets(items_data)
+
+
+def check_loot(loot: dict, monsters: dict, items_data: dict, classes_data: dict) -> None:
+    """loot.json: every monster in exactly one family; drops, gear and the
+    signature pieces exist; a unique piece drops from somewhere and nowhere
+    else; every family has gear for every playable class."""
+    items = items_data.get("items", {})
+    rarities = items_data.get("rarities", {})
+    seen: dict = {}
+    signatures: dict = {}
+    for family_id, family in loot.get("families", {}).items():
+        where = f"loot.json: family '{family_id}'"
+        for monster_id in family.get("monsters", []):
+            if monster_id not in monsters:
+                error(f"{where}: monster '{monster_id}' is not in monsters.json")
+            if monster_id in seen:
+                error(f"{where}: '{monster_id}' is also in '{seen[monster_id]}'")
+            seen[monster_id] = family_id
+        gear = family.get("gear", {})
+        need_number(where + " gear", gear, "chance", 0.0, 1.0)
+        for item_id in gear.get("items", []):
+            if not items.get(item_id, {}).get("slot"):
+                error(f"{where}: '{item_id}' is not gear")
+            elif items[item_id].get("unique"):
+                error(f"{where}: unique '{item_id}' only drops as a signature")
+        for class_id in classes_data.get("playable", []):
+            if not any(class_id in items.get(i, {}).get("classes", [class_id]) for i in gear.get("items", [])):
+                error(f"{where}: no gear for {class_id}")
+    for monster_id in monsters:
+        if monster_id not in seen:
+            error(f"loot.json: monster '{monster_id}' is in no family")
+    for monster_id in loot.get("monsters", {}):
+        if monster_id not in seen:
+            error(f"loot.json: monsters '{monster_id}' is in no family")
+    for monster_id, monster in monsters.items():
+        where = f"loot.json: '{monster_id}'"
+        for drop in monster.get("drops", []):
+            if drop.get("item") not in items:
+                error(f"{where}: drop '{drop.get('item')}' is not an item")
+            need_number(where + " drop", drop, "chance", 0.0, 1.0)
+        signature = monster.get("gear_drops", {}).get("signature", {})
+        if signature:
+            item_id = signature.get("item")
+            if not items.get(item_id, {}).get("slot"):
+                error(f"{where}: signature '{item_id}' is not gear")
+            need_number(where + " signature", signature, "chance", 0.0, 1.0)
+            need_number(where + " signature", signature, "elite_chance", 0.0, 1.0)
+            if signature.get("min_rarity", "common") not in rarities:
+                error(f"{where}: signature min_rarity '{signature.get('min_rarity')}' is not a rarity")
+            signatures.setdefault(item_id, []).append(monster_id)
+    for item_id, item in items.items():
+        if item.get("unique") and item_id not in signatures:
+            error(f"items.json: unique '{item_id}' drops from no monster (loot.json signature)")
 
 
 def check_sets(items_data: dict) -> None:
@@ -1355,6 +1413,7 @@ def main() -> int:
     check_quests(load("quests"), load("npcs"), items_data, load("monsters"), load("maps"),
                  load("classes"))
     check_maps(load("maps"), load("monsters"), load("npcs"))
+    check_loot(load("loot"), load("monsters"), items_data, load("classes"))
     check_events(load("events"))
     need_number("character.json", load("character"), "storage_size", 1, 200)
     need_number("items.json", items_data, "sell_fraction", 0.01, 1.0)

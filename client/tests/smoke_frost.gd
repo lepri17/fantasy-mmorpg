@@ -147,9 +147,9 @@ func _check_frost_set(main, player) -> void:
 	)
 	t._check(
 		(
-			dropped.size() == 3
+			dropped.size() in [1, 2]
 			and dropped.all(func(p): return str(p.get("stack")["id"]).begins_with("frostfang_"))
 		),
-		"the Frost Wyrm drops three Frostfang pieces (%d)" % dropped.size()
+		"the Frost Wyrm drops a Frostfang piece, now and then two (%d)" % dropped.size()
 	)
 	main.bosses.leave("frost_wyrm")

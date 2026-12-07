@@ -25,7 +25,7 @@
         1
       ],
       "options": 0,
-      "weight": 60,
+      "weight": 64,
       "colorblind_color": [
         1.0,
         1.0,
@@ -44,7 +44,7 @@
         1
       ],
       "options": 1,
-      "weight": 28,
+      "weight": 24,
       "colorblind_color": [
         0.34,
         0.71,
@@ -1113,6 +1113,158 @@
       "icon": "res://assets/items/icons/frostfang_cape.png",
       "text": "It catches the snow and keeps it.",
       "price": 4050
+    },
+    "jellystring_bow": {
+      "name": "Jellystring Bow",
+      "slot": "weapon",
+      "level": 3,
+      "look": "short_bow",
+      "classes": [
+        "archer"
+      ],
+      "unique": true,
+      "attack": 6,
+      "crit_chance": 0.03,
+      "attack_speed": 0.08,
+      "icon": "res://assets/items/icons/jellystring_bow.png",
+      "text": "Unique. Its springy string shoots faster than any bow its size. Slimes carry one, now and then.",
+      "price": 600
+    },
+    "sporecap_hood": {
+      "name": "Sporecap Hood",
+      "slot": "head",
+      "level": 5,
+      "look": "green_hood",
+      "classes": [
+        "archer"
+      ],
+      "unique": true,
+      "max_hp": 14,
+      "evasion": 0.03,
+      "accuracy": 0.06,
+      "crit_chance": 0.02,
+      "icon": "res://assets/items/icons/sporecap_hood.png",
+      "text": "Unique. Spores in the brim keep the eyes sharp. Found on Spore Shrooms and Puffcaps.",
+      "price": 700
+    },
+    "bramblehide_vest": {
+      "name": "Bramblehide Vest",
+      "slot": "armor",
+      "level": 7,
+      "look": "ranger_vest",
+      "classes": [
+        "archer"
+      ],
+      "unique": true,
+      "max_hp": 34,
+      "defense": 4,
+      "evasion": 0.03,
+      "attack": 2,
+      "icon": "res://assets/items/icons/bramblehide_vest.png",
+      "text": "Unique. Stitched from a boar's thorny hide. Beetles and boars drop it, rarely.",
+      "price": 1100
+    },
+    "frogleap_boots": {
+      "name": "Frogleap Boots",
+      "slot": "boots",
+      "level": 8,
+      "look": "leather_boots",
+      "classes": [
+        "archer"
+      ],
+      "unique": true,
+      "max_hp": 12,
+      "evasion": 0.04,
+      "attack_speed": 0.07,
+      "max_stamina": 15,
+      "icon": "res://assets/items/icons/frogleap_boots.png",
+      "text": "Unique. Light as a jump over the reeds. Snapjaws and marsh frogs sometimes have a pair.",
+      "price": 1200
+    },
+    "royal_jelly_circlet": {
+      "name": "Royal Jelly Circlet",
+      "slot": "head",
+      "level": 8,
+      "look": "green_hood",
+      "classes": [
+        "archer"
+      ],
+      "unique": true,
+      "max_hp": 24,
+      "attack": 3,
+      "crit_chance": 0.03,
+      "evasion": 0.02,
+      "icon": "res://assets/items/icons/royal_jelly_circlet.png",
+      "text": "Unique. A band of hardened royal jelly. Only the Slime King has one, and seldom lets it go.",
+      "price": 1500
+    },
+    "wispglass_bow": {
+      "name": "Wispglass Bow",
+      "slot": "weapon",
+      "level": 10,
+      "look": "short_bow",
+      "classes": [
+        "archer"
+      ],
+      "unique": true,
+      "attack": 11,
+      "crit_chance": 0.04,
+      "crit_damage": 0.15,
+      "accuracy": 0.04,
+      "icon": "res://assets/items/icons/wispglass_bow.png",
+      "text": "Unique. Glass from a lantern wisp's heart, cold and clear. Twilight spirits drop it.",
+      "price": 2200
+    },
+    "mossbound_gloves": {
+      "name": "Mossbound Gloves",
+      "slot": "gloves",
+      "level": 13,
+      "look": "leather_gloves",
+      "classes": [
+        "archer"
+      ],
+      "unique": true,
+      "attack": 5,
+      "crit_chance": 0.03,
+      "defense": 2,
+      "accuracy": 0.04,
+      "icon": "res://assets/items/icons/mossbound_gloves.png",
+      "text": "Unique. Moss grows into the grip and never lets go. Rootlings and Moss Golems hide them.",
+      "price": 2300
+    },
+    "galefeather_cape": {
+      "name": "Galefeather Cape",
+      "slot": "cape",
+      "level": 15,
+      "look": "red_cape",
+      "classes": [
+        "archer"
+      ],
+      "unique": true,
+      "max_hp": 24,
+      "evasion": 0.04,
+      "attack_speed": 0.07,
+      "crit_damage": 0.12,
+      "icon": "res://assets/items/icons/galefeather_cape.png",
+      "text": "Unique. Woven from harpy feathers; it pulls the arrow along. Ridge hunters drop it.",
+      "price": 2800
+    },
+    "stormcaller_longbow": {
+      "name": "Stormcaller Longbow",
+      "slot": "weapon",
+      "level": 16,
+      "look": "short_bow",
+      "classes": [
+        "archer"
+      ],
+      "unique": true,
+      "attack": 17,
+      "crit_chance": 0.05,
+      "attack_speed": 0.06,
+      "crit_damage": 0.12,
+      "icon": "res://assets/items/icons/stormcaller_longbow.png",
+      "text": "Unique. The string hums before a storm. Only the Stormcrest Roc carries one.",
+      "price": 3600
     }
   },
   "upgrades": {

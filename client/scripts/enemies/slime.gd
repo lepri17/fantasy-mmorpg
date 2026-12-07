@@ -891,10 +891,9 @@ func _for_player(item_id: String) -> bool:
 	return ItemDb.usable_by(item_id, class_id)
 
 
-## Gear drops now and then; elites drop it more often and roll better rarity.
-## The gear comes from the monster's level (ItemDb.drop_pool). A boss drops
-## "gear_count" pieces, none below its "min_rarity". Good pieces stay on the
-## ground longer (the rarity's "ground_seconds").
+## Gear is rare (data/loot.json, by family): a piece from the family's list
+## now and then (elites: more often, better rarity), and the family's signature
+## piece on its own small roll. A boss drops "gear_count", none below "min_rarity".
 func _maybe_drop_gear() -> void:
 	var pool: Array = gear_drops.get("items", ItemDb.drop_pool(level)).filter(_for_player)
 	var chance: float = float(gear_drops.get("chance", 0.0))
@@ -902,23 +901,36 @@ func _maybe_drop_gear() -> void:
 	if is_elite:
 		var elite: Dictionary = CombatRules.settings["elite"]
 		chance += float(elite.get("gear_chance", 0.0))
-		rolls = int(elite.get("rarity_rolls", 1))
-	if pool.is_empty():
+		rolls = maxi(rolls, int(elite.get("rarity_rolls", 1)))
+	var dropped: int = 0
+	if not pool.is_empty():
+		for i in int(boss.get("gear_count", 1)):
+			if randf() < chance:
+				var piece: Dictionary = ItemDb.roll_gear(
+					pool.pick_random(), rolls, boss.get("min_rarity", lucky_rarity)
+				)
+				_drop_gear(piece, dropped)
+				dropped += 1
+	var signature: Dictionary = gear_drops.get("signature", {})
+	if signature.is_empty() or not _for_player(str(signature.get("item", ""))):
 		return
-	for i in int(boss.get("gear_count", 1)):
-		if randf() >= chance:
-			continue
-		var piece: Dictionary = ItemDb.roll_gear(
-			pool.pick_random(), rolls, boss.get("min_rarity", lucky_rarity)
-		)
-		var pickup: Node2D = PICKUP_SCENE.instantiate()
-		pickup.set("kind", "item")
-		pickup.set("item_id", piece["id"])
-		pickup.set("stack", piece)
-		pickup.set("lifetime", float(ItemDb.rarities[piece["rarity"]].get("ground_seconds", 60)))
-		var spread := Vector2(randf_range(-24.0, 24.0), randf_range(-16.0, 16.0))
-		pickup.position = position + spread + Vector2(i * 28.0, 0.0)
-		get_parent().call_deferred("add_child", pickup)
+	var odds: float = float(signature.get("elite_chance" if is_elite else "chance", 0.0))
+	if randf() < odds:
+		var floor_rarity: String = str(signature.get("min_rarity", ""))
+		_drop_gear(ItemDb.roll_gear(str(signature["item"]), rolls, floor_rarity), dropped)
+
+
+func _drop_gear(piece: Dictionary, index: int) -> void:
+	var pickup: Node2D = PICKUP_SCENE.instantiate()
+	pickup.set("kind", "item")
+	pickup.set("item_id", piece["id"])
+	pickup.set("stack", piece)
+	pickup.set("lifetime", float(ItemDb.rarities[piece["rarity"]].get("ground_seconds", 60)))
+	pickup.set("announce", true)  # a rare or unique piece says so as it lands
+	pickup.position = position + Vector2(randf_range(-24, 24) + index * 28.0, randf_range(-16, 16))
+	if _loot_owner != null and is_instance_valid(_loot_owner):
+		pickup.set("owner_hero", _loot_owner)
+	get_parent().call_deferred("add_child", pickup)
 
 
 func _drop(kind: String, amount: int, item_id: String = "") -> void:

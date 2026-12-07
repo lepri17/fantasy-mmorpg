@@ -94,21 +94,21 @@ func _check_boss(main, player) -> void:
 		func(p): return not p in before and not p.get("stack").is_empty()
 	)
 	var class_id: String = player.stats.class_id
-	var all_good: bool = dropped.size() == 3
+	var all_good: bool = dropped.size() in [1, 2]  # one piece, and now and then its own unique
 	for pickup in dropped:
 		var piece: Dictionary = pickup.get("stack")
 		var rarity: Dictionary = ItemDb.rarities[piece["rarity"]]
 		all_good = (
 			all_good
-			and ItemDb.rarity_rank(piece["rarity"]) >= ItemDb.rarity_rank("rare")
+			and ItemDb.rarity_rank(piece["rarity"]) >= ItemDb.rarity_rank("uncommon")
 			and ItemDb.usable_by(piece["id"], class_id)
 			and ItemDb.required_level(piece["id"]) >= 12
 			and is_equal_approx(pickup.get("lifetime"), float(rarity["ground_seconds"]))
-			and pickup.has_beam()
+			and pickup.has_beam() == ItemDb.is_treasure(piece)
 		)
 	t._check(
 		all_good,
-		"the Stormcrest Roc drops 3 pieces for the hero's class, rare or better, in a beam of light"
+		"the Stormcrest Roc drops a piece for the hero's class, uncommon or better (a beam if rare)"
 	)
 	var plain = PICKUP_SCENE.instantiate()
 	plain.set("stack", ItemDb.gear("leather_boots"))

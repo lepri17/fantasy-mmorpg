@@ -11,6 +11,9 @@ signal died
 signal respawned
 ## A line for the message log, such as "+20 EXP" or "Your bag is full."
 signal message(text: String, color: Color)
+## A treasure (Rare or better, or a unique piece) went into the bag at index:
+## the HUD shows a note that opens the bag on it.
+signal treasure_found(index: int)
 
 const LevelGate := preload("res://scripts/player/level_gate.gd")
 const Scope = preload("res://scripts/scope.gd")
@@ -334,6 +337,8 @@ func add_stack(stack: Dictionary) -> bool:
 	FloatingText.spawn(self, "+" + text, color, 100.0, 22)
 	_sfx("coin")
 	_say("Picked up %s." % text, color)
+	if ItemDb.is_treasure(stack):
+		treasure_found.emit(stats.bag.rfind(stack))
 	_progress_changed()
 	return true
 

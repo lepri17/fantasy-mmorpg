@@ -158,7 +158,7 @@ def drop_pool(monster_level: int) -> list:
     below, above = data().get("drop_levels", [-6, 2])
     return [
         item_id for item_id, item in items().items()
-        if is_gear(item_id) and not item.get("no_drop", False)
+        if is_gear(item_id) and not item.get("no_drop", False) and not item.get("unique", False)
         and monster_level + below <= required_level(item_id) <= monster_level + above
     ]
 

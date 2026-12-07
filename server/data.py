@@ -26,9 +26,30 @@ OBSTACLES = {"tree": (-6.0, 18.0), "rock": (-10.0, 22.0)}
 
 @lru_cache(maxsize=None)
 def table(name: str) -> dict:
-    """One file of client/data, such as table("items")."""
+    """One file of client/data, such as table("items"). Monsters come with
+    their loot from loot.json (apply_loot)."""
     with open(DATA / f"{name}.json", encoding="utf-8") as file:
-        return json.load(file)
+        data = json.load(file)
+    if name == "monsters":
+        apply_loot(data, table("loot"))
+    return data
+
+
+def apply_loot(monsters: dict, loot: dict) -> None:
+    """Each monster's loot from its family in loot.json (loot_tables.gd):
+    "drops", "gear_drops" {chance, items, signature} and "family"."""
+    overrides = loot.get("monsters", {})
+    for family_id, family in loot.get("families", {}).items():
+        for monster_id in family.get("monsters", []):
+            if monster_id not in monsters:
+                continue
+            extra = overrides.get(monster_id, {})
+            drops = [] if extra.get("replace_drops", False) else list(family.get("drops", []))
+            gear = {**family.get("gear", {}), **extra.get("gear", {})}
+            gear["signature"] = extra.get("signature", family.get("signature", {}))
+            monsters[monster_id]["drops"] = drops + list(extra.get("drops", []))
+            monsters[monster_id]["gear_drops"] = gear
+            monsters[monster_id]["family"] = family_id
 
 
 def roundi(value: float) -> int:

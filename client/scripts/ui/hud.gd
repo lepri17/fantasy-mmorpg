@@ -5,6 +5,7 @@ extends CanvasLayer
 const LevelGate := preload("res://scripts/player/level_gate.gd")
 const Scope = preload("res://scripts/scope.gd")
 const SkillIcons := preload("res://scripts/ui/skill_icons.gd")
+const TreasureNote := preload("res://scripts/ui/treasure_note.gd")
 const UpgradePanel := preload("res://scripts/ui/upgrade_panel.gd")
 const ACTION_INVENTORY := "inventory"
 ## The quest tracker at the top right: two short lines, the quest to do now
@@ -137,6 +138,10 @@ func _ready() -> void:
 	_player.connect("died", _on_player_died)
 	_player.connect("respawned", _on_player_respawned)
 	_player.connect("message", Callable(_log, "add_message"))
+	var note := TreasureNote.new()
+	note.hud = self
+	add_child(note)
+	_player.connect("treasure_found", note.show_treasure)
 	_tutorial = Tutorial.new()
 	_tutorial.hero = _player
 	_tutorial.hud = self

@@ -262,6 +262,12 @@ def main() -> None:
     save("potion", tone(380, 920, 0.28))
     save("skill", mix(noise(0.38, 0.2, rng), tone(140, 320, 0.38)))
     save("levelup", sequence(*(tone(hz, hz, 0.11) for hz in (523, 659, 784)), tone(1047, 1047, 0.3)))
+    # A treasure dropped (a Rare or better piece, or a unique): a bright rising
+    # chime with a soft shimmer on top, longer and higher than the coin.
+    save("treasure", mix(
+        sequence(*(tone(hz, hz, 0.09) for hz in (880, 1109, 1319, 1760)), tone(2217, 2217, 0.45)),
+        sequence(tone(0, 0, 0.36), [s * 0.25 for s in tone(3520, 3320, 0.45)]),
+    ))
     save("defeat", sequence(tone(392, 370, 0.18), tone(311, 294, 0.18), tone(233, 196, 0.4)))
     for name, samples in build_music(random.Random(11)).items():
         save(name, samples)

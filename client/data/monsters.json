@@ -14,24 +14,6 @@
       1,
       5
     ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.3
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.05
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.08
-      },
-      {
-        "item": "slime_jelly",
-        "chance": 0.4
-      }
-    ],
     "tint": [
       1.0,
       1.0,
@@ -39,10 +21,7 @@
       1.0
     ],
     "defense": 0,
-    "evasion": 0.05,
-    "gear_drops": {
-      "chance": 0.03
-    }
+    "evasion": 0.05
   },
   "blue_slime": {
     "name": "Blue Slime",
@@ -58,40 +37,6 @@
     "gold": [
       6,
       14
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.5
-      },
-      {
-        "item": "book_ground_slam",
-        "chance": 0.05
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.1
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.04
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.15
-      },
-      {
-        "item": "slime_jelly",
-        "chance": 0.5
-      },
-      {
-        "item": "book_meteor",
-        "chance": 0.05
-      },
-      {
-        "item": "book_arrow_rain",
-        "chance": 0.05
-      }
     ],
     "tint": [
       0.62,
@@ -112,9 +57,6 @@
       "radius": 80,
       "warning_seconds": 0.8,
       "damage_multiplier": 2.0
-    },
-    "gear_drops": {
-      "chance": 0.06
     }
   },
   "spore_shroom": {
@@ -131,16 +73,6 @@
     "gold": [
       4,
       10
-    ],
-    "drops": [
-      {
-        "item": "blue_potion",
-        "chance": 0.2
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.06
-      }
     ],
     "defense": 1,
     "evasion": 0.05,
@@ -160,9 +92,6 @@
         "seconds": 3.0,
         "value": 4.0
       }
-    },
-    "gear_drops": {
-      "chance": 0.05
     }
   },
   "twin_slime": {
@@ -179,20 +108,6 @@
       5,
       10
     ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.3
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.08
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.06
-      }
-    ],
     "defense": 2,
     "evasion": 0.06,
     "tint": [
@@ -205,9 +120,6 @@
     "split": {
       "into": "blue_slime",
       "count": 2
-    },
-    "gear_drops": {
-      "chance": 0.04
     },
     "respawn_seconds": 6
   },
@@ -224,16 +136,6 @@
     "gold": [
       5,
       13
-    ],
-    "drops": [
-      {
-        "item": "blue_potion",
-        "chance": 0.2
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.06
-      }
     ],
     "defense": 1,
     "evasion": 0.05,
@@ -259,9 +161,6 @@
         0.4
       ]
     },
-    "gear_drops": {
-      "chance": 0.05
-    },
     "ambush": {
       "wake_range": 100,
       "radius": 110,
@@ -284,20 +183,6 @@
       7,
       12
     ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.4
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.12
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.04
-      }
-    ],
     "defense": 7,
     "evasion": 0.02,
     "tint": [
@@ -316,9 +201,6 @@
       "damage_taken": 0.5,
       "cooldown": 6.0
     },
-    "gear_drops": {
-      "chance": 0.05
-    },
     "respawn_seconds": 8
   },
   "slime_king": {
@@ -335,32 +217,6 @@
     "gold": [
       150,
       300
-    ],
-    "drops": [
-      {
-        "item": "moon_stone",
-        "chance": 1.0
-      },
-      {
-        "item": "ember_stone",
-        "chance": 1.0
-      },
-      {
-        "item": "book_ground_slam",
-        "chance": 0.5
-      },
-      {
-        "item": "rebirth_scroll",
-        "chance": 0.3
-      },
-      {
-        "item": "book_meteor",
-        "chance": 0.5
-      },
-      {
-        "item": "book_arrow_rain",
-        "chance": 0.5
-      }
     ],
     "defense": 4,
     "evasion": 0.0,
@@ -380,15 +236,15 @@
     "boss": {
       "enrage_at": 0.5,
       "enrage_speed": 1.4,
-      "rarity_rolls": 3,
+      "rarity_rolls": 2,
       "summon": {
         "monster": "green_slime",
         "count": 2,
         "every": 12.0,
         "most": 4
       },
-      "gear_count": 3,
-      "min_rarity": "rare",
+      "gear_count": 1,
+      "min_rarity": "uncommon",
       "roam": {
         "maps": [
           "field_3",
@@ -404,9 +260,6 @@
         ],
         "stay": 300
       }
-    },
-    "gear_drops": {
-      "chance": 1.0
     },
     "knockback_resist": 1.0,
     "leap": {
@@ -435,16 +288,6 @@
       25,
       50
     ],
-    "drops": [
-      {
-        "item": "ember_stone",
-        "chance": 0.25
-      },
-      {
-        "item": "slime_jelly",
-        "chance": 0.6
-      }
-    ],
     "defense": 1,
     "evasion": 0.1,
     "tint": [
@@ -469,24 +312,6 @@
       12,
       24
     ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.5
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.1
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.12
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.03
-      }
-    ],
     "defense": 6,
     "evasion": 0.05,
     "tint": [
@@ -505,9 +330,6 @@
       "distance": 320,
       "damage_multiplier": 1.6,
       "cooldown": 5.0
-    },
-    "gear_drops": {
-      "chance": 0.05
     }
   },
   "lantern_wisp": {
@@ -524,24 +346,6 @@
     "gold": [
       10,
       22
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.25
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.35
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.08
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.08
-      }
     ],
     "defense": 3,
     "evasion": 0.18,
@@ -561,10 +365,7 @@
       "distance": 210,
       "cooldown": 3.5
     },
-    "hover": 6,
-    "gear_drops": {
-      "chance": 0.05
-    }
+    "hover": 6
   },
   "dusk_imp": {
     "name": "Dusk Imp",
@@ -579,20 +380,6 @@
     "gold": [
       12,
       25
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.35
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.15
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.05
-      }
     ],
     "defense": 4,
     "evasion": 0.12,
@@ -620,9 +407,6 @@
       "damage_multiplier": 1.6,
       "cooldown": 5.5
     },
-    "gear_drops": {
-      "chance": 0.05
-    },
     "respawn_seconds": 8
   },
   "rootling": {
@@ -639,24 +423,6 @@
     "gold": [
       16,
       32
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.4
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.15
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.2
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.04
-      }
     ],
     "defense": 9,
     "evasion": 0.06,
@@ -680,9 +446,6 @@
       "radius": 80,
       "warning_seconds": 0.6,
       "damage_multiplier": 1.5
-    },
-    "gear_drops": {
-      "chance": 0.06
     }
   },
   "moss_golem": {
@@ -700,24 +463,6 @@
       24,
       48
     ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.5
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.2
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.25
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.08
-      }
-    ],
     "defense": 14,
     "evasion": 0.0,
     "tint": [
@@ -734,9 +479,6 @@
       "radius": 110,
       "warning_seconds": 1.0,
       "damage_multiplier": 1.8
-    },
-    "gear_drops": {
-      "chance": 0.07
     },
     "ambush": {
       "wake_range": 140,
@@ -760,20 +502,6 @@
       8,
       16
     ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.3
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.08
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.06
-      }
-    ],
     "defense": 3,
     "evasion": 0.06,
     "tint": [
@@ -786,9 +514,6 @@
     "split": {
       "into": "bubblet",
       "count": 2
-    },
-    "gear_drops": {
-      "chance": 0.04
     }
   },
   "bubblet": {
@@ -805,12 +530,6 @@
     "gold": [
       1,
       4
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.05
-      }
     ],
     "defense": 1,
     "evasion": 0.08,
@@ -837,20 +556,6 @@
       12,
       24
     ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.4
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.1
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.02
-      }
-    ],
     "defense": 10,
     "evasion": 0.0,
     "tint": [
@@ -869,9 +574,6 @@
       "radius": 130,
       "warning_seconds": 0.5,
       "damage_multiplier": 1.5
-    },
-    "gear_drops": {
-      "chance": 0.05
     }
   },
   "marsh_frog": {
@@ -888,20 +590,6 @@
     "gold": [
       10,
       22
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.4
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.1
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.1
-      }
     ],
     "defense": 5,
     "evasion": 0.1,
@@ -921,9 +609,6 @@
       "radius": 90,
       "damage_multiplier": 1.7,
       "cooldown": 4.5
-    },
-    "gear_drops": {
-      "chance": 0.05
     }
   },
   "rock_beetle": {
@@ -940,20 +625,6 @@
     "gold": [
       18,
       34
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.4
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.12
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.04
-      }
     ],
     "defense": 16,
     "evasion": 0.02,
@@ -972,9 +643,6 @@
       "damage_multiplier": 1.4,
       "damage_taken": 0.4,
       "cooldown": 6.0
-    },
-    "gear_drops": {
-      "chance": 0.05
     }
   },
   "crag_imp": {
@@ -991,20 +659,6 @@
     "gold": [
       18,
       36
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.35
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.15
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.05
-      }
     ],
     "defense": 6,
     "evasion": 0.12,
@@ -1031,9 +685,6 @@
       "radius": 85,
       "damage_multiplier": 1.8,
       "cooldown": 5.0
-    },
-    "gear_drops": {
-      "chance": 0.05
     }
   },
   "gale_harpy": {
@@ -1050,20 +701,6 @@
     "gold": [
       20,
       40
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.35
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.15
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.05
-      }
     ],
     "defense": 8,
     "evasion": 0.15,
@@ -1084,9 +721,6 @@
       "radius": 80,
       "damage_multiplier": 1.7,
       "cooldown": 7.0
-    },
-    "gear_drops": {
-      "chance": 0.05
     }
   },
   "stormcrest_roc": {
@@ -1103,28 +737,6 @@
     "gold": [
       350,
       700
-    ],
-    "drops": [
-      {
-        "item": "moon_stone",
-        "chance": 1.0
-      },
-      {
-        "item": "ember_stone",
-        "chance": 1.0
-      },
-      {
-        "item": "red_potion",
-        "chance": 1.0
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.6
-      },
-      {
-        "item": "rebirth_scroll",
-        "chance": 0.15
-      }
     ],
     "defense": 15,
     "evasion": 0.0,
@@ -1157,15 +769,15 @@
     "boss": {
       "enrage_at": 0.5,
       "enrage_speed": 1.3,
-      "rarity_rolls": 3,
+      "rarity_rolls": 2,
       "summon": {
         "monster": "gale_harpy",
         "count": 2,
         "every": 15.0,
         "most": 3
       },
-      "gear_count": 3,
-      "min_rarity": "rare",
+      "gear_count": 1,
+      "min_rarity": "uncommon",
       "roam": {
         "maps": [
           "ridge"
@@ -1180,9 +792,6 @@
         ],
         "stay": 300
       }
-    },
-    "gear_drops": {
-      "chance": 1.0
     },
     "crown": false
   },
@@ -1201,20 +810,6 @@
       24,
       44
     ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.4
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.15
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.06
-      }
-    ],
     "defense": 18,
     "evasion": 0.04,
     "tint": [
@@ -1230,9 +825,6 @@
       "radius": 120,
       "warning_seconds": 0.6,
       "damage_multiplier": 1.6
-    },
-    "gear_drops": {
-      "chance": 0.06
     }
   },
   "mimic": {
@@ -1250,28 +842,6 @@
       60,
       120
     ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.8
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.4
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.2
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.3
-      },
-      {
-        "item": "rebirth_scroll",
-        "chance": 0.05
-      }
-    ],
     "defense": 12,
     "evasion": 0.0,
     "tint": [
@@ -1286,9 +856,6 @@
       "radius": 90,
       "warning_seconds": 0.45,
       "damage_multiplier": 2.0
-    },
-    "gear_drops": {
-      "chance": 0.35
     }
   },
   "ruin_sentinel": {
@@ -1305,16 +872,6 @@
     "gold": [
       26,
       50
-    ],
-    "drops": [
-      {
-        "item": "blue_potion",
-        "chance": 0.3
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.08
-      }
     ],
     "defense": 10,
     "evasion": 0.08,
@@ -1342,9 +899,6 @@
       "warning_seconds": 0.9,
       "damage_multiplier": 2.0,
       "cooldown": 6.0
-    },
-    "gear_drops": {
-      "chance": 0.06
     }
   },
   "snow_wolf": {
@@ -1361,16 +915,6 @@
     "gold": [
       26,
       50
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.4
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.15
-      }
     ],
     "defense": 10,
     "evasion": 0.1,
@@ -1390,9 +934,6 @@
       "distance": 260,
       "damage_multiplier": 1.5,
       "cooldown": 4.0
-    },
-    "gear_drops": {
-      "chance": 0.06
     }
   },
   "frost_wraith": {
@@ -1409,16 +950,6 @@
     "gold": [
       26,
       52
-    ],
-    "drops": [
-      {
-        "item": "blue_potion",
-        "chance": 0.35
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.08
-      }
     ],
     "defense": 6,
     "evasion": 0.2,
@@ -1449,9 +980,6 @@
       "when_closer": 110,
       "distance": 190,
       "cooldown": 5.0
-    },
-    "gear_drops": {
-      "chance": 0.06
     }
   },
   "ice_golem": {
@@ -1468,20 +996,6 @@
     "gold": [
       32,
       60
-    ],
-    "drops": [
-      {
-        "item": "red_potion",
-        "chance": 0.5
-      },
-      {
-        "item": "ember_stone",
-        "chance": 0.2
-      },
-      {
-        "item": "moon_stone",
-        "chance": 0.08
-      }
     ],
     "defense": 22,
     "evasion": 0.0,
@@ -1505,9 +1019,6 @@
       "chance": 0.35,
       "seconds": 2.0,
       "value": 0.4
-    },
-    "gear_drops": {
-      "chance": 0.07
     }
   },
   "frost_wyrm": {
@@ -1524,28 +1035,6 @@
     "gold": [
       600,
       1200
-    ],
-    "drops": [
-      {
-        "item": "moon_stone",
-        "chance": 1.0
-      },
-      {
-        "item": "ember_stone",
-        "chance": 1.0
-      },
-      {
-        "item": "red_potion",
-        "chance": 1.0
-      },
-      {
-        "item": "blue_potion",
-        "chance": 0.8
-      },
-      {
-        "item": "rebirth_scroll",
-        "chance": 0.25
-      }
     ],
     "defense": 24,
     "evasion": 0.0,
@@ -1576,15 +1065,15 @@
     "boss": {
       "enrage_at": 0.5,
       "enrage_speed": 1.3,
-      "rarity_rolls": 3,
+      "rarity_rolls": 2,
       "summon": {
         "monster": "frost_wraith",
         "count": 2,
         "every": 15.0,
         "most": 3
       },
-      "gear_count": 3,
-      "min_rarity": "rare",
+      "gear_count": 1,
+      "min_rarity": "uncommon",
       "roam": {
         "maps": [
           "frostfang"
@@ -1599,23 +1088,6 @@
         ],
         "stay": 300
       }
-    },
-    "gear_drops": {
-      "chance": 1.0,
-      "items": [
-        "frostfang_blade",
-        "frostfang_bow",
-        "frostfang_staff",
-        "frostfang_plate",
-        "frostfang_vest",
-        "frostfang_robe",
-        "frostfang_band",
-        "frostfang_hood",
-        "frostfang_hat",
-        "frostfang_gloves",
-        "frostfang_boots",
-        "frostfang_cape"
-      ]
     },
     "crown": false
   }

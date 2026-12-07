@@ -21,26 +21,26 @@
     "extra_drops": [
       {
         "item": "red_potion",
-        "chance": 1.0
+        "chance": 0.5
       },
       {
         "item": "book_ground_slam",
-        "chance": 0.25
+        "chance": 0.04
       },
       {
         "item": "rebirth_scroll",
-        "chance": 0.15
+        "chance": 0.03
       },
       {
         "item": "ember_stone",
-        "chance": 0.6
+        "chance": 0.25
       },
       {
         "item": "moon_stone",
-        "chance": 0.3
+        "chance": 0.08
       }
     ],
-    "gear_chance": 0.5,
+    "gear_chance": 0.012,
     "rarity_rolls": 2,
     "knockback_resist": 0.5
   }

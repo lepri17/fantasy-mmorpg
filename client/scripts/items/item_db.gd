@@ -135,7 +135,7 @@ static func drop_pool(monster_level: int) -> Array:
 	var window: Array = GameData.table("items").get("drop_levels", [-6, 2])
 	var pool: Array = []
 	for item_id in items:
-		if not is_gear(item_id) or items[item_id].get("no_drop", false):
+		if not is_gear(item_id) or items[item_id].get("no_drop", false) or is_unique(item_id):
 			continue
 		var level: int = required_level(item_id)
 		if level >= monster_level + int(window[0]) and level <= monster_level + int(window[1]):
@@ -148,6 +148,10 @@ static func rarity_rank(rarity: String) -> int:
 	return rarities.keys().find(rarity)
 
 
+static func rarity_name(stack: Dictionary) -> String:
+	return str(rarities.get(stack.get("rarity", ""), {}).get("name", ""))
+
+
 static func rarity_color(stack: Dictionary) -> Color:
 	var rarity: Dictionary = rarities.get(stack.get("rarity", ""), rarities.values()[0])
 	var rgba: Array = rarity["color"]
@@ -158,7 +162,19 @@ static func rarity_color(stack: Dictionary) -> Color:
 
 ## True for gear better than the most common rarity.
 static func is_special(stack: Dictionary) -> bool:
-	return rarity_rank(stack.get("rarity", "")) > 0
+	return rarity_rank(stack.get("rarity", "")) > 0 or is_unique(stack.get("id", ""))
+
+
+## A family's own piece (items.json "unique"): drops only as a monster
+## family's signature (data/loot.json), never from a level's pool.
+static func is_unique(item_id: String) -> bool:
+	return items.get(item_id, {}).get("unique", false) == true
+
+
+## A drop worth a moment: Rare or better, or a unique piece.
+static func is_treasure(stack: Dictionary) -> bool:
+	var rank: int = rarity_rank(stack.get("rarity", ""))
+	return rank >= rarity_rank("rare") or is_unique(stack.get("id", ""))
 
 
 ## One stat of one entry: the item's own value, its random option and its

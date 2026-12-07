@@ -264,13 +264,13 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | Archer | 1 | התחלה | 9 | 80 | 2 | 17 | +0% | 7 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
 | Archer | 1 | הכי טוב | 9 | 85 | 2 | 17 | +0% | 7 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots, Red Cape |
 | Archer | 6 | התחלה | 31 | 145 | 2 | 91 | +0% | 12 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
-| Archer | 6 | הכי טוב | 35 | 188 | 3 | 105 | +16% | 17 | Green Hood, Crimson Bow, Hawk Gloves, Shadow Vest, Verdant Boots, Verdant Cape |
-| Archer | 6 | הכי טוב +6 | 49 | 260 | 11 | 150 | +64% | 51 | Green Hood, Crimson Bow, Hawk Gloves, Shadow Vest, Verdant Boots, Verdant Cape |
+| Archer | 6 | הכי טוב | 34 | 198 | 3 | 110 | +20% | 19 | Sporecap Hood, Jellystring Bow, Hawk Gloves, Shadow Vest, Verdant Boots, Verdant Cape |
+| Archer | 6 | הכי טוב +6 | 49 | 274 | 12 | 151 | +66% | 63 | Sporecap Hood, Crimson Bow, Hawk Gloves, Shadow Vest, Verdant Boots, Verdant Cape |
 | Archer | 10 | התחלה | 49 | 197 | 2 | 170 | +0% | 16 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
-| Archer | 10 | הכי טוב | 53 | 236 | 3 | 213 | +25% | 21 | Azure Hood, Crimson Bow, Hawk Gloves, Shadow Vest, Swift Boots, Duelist Cape |
-| Archer | 10 | הכי טוב +6 | 67 | 325 | 13 | 271 | +59% | 81 | Azure Hood, Crimson Bow, Hawk Gloves, Shadow Vest, Swift Boots, Duelist Cape |
+| Archer | 10 | הכי טוב | 62 | 258 | 4 | 264 | +55% | 26 | Royal Jelly Circlet, Wispglass Bow, Hawk Gloves, Bramblehide Vest, Frogleap Boots, Duelist Cape |
+| Archer | 10 | הכי טוב +6 | 78 | 350 | 14 | 334 | +96% | 105 | Royal Jelly Circlet, Wispglass Bow, Hawk Gloves, Bramblehide Vest, Frogleap Boots, Duelist Cape |
 | Archer | 12 | התחלה | 58 | 223 | 2 | 217 | +0% | 18 | Green Hood, Short Bow, Leather Gloves, Ranger Vest, Leather Boots |
-| Archer | 12 | הכי טוב | 71 | 311 | 7 | 322 | +49% | 40 | Elderwood Hood, Elderwood Bow, Elderwood Gloves, Elderwood Vest, Elderwood Boots, Elderwood Cape |
+| Archer | 12 | הכי טוב | 69 | 315 | 7 | 309 | +43% | 40 | Royal Jelly Circlet, Wispglass Bow, Hawk Gloves, Elderwood Vest, Frogleap Boots, Elderwood Cape |
 | Archer | 12 | הכי טוב +6 | 90 | 424 | 19 | 410 | +89% | 168 | Elderwood Hood, Elderwood Bow, Elderwood Gloves, Elderwood Vest, Elderwood Boots, Elderwood Cape |
 | Mage | 1 | התחלה | 9 | 70 | 1 | 14 | +0% | 5 | Sage Hat, Oak Staff, Violet Robe, Leather Boots |
 | Mage | 1 | הכי טוב | 10 | 75 | 1 | 16 | +16% | 6 | Sage Hat, Oak Staff, Violet Robe, Leather Boots, Leather Gloves, Red Cape |
@@ -327,14 +327,14 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 | Warrior | 12 | +6 | 110 | 462 | 25 | +21% |
 | Warrior | 12 | +10 | 122 | 537 | 34 | +35% |
 | Warrior | 12 | +15 | 138 | 631 | 44 | +53% |
-| Archer | 6 | +3 | 42 | 224 | 7 | +21% |
-| Archer | 6 | +6 | 49 | 260 | 11 | +42% |
-| Archer | 6 | +10 | 58 | 308 | 16 | +69% |
-| Archer | 6 | +15 | 69 | 368 | 23 | +102% |
-| Archer | 12 | +3 | 80 | 367 | 13 | +13% |
-| Archer | 12 | +6 | 90 | 424 | 19 | +27% |
-| Archer | 12 | +10 | 102 | 499 | 28 | +45% |
-| Archer | 12 | +15 | 118 | 593 | 38 | +68% |
+| Archer | 6 | +3 | 40 | 236 | 8 | +19% |
+| Archer | 6 | +6 | 49 | 274 | 12 | +38% |
+| Archer | 6 | +10 | 58 | 324 | 18 | +64% |
+| Archer | 6 | +15 | 69 | 388 | 26 | +96% |
+| Archer | 12 | +3 | 79 | 361 | 13 | +11% |
+| Archer | 12 | +6 | 90 | 424 | 19 | +33% |
+| Archer | 12 | +10 | 102 | 499 | 28 | +51% |
+| Archer | 12 | +15 | 118 | 593 | 38 | +75% |
 
 | משבצת | תוספת לכל + (פריט רמה 1) |
 |---|---|
@@ -359,61 +359,78 @@ EXP לפי פער הרמות (רמת הגיבור פחות רמת המפלצת):
 
 ## שלל
 
-כל מפלצת זורקת ציוד ברמות -6 עד +2 מהרמה שלה (`drop_levels` ב-items.json), רק ציוד שהמקצוע של הגיבור יכול ללבוש. ציוד שמקבלים רק במשימה (`no_drop`) לא נופל. ל-100 הריגות, כולל מפלצות עילית. בוס זורק כמה פריטים (`gear_count`), כולם לפחות בדרגה `min_rarity`.
+השלל לפי משפחות מפלצות (`client/data/loot.json`): לכל משפחה רשימת ציוד משלה, סיכוי קטן לפריט ממנה, ופריט ייחודי (signature) בהטלה נפרדת. עילית: סיכוי גבוה יותר ודרגה טובה יותר. בוס: פריט אחד בטוח, ופריט ייחודי בסיכוי נמוך. אין הבטחה אחרי מספר הריגות. הטבלה לקשת, ל-100 הריגות, כולל עילית.
 
-| מפלצת | רמה | זהב להריגה | Red Potion | Blue Potion | Ember Stone | Moon Stone | ציוד | נדיר ומעלה | אפי | רמות הציוד |
+| מפלצת | רמה | משפחה | זהב להריגה | Red Potion | Blue Potion | Ember Stone | Moon Stone | ציוד | נדיר ומעלה | פריט ייחודי |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Slime | 1 | 3 | 38 | 8 | 10 | 2 | 7.0 | 1.3 | 0.22 | 1-3 |
-| Blue Slime | 3 | 12 | 58 | 15 | 15 | 6 | 10.0 | 1.7 | 0.29 | 1-5 |
-| Spore Shroom | 4 | 8 | 8 | 20 | 11 | 2 | 9.0 | 1.5 | 0.27 | 1-6 |
-| Twin Slime | 4 | 9 | 38 | 8 | 11 | 2 | 8.0 | 1.4 | 0.24 | 1-6 |
-| Puffcap | 5 | 10 | 8 | 20 | 11 | 2 | 9.0 | 1.5 | 0.27 | 1-6 |
-| Mossback Beetle | 6 | 11 | 48 | 0 | 17 | 6 | 9.0 | 1.5 | 0.27 | 1-8 |
-| Slime King | 8 | 225 | 0 | 0 | 100 | 100 | 300.0 | 300.0 | 17.64 | 3-8 |
-| Golden Slime | 3 | 44 | 8 | 0 | 30 | 2 | 0.0 | 0.0 | 0.00 | - |
-| Bramble Boar | 9 | 21 | 58 | 10 | 17 | 5 | 9.0 | 1.5 | 0.27 | 3-8 |
-| Lantern Wisp | 10 | 19 | 33 | 35 | 13 | 10 | 9.0 | 1.5 | 0.27 | 5-12 |
-| Dusk Imp | 11 | 21 | 43 | 15 | 5 | 7 | 9.0 | 1.5 | 0.27 | 5-12 |
-| Rootling | 13 | 28 | 48 | 15 | 25 | 6 | 10.0 | 1.7 | 0.29 | 8-12 |
-| Moss Golem | 15 | 42 | 58 | 20 | 30 | 10 | 11.0 | 1.8 | 0.31 | 12-12 |
-| Bubble Slime | 6 | 14 | 38 | 8 | 11 | 2 | 8.0 | 1.4 | 0.24 | 1-8 |
-| Bubblet | 5 | 3 | 13 | 0 | 5 | 2 | 0.0 | 0.0 | 0.00 | - |
-| Snapjaw Turtle | 8 | 21 | 48 | 0 | 15 | 4 | 9.0 | 1.5 | 0.27 | 3-8 |
-| Marsh Frog | 9 | 19 | 48 | 10 | 15 | 2 | 9.0 | 1.5 | 0.27 | 3-8 |
-| Rock Beetle | 14 | 30 | 48 | 0 | 17 | 6 | 9.0 | 1.5 | 0.27 | 8-12 |
-| Crag Imp | 15 | 31 | 43 | 15 | 5 | 7 | 9.0 | 1.5 | 0.27 | 12-12 |
-| Gale Harpy | 16 | 35 | 43 | 15 | 5 | 7 | 9.0 | 1.5 | 0.27 | 12-18 |
-| Stormcrest Roc | 17 | 525 | 100 | 60 | 100 | 100 | 300.0 | 300.0 | 17.64 | 12-18 |
-| Stone Gargoyle | 17 | 39 | 48 | 0 | 20 | 8 | 10.0 | 1.7 | 0.29 | 12-18 |
-| Mimic | 18 | 104 | 88 | 40 | 35 | 22 | 39.0 | 5.4 | 0.91 | 12-18 |
-| Ruin Sentinel | 18 | 44 | 8 | 30 | 5 | 10 | 10.0 | 1.7 | 0.29 | 12-18 |
-| Snow Wolf | 19 | 44 | 48 | 0 | 20 | 2 | 10.0 | 1.7 | 0.29 | 18-18 |
-| Frost Wraith | 20 | 45 | 8 | 35 | 5 | 10 | 10.0 | 1.7 | 0.29 | 18-22 |
-| Ice Golem | 21 | 53 | 58 | 0 | 25 | 10 | 11.0 | 1.8 | 0.31 | 18-22 |
-| Frost Wyrm | 23 | 900 | 100 | 80 | 100 | 100 | 300.0 | 300.0 | 17.64 | 18-22 |
+| Slime | 1 | Slimes | 3 | 9.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
+| Blue Slime | 3 | Slimes | 12 | 9.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
+| Spore Shroom | 4 | Mushrooms | 8 | 7.0 | 4.0 | 6.0 | 1.0 | 0.43 | 0.066 | Sporecap Hood |
+| Twin Slime | 4 | Slimes | 9 | 9.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
+| Puffcap | 5 | Mushrooms | 10 | 7.0 | 4.0 | 6.0 | 1.0 | 0.43 | 0.066 | Sporecap Hood |
+| Mossback Beetle | 6 | Beetles and Boars | 11 | 10.0 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
+| Slime King | 8 | Slimes | 225 | 0.0 | 0.0 | 100.0 | 100.0 | 115.00 | 25.944 | Royal Jelly Circlet |
+| Golden Slime | 3 | Slimes | 44 | 4.0 | 0.0 | 27.0 | 0.6 | 0.10 | 0.022 | - |
+| Bramble Boar | 9 | Beetles and Boars | 21 | 10.0 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
+| Lantern Wisp | 10 | Twilight Spirits | 19 | 8.0 | 5.0 | 2.0 | 1.8 | 0.43 | 0.066 | Wispglass Bow |
+| Dusk Imp | 11 | Twilight Spirits | 21 | 8.0 | 5.0 | 2.0 | 1.8 | 0.43 | 0.066 | Wispglass Bow |
+| Rootling | 13 | Grove Guardians | 28 | 10.0 | 3.0 | 5.0 | 1.6 | 0.43 | 0.066 | Mossbound Gloves |
+| Moss Golem | 15 | Grove Guardians | 42 | 10.0 | 3.0 | 5.0 | 1.6 | 0.43 | 0.066 | Mossbound Gloves |
+| Bubble Slime | 6 | Slimes | 14 | 9.0 | 1.5 | 3.0 | 0.6 | 0.43 | 0.066 | Jellystring Bow |
+| Bubblet | 5 | Slimes | 3 | 9.0 | 1.5 | 3.0 | 0.6 | 0.10 | 0.022 | - |
+| Snapjaw Turtle | 8 | Lakefolk | 21 | 10.0 | 2.0 | 4.0 | 0.6 | 0.43 | 0.066 | Frogleap Boots |
+| Marsh Frog | 9 | Lakefolk | 19 | 10.0 | 2.0 | 4.0 | 0.6 | 0.43 | 0.066 | Frogleap Boots |
+| Rock Beetle | 14 | Beetles and Boars | 30 | 10.0 | 0.0 | 5.0 | 1.2 | 0.43 | 0.066 | Bramblehide Vest |
+| Crag Imp | 15 | Ridge Hunters | 31 | 9.0 | 3.0 | 2.0 | 1.8 | 0.43 | 0.066 | Galefeather Cape |
+| Gale Harpy | 16 | Ridge Hunters | 35 | 9.0 | 3.0 | 2.0 | 1.8 | 0.43 | 0.066 | Galefeather Cape |
+| Stormcrest Roc | 17 | Ridge Hunters | 525 | 100.0 | 60.0 | 100.0 | 100.0 | 112.00 | 25.267 | Stormcaller Longbow |
+| Stone Gargoyle | 17 | Ruin Wardens | 39 | 9.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Moonfall Bow |
+| Mimic | 18 | Ruin Wardens | 104 | 9.0 | 4.0 | 5.0 | 12.1 | 3.15 | 0.459 | Moonfall Bow |
+| Ruin Sentinel | 18 | Ruin Wardens | 44 | 9.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Moonfall Bow |
+| Snow Wolf | 19 | Frost Beasts | 44 | 10.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
+| Frost Wraith | 20 | Frost Beasts | 45 | 10.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
+| Ice Golem | 21 | Frost Beasts | 53 | 10.0 | 4.0 | 5.0 | 2.1 | 0.43 | 0.109 | Frostfang Bow |
+| Frost Wyrm | 23 | Frost Beasts | 900 | 100.0 | 80.0 | 100.0 | 100.0 | 120.00 | 42.560 | Frostfang Bow |
 
-### שלל בשעה (לוחם, ציוד התחלה, אותה מפלצת כמו בקצב עליית הרמות)
+### שלל בשעה (קשת, ציוד התחלה, אותה מפלצת כמו בקצב עליית הרמות)
 
-| רמה | מפלצת | הריגות בשעה | זהב בשעה | ציוד בשעה | נדיר ומעלה בשעה | שעות לפריט אפי |
-|---|---|---|---|---|---|---|
-| 1 | Slime | 533 | 1854 | 37.3 | 6.9 | 0.8 |
-| 3 | Blue Slime | 486 | 5635 | 48.6 | 8.1 | 0.7 |
-| 5 | Puffcap | 581 | 6063 | 52.3 | 9.0 | 0.6 |
-| 8 | Marsh Frog | 436 | 8100 | 39.3 | 6.7 | 0.9 |
-| 10 | Dusk Imp | 464 | 9950 | 41.7 | 7.2 | 0.8 |
-| 13 | Rock Beetle | 351 | 10590 | 31.6 | 5.4 | 1.1 |
-| 15 | Gale Harpy | 416 | 14486 | 37.5 | 6.4 | 0.9 |
+הטבלה מניחה הריגה רצופה עם 5 שניות בין מפלצות, כך שבמשחק אמיתי יוצא פחות. "שעות ל...": כמה שעות בממוצע עד שנופל אחד. סימולציה של הטלות אמיתיות: `tools/loot_sim.py`.
+
+| רמה | מפלצת | הריגות בשעה | זהב בשעה | שיקוי אדום בשעה | שיקוי כחול בשעה | ציוד רגיל בשעה | שעות לנדיר | שעות לאפי | שעות לייחודי |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Slime | 506 | 1761 | 46 | 8 | 1.8 | 3.0 | 17.4 | 3.8 |
+| 3 | Blue Slime | 459 | 5326 | 41 | 7 | 1.7 | 3.3 | 19.2 | 4.2 |
+| 5 | Puffcap | 569 | 5936 | 40 | 23 | 2.1 | 2.7 | 15.5 | 3.4 |
+| 7 | Snapjaw Turtle | 304 | 6346 | 30 | 6 | 1.1 | 5.0 | 29.0 | 6.4 |
+| 9 | Lantern Wisp | 511 | 9481 | 41 | 26 | 1.8 | 3.0 | 17.3 | 3.8 |
+| 11 | Dusk Imp | 503 | 10796 | 40 | 25 | 1.8 | 3.0 | 17.5 | 3.9 |
+| 13 | Rock Beetle | 367 | 11073 | 37 | 0 | 1.3 | 4.1 | 24.0 | 5.3 |
+| 15 | Gale Harpy | 469 | 16320 | 42 | 14 | 1.7 | 3.2 | 18.8 | 4.1 |
+
+### הפריטים הייחודיים (לקשת)
+
+| פריט | רמה | משבצת | נתונים |
+|---|---|---|---|
+| Jellystring Bow | 3 | weapon | attack 6, crit_chance 0.03, attack_speed 0.08 |
+| Sporecap Hood | 5 | head | max_hp 14, evasion 0.03, accuracy 0.06, crit_chance 0.02 |
+| Bramblehide Vest | 7 | armor | max_hp 34, defense 4, evasion 0.03, attack 2 |
+| Frogleap Boots | 8 | boots | max_hp 12, evasion 0.04, attack_speed 0.07, max_stamina 15 |
+| Royal Jelly Circlet | 8 | head | max_hp 24, attack 3, crit_chance 0.03, evasion 0.02 |
+| Wispglass Bow | 10 | weapon | attack 11, crit_chance 0.04, crit_damage 0.15, accuracy 0.04 |
+| Mossbound Gloves | 13 | gloves | attack 5, crit_chance 0.03, defense 2, accuracy 0.04 |
+| Galefeather Cape | 15 | cape | max_hp 24, evasion 0.04, attack_speed 0.07, crit_damage 0.12 |
+| Stormcaller Longbow | 16 | weapon | attack 17, crit_chance 0.05, attack_speed 0.06, crit_damage 0.12 |
 
 ### דרגות
 
-רגיל: הטלה אחת. עילית: הטוב מבין 2 הטלות. בוס: הטוב מבין 3, ולפחות rare. "התחלת הטווח": כמה מהטווח של כל בונוס דרגה גבוהה מדלגת (פריט נדיר מקבל בונוסים גבוהים יותר).
+רגיל: הטלה אחת. עילית: הטוב מבין 2 הטלות. בוס: הטוב מבין 2, ולפחות uncommon. "התחלת הטווח": כמה מהטווח של כל בונוס דרגה גבוהה מדלגת (פריט נדיר מקבל בונוסים גבוהים יותר).
 
 | דרגה | בונוסים | התחלת הטווח | שניות על הרצפה | רגיל | עילית | בוס |
 |---|---|---|---|---|---|---|
-| Common | 0 | 0% | 60 | 60.0% | 36.0% | 0.0% |
-| Uncommon | 1 | 0% | 60 | 28.0% | 41.4% | 0.0% |
-| Rare | 2 | 30% | 90 | 10.0% | 18.6% | 94.1% |
-| Epic | 3 | 60% | 120 | 2.0% | 4.0% | 5.9% |
+| Common | 0 | 0% | 60 | 64.0% | 41.0% | 0.0% |
+| Uncommon | 1 | 0% | 60 | 24.0% | 36.5% | 77.4% |
+| Rare | 2 | 30% | 90 | 10.0% | 18.6% | 18.6% |
+| Epic | 3 | 60% | 120 | 2.0% | 4.0% | 4.0% |
 
 ### טווחי הבונוסים האקראיים
 

@@ -12,6 +12,7 @@ const SOUNDS := {
 	"skill": preload("res://assets/audio/skill.wav"),
 	"levelup": preload("res://assets/audio/levelup.wav"),
 	"defeat": preload("res://assets/audio/defeat.wav"),
+	"treasure": preload("res://assets/audio/treasure.wav"),
 }
 
 

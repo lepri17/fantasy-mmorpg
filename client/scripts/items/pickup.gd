@@ -4,6 +4,8 @@ extends Area2D
 ## and lifetime / pickup_delay if they should differ, before adding it.
 
 const Scope = preload("res://scripts/scope.gd")
+const FloatingText = preload("res://scripts/ui/floating_text.gd")
+const Burst = preload("res://scripts/combat/burst.gd")
 const ItemDb := preload("res://scripts/items/item_db.gd")
 const COIN_TEXTURE := preload("res://assets/items/coin.png")
 ## Q7: loot this close to the warrior drifts to him, at this speed.
@@ -35,6 +37,9 @@ var lifetime: float = 30.0
 var pickup_delay: float = 0.0
 ## Loot of a bot hero's kill: only that hero picks it up (null: the player's).
 var owner_hero: Node2D = null
+## Dropped by a monster just now: a treasure (Rare or better, or a unique)
+## says so as it lands: its name, a chime and a line in the log.
+var announce: bool = false
 
 var _age: float = 0.0
 var _waiting_for_delay: bool = true
@@ -59,6 +64,8 @@ func _ready() -> void:
 		_sprite.texture = COIN_TEXTURE
 	if not stack.is_empty() and ItemDb.is_special(stack):
 		queue_redraw()  # a glow in the rarity color under the item
+	if announce and not stack.is_empty() and ItemDb.is_treasure(stack):
+		_announce()
 	_sprite.scale = Vector2.ONE * target_scale * 0.3
 	create_tween().tween_property(_sprite, "scale", Vector2.ONE * target_scale, 0.25)
 	body_entered.connect(_on_body_entered)
@@ -98,7 +105,25 @@ func _draw_beam(glow: Color) -> void:
 
 ## True for rare and better gear: it stands in a beam of light.
 func has_beam() -> bool:
-	return not stack.is_empty() and ItemDb.rarity_rank(stack.get("rarity", "")) >= BEAM_FROM_RANK
+	return (
+		not stack.is_empty()
+		and (ItemDb.rarity_rank(stack.get("rarity", "")) >= BEAM_FROM_RANK
+			or ItemDb.is_unique(item_id))
+	)
+
+
+## A treasure landed: its rarity and name over it, a sparkle, a chime and a
+## line in the log of the hero it is for (not for a bot's drop: no screen).
+func _announce() -> void:
+	var hero: Node2D = _taker()
+	if hero == null or hero.get("is_bot"):
+		return
+	var color: Color = ItemDb.rarity_color(stack)
+	var tag: String = "UNIQUE" if ItemDb.is_unique(item_id) else ItemDb.rarity_name(stack).to_upper()
+	FloatingText.spawn(self, "%s! %s" % [tag, ItemDb.items[item_id]["name"]], color, 90.0, 24)
+	Burst.spawn(self, Vector2(0, -10), color, 26, 160.0)
+	Scope.call_group(self, "sfx", "play", ["treasure"])
+	hero.call("_say", "A %s %s dropped!" % [tag.capitalize(), ItemDb.items[item_id]["name"]], color)
 
 
 func _process(delta: float) -> void:

@@ -1,0 +1,585 @@
+{
+  "_about": [
+    "Loot by monster family (2026-12-07): gear is hard to get and a rare piece is an event.",
+    "drops: items, each rolled on its own. gear: one roll per kill at 'chance' for a piece from 'items'",
+    "(only what the killer's class can wear), rarity by items.json weights (elites keep the best of",
+    "combat.json elite 'rarity_rolls' and add its 'gear_chance'). signature: the family's own unique",
+    "piece, its own roll ('elite_chance' for elites), never below 'min_rarity'. 'monsters' adds to or",
+    "changes one monster's table. Quest items drop from quests.json 'drops', not from here.",
+    "The odds per hour: docs/BALANCE.md (Loot) and tools/loot_sim.py."
+  ],
+  "families": {
+    "slimes": {
+      "name": "Slimes",
+      "monsters": [
+        "green_slime",
+        "blue_slime",
+        "twin_slime",
+        "bubble_slime",
+        "bubblet",
+        "golden_slime",
+        "slime_king"
+      ],
+      "drops": [
+        {
+          "item": "slime_jelly",
+          "chance": 0.3
+        },
+        {
+          "item": "red_potion",
+          "chance": 0.05
+        },
+        {
+          "item": "blue_potion",
+          "chance": 0.015
+        },
+        {
+          "item": "ember_stone",
+          "chance": 0.01
+        }
+      ],
+      "gear": {
+        "chance": 0.0028,
+        "items": [
+          "leather_gloves",
+          "red_cape",
+          "leather_boots",
+          "short_bow",
+          "green_hood",
+          "ranger_vest",
+          "training_sword",
+          "red_headband",
+          "blue_plate",
+          "oak_staff",
+          "sage_hat",
+          "violet_robe",
+          "verdant_headband",
+          "verdant_cape",
+          "verdant_gloves",
+          "verdant_boots"
+        ]
+      },
+      "signature": {
+        "item": "jellystring_bow",
+        "chance": 0.0003,
+        "elite_chance": 0.003,
+        "min_rarity": "uncommon"
+      }
+    },
+    "mushrooms": {
+      "name": "Mushrooms",
+      "monsters": [
+        "spore_shroom",
+        "puffcap"
+      ],
+      "drops": [
+        {
+          "item": "blue_potion",
+          "chance": 0.04
+        },
+        {
+          "item": "red_potion",
+          "chance": 0.03
+        },
+        {
+          "item": "ember_stone",
+          "chance": 0.04
+        },
+        {
+          "item": "moon_stone",
+          "chance": 0.004
+        }
+      ],
+      "gear": {
+        "chance": 0.0028,
+        "items": [
+          "verdant_headband",
+          "verdant_cape",
+          "verdant_gloves",
+          "verdant_boots",
+          "hawk_gloves",
+          "swift_boots",
+          "sage_hat",
+          "green_hood",
+          "red_headband"
+        ]
+      },
+      "signature": {
+        "item": "sporecap_hood",
+        "chance": 0.0003,
+        "elite_chance": 0.003,
+        "min_rarity": "uncommon"
+      }
+    },
+    "shells_and_tusks": {
+      "name": "Beetles and Boars",
+      "monsters": [
+        "mossback_beetle",
+        "bramble_boar",
+        "rock_beetle"
+      ],
+      "drops": [
+        {
+          "item": "red_potion",
+          "chance": 0.06
+        },
+        {
+          "item": "ember_stone",
+          "chance": 0.03
+        },
+        {
+          "item": "moon_stone",
+          "chance": 0.006
+        }
+      ],
+      "gear": {
+        "chance": 0.0028,
+        "items": [
+          "crimson_plate",
+          "shadow_vest",
+          "midnight_robe",
+          "swift_boots",
+          "duelist_cape",
+          "elderwood_plate",
+          "elderwood_vest",
+          "elderwood_robe"
+        ]
+      },
+      "signature": {
+        "item": "bramblehide_vest",
+        "chance": 0.0003,
+        "elite_chance": 0.003,
+        "min_rarity": "uncommon"
+      }
+    },
+    "lakefolk": {
+      "name": "Lakefolk",
+      "monsters": [
+        "snapjaw_turtle",
+        "marsh_frog"
+      ],
+      "drops": [
+        {
+          "item": "red_potion",
+          "chance": 0.06
+        },
+        {
+          "item": "blue_potion",
+          "chance": 0.02
+        },
+        {
+          "item": "ember_stone",
+          "chance": 0.02
+        }
+      ],
+      "gear": {
+        "chance": 0.0028,
+        "items": [
+          "crimson_sword",
+          "crimson_bow",
+          "ember_staff",
+          "hawk_gloves",
+          "swift_boots",
+          "duelist_cape"
+        ]
+      },
+      "signature": {
+        "item": "frogleap_boots",
+        "chance": 0.0003,
+        "elite_chance": 0.003,
+        "min_rarity": "uncommon"
+      }
+    },
+    "twilight": {
+      "name": "Twilight Spirits",
+      "monsters": [
+        "lantern_wisp",
+        "dusk_imp"
+      ],
+      "drops": [
+        {
+          "item": "blue_potion",
+          "chance": 0.05
+        },
+        {
+          "item": "red_potion",
+          "chance": 0.04
+        },
+        {
+          "item": "moon_stone",
+          "chance": 0.012
+        }
+      ],
+      "gear": {
+        "chance": 0.0028,
+        "items": [
+          "crimson_bow",
+          "crimson_sword",
+          "ember_staff",
+          "duelist_cape",
+          "elderwood_hood",
+          "elderwood_band",
+          "elderwood_hat",
+          "elderwood_gloves",
+          "elderwood_cape"
+        ]
+      },
+      "signature": {
+        "item": "wispglass_bow",
+        "chance": 0.0003,
+        "elite_chance": 0.003,
+        "min_rarity": "uncommon"
+      }
+    },
+    "grove": {
+      "name": "Grove Guardians",
+      "monsters": [
+        "rootling",
+        "moss_golem"
+      ],
+      "drops": [
+        {
+          "item": "red_potion",
+          "chance": 0.06
+        },
+        {
+          "item": "blue_potion",
+          "chance": 0.03
+        },
+        {
+          "item": "ember_stone",
+          "chance": 0.03
+        },
+        {
+          "item": "moon_stone",
+          "chance": 0.01
+        }
+      ],
+      "gear": {
+        "chance": 0.0028,
+        "items": [
+          "elderwood_blade",
+          "elderwood_bow",
+          "elderwood_staff",
+          "elderwood_plate",
+          "elderwood_vest",
+          "elderwood_robe",
+          "elderwood_band",
+          "elderwood_hood",
+          "elderwood_hat",
+          "elderwood_gloves",
+          "elderwood_boots",
+          "elderwood_cape"
+        ]
+      },
+      "signature": {
+        "item": "mossbound_gloves",
+        "chance": 0.0003,
+        "elite_chance": 0.003,
+        "min_rarity": "uncommon"
+      }
+    },
+    "ridge": {
+      "name": "Ridge Hunters",
+      "monsters": [
+        "crag_imp",
+        "gale_harpy",
+        "stormcrest_roc"
+      ],
+      "drops": [
+        {
+          "item": "red_potion",
+          "chance": 0.05
+        },
+        {
+          "item": "blue_potion",
+          "chance": 0.03
+        },
+        {
+          "item": "moon_stone",
+          "chance": 0.012
+        }
+      ],
+      "gear": {
+        "chance": 0.0028,
+        "items": [
+          "elderwood_bow",
+          "elderwood_blade",
+          "elderwood_staff",
+          "elderwood_boots",
+          "elderwood_cape",
+          "moonfall_cape",
+          "moonfall_boots",
+          "moonfall_gloves"
+        ]
+      },
+      "signature": {
+        "item": "galefeather_cape",
+        "chance": 0.0003,
+        "elite_chance": 0.003,
+        "min_rarity": "uncommon"
+      }
+    },
+    "ruins": {
+      "name": "Ruin Wardens",
+      "monsters": [
+        "stone_gargoyle",
+        "mimic",
+        "ruin_sentinel"
+      ],
+      "drops": [
+        {
+          "item": "red_potion",
+          "chance": 0.05
+        },
+        {
+          "item": "blue_potion",
+          "chance": 0.04
+        },
+        {
+          "item": "ember_stone",
+          "chance": 0.03
+        },
+        {
+          "item": "moon_stone",
+          "chance": 0.015
+        }
+      ],
+      "gear": {
+        "chance": 0.0028,
+        "items": [
+          "moonfall_blade",
+          "moonfall_bow",
+          "moonfall_staff",
+          "moonfall_plate",
+          "moonfall_vest",
+          "moonfall_robe",
+          "moonfall_band",
+          "moonfall_hood",
+          "moonfall_hat",
+          "moonfall_gloves",
+          "moonfall_boots",
+          "moonfall_cape"
+        ]
+      },
+      "signature": {
+        "item": "moonfall_bow",
+        "chance": 0.0003,
+        "elite_chance": 0.003,
+        "min_rarity": "rare"
+      }
+    },
+    "frost": {
+      "name": "Frost Beasts",
+      "monsters": [
+        "snow_wolf",
+        "frost_wraith",
+        "ice_golem",
+        "frost_wyrm"
+      ],
+      "drops": [
+        {
+          "item": "red_potion",
+          "chance": 0.06
+        },
+        {
+          "item": "blue_potion",
+          "chance": 0.04
+        },
+        {
+          "item": "ember_stone",
+          "chance": 0.03
+        },
+        {
+          "item": "moon_stone",
+          "chance": 0.015
+        }
+      ],
+      "gear": {
+        "chance": 0.0028,
+        "items": [
+          "frostfang_blade",
+          "frostfang_bow",
+          "frostfang_staff",
+          "frostfang_plate",
+          "frostfang_vest",
+          "frostfang_robe",
+          "frostfang_band",
+          "frostfang_hood",
+          "frostfang_hat",
+          "frostfang_gloves",
+          "frostfang_boots",
+          "frostfang_cape"
+        ]
+      },
+      "signature": {
+        "item": "frostfang_bow",
+        "chance": 0.0003,
+        "elite_chance": 0.003,
+        "min_rarity": "rare"
+      }
+    }
+  },
+  "monsters": {
+    "blue_slime": {
+      "drops": [
+        {
+          "item": "book_ground_slam",
+          "chance": 0.02
+        },
+        {
+          "item": "book_meteor",
+          "chance": 0.02
+        },
+        {
+          "item": "book_arrow_rain",
+          "chance": 0.02
+        }
+      ]
+    },
+    "bubblet": {
+      "gear": {
+        "chance": 0.0
+      },
+      "signature": {}
+    },
+    "golden_slime": {
+      "drops": [
+        {
+          "item": "ember_stone",
+          "chance": 0.25
+        },
+        {
+          "item": "slime_jelly",
+          "chance": 0.6
+        }
+      ],
+      "replace_drops": true,
+      "gear": {
+        "chance": 0.0
+      },
+      "signature": {}
+    },
+    "mimic": {
+      "drops": [
+        {
+          "item": "moon_stone",
+          "chance": 0.1
+        },
+        {
+          "item": "rebirth_scroll",
+          "chance": 0.02
+        }
+      ],
+      "gear": {
+        "chance": 0.03
+      }
+    },
+    "slime_king": {
+      "drops": [
+        {
+          "item": "moon_stone",
+          "chance": 1.0
+        },
+        {
+          "item": "ember_stone",
+          "chance": 1.0
+        },
+        {
+          "item": "book_ground_slam",
+          "chance": 0.5
+        },
+        {
+          "item": "rebirth_scroll",
+          "chance": 0.3
+        },
+        {
+          "item": "book_meteor",
+          "chance": 0.5
+        },
+        {
+          "item": "book_arrow_rain",
+          "chance": 0.5
+        }
+      ],
+      "replace_drops": true,
+      "gear": {
+        "chance": 1.0
+      },
+      "signature": {
+        "item": "royal_jelly_circlet",
+        "chance": 0.15,
+        "elite_chance": 0.15,
+        "min_rarity": "uncommon"
+      }
+    },
+    "stormcrest_roc": {
+      "drops": [
+        {
+          "item": "moon_stone",
+          "chance": 1.0
+        },
+        {
+          "item": "ember_stone",
+          "chance": 1.0
+        },
+        {
+          "item": "red_potion",
+          "chance": 1.0
+        },
+        {
+          "item": "blue_potion",
+          "chance": 0.6
+        },
+        {
+          "item": "rebirth_scroll",
+          "chance": 0.15
+        }
+      ],
+      "replace_drops": true,
+      "gear": {
+        "chance": 1.0
+      },
+      "signature": {
+        "item": "stormcaller_longbow",
+        "chance": 0.12,
+        "elite_chance": 0.12,
+        "min_rarity": "uncommon"
+      }
+    },
+    "frost_wyrm": {
+      "drops": [
+        {
+          "item": "moon_stone",
+          "chance": 1.0
+        },
+        {
+          "item": "ember_stone",
+          "chance": 1.0
+        },
+        {
+          "item": "red_potion",
+          "chance": 1.0
+        },
+        {
+          "item": "blue_potion",
+          "chance": 0.8
+        },
+        {
+          "item": "rebirth_scroll",
+          "chance": 0.25
+        }
+      ],
+      "replace_drops": true,
+      "gear": {
+        "chance": 1.0
+      },
+      "signature": {
+        "item": "frostfang_bow",
+        "chance": 0.2,
+        "elite_chance": 0.2,
+        "min_rarity": "rare"
+      }
+    }
+  }
+}

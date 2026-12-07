@@ -42,7 +42,7 @@ REGULAR = ("green_slime", "blue_slime", "spore_shroom", "twin_slime", "puffcap",
 BUILD_LEVEL = 10
 GEAR_TARGET = "blue_slime"  # the monster the gear table measures DPS and survival against
 BETWEEN_FIGHTS = 5.0  # seconds of walking, looting and waiting for respawns per kill (pace table)
-LOOT_LEVELS = (1, 3, 5, 8, 10, 13, 15)  # hero levels in the loot-per-hour table
+LOOT_LEVELS = (1, 3, 5, 7, 9, 11, 13, 15)  # hero levels in the loot-per-hour table
 SHOWN_DROPS = ("red_potion", "blue_potion", "ember_stone", "moon_stone")
 
 
@@ -554,28 +554,53 @@ def rarity_odds(rolls: int, min_rarity: str = "") -> dict:
     return odds
 
 
-def loot_per_kill(monster: dict) -> dict:
-    """What one kill drops on average, elites counted (combat.json "elite"):
-    gold, items {id: count}, gear pieces, rare-or-better pieces and epic pieces."""
+def loot_per_kill(monster: dict, class_id: str = "archer") -> dict:
+    """What one kill drops on average for a hero of class_id, elites counted
+    (combat.json "elite"): gold, items {id: count}, gear pieces, rare-or-better
+    pieces, epic pieces, and the family's signature piece (loot.json)."""
     elite = combat.settings()["elite"]
     boss = monster.get("boss", {})
     elite_share = 0.0 if boss else float(elite["chance"])
     rare_rank = item_db.rarity_rank("rare")
-    out = {"gold": 0.0, "items": {}, "gear": 0.0, "rare": 0.0, "epic": 0.0}
+    gear_drops = monster.get("gear_drops", {})
+    wearable = [i for i in gear_drops.get("items", [])
+                if class_id in item_db.items()[i].get("classes", [class_id])]
+    signature = gear_drops.get("signature", {})
+    sig_ok = bool(signature) and class_id in item_db.items()[signature["item"]].get("classes", [class_id])
+    out = {"gold": 0.0, "items": {}, "gear": 0.0, "rare": 0.0, "epic": 0.0, "signature": 0.0}
     for share, is_elite in ((1.0 - elite_share, False), (elite_share, True)):
         out["gold"] += share * sum(monster["gold"]) / 2 * (float(elite["gold"]) if is_elite else 1.0)
         for drop in monster.get("drops", []) + (elite.get("extra_drops", []) if is_elite else []):
             out["items"][drop["item"]] = out["items"].get(drop["item"], 0.0) + share * float(drop["chance"])
-        if "gear_drops" not in monster:
-            continue
-        chance = float(monster["gear_drops"]["chance"]) + (float(elite["gear_chance"]) if is_elite else 0.0)
-        rolls = int(elite["rarity_rolls"]) if is_elite else int(boss.get("rarity_rolls", 1))
-        odds = rarity_odds(rolls, boss.get("min_rarity", ""))
-        pieces = share * min(chance, 1.0) * int(boss.get("gear_count", 1))
-        out["gear"] += pieces
-        out["rare"] += pieces * sum(p for r, p in odds.items() if item_db.rarity_rank(r) >= rare_rank)
-        out["epic"] += pieces * odds.get("epic", 0.0)
+        rolls = max(int(boss.get("rarity_rolls", 1)), int(elite["rarity_rolls"]) if is_elite else 1)
+        if wearable:
+            chance = float(gear_drops.get("chance", 0.0)) + (float(elite["gear_chance"]) if is_elite else 0.0)
+            odds = rarity_odds(rolls, boss.get("min_rarity", ""))
+            pieces = share * min(chance, 1.0) * int(boss.get("gear_count", 1))
+            out["gear"] += pieces
+            out["rare"] += pieces * sum(p for r, p in odds.items() if item_db.rarity_rank(r) >= rare_rank)
+            out["epic"] += pieces * odds.get("epic", 0.0)
+        if sig_ok:
+            odds = rarity_odds(rolls, signature.get("min_rarity", ""))
+            got = share * float(signature["elite_chance" if is_elite else "chance"])
+            out["signature"] += got
+            out["gear"] += got
+            out["rare"] += got * sum(p for r, p in odds.items() if item_db.rarity_rank(r) >= rare_rank)
+            out["epic"] += got * odds.get("epic", 0.0)
     return out
+
+
+def hunt_hour(level: int, class_id: str = "archer") -> tuple:
+    """The monster the hero hunts at this level (as in the pace table), kills
+    per hour, and what an hour of it drops (loot_per_kill times kills)."""
+    monsters = table("monsters")
+    elite = combat.settings()["elite"]
+    elite_hp = 1.0 + float(elite["chance"]) * (float(elite["hp"]) - 1.0)
+    stats = hero(class_id, level)
+    monster_id = best_hunt(stats)[0]
+    monster = monsters[monster_id]
+    kills = 3600 / (monster["max_hp"] * elite_hp / basic_dps(stats, monster) + BETWEEN_FIGHTS)
+    return monster_id, kills, loot_per_kill(monster, class_id)
 
 
 def _span(stat: str, low: float, high: float) -> str:
@@ -584,31 +609,32 @@ def _span(stat: str, low: float, high: float) -> str:
     return f"{low:.0f}~{high:.0f}"
 
 
+def _hours(per_hour: float) -> str:
+    return f"{1 / per_hour:.1f}" if per_hour > 0 else "-"
+
+
 def loot_section() -> str:
     monsters = table("monsters")
     names = item_db.items()
-    window = item_db.data()["drop_levels"]
+    loot_data = table("loot")
     rows = []
     for monster in monsters.values():
         loot = loot_per_kill(monster)
-        levels = sorted({item_db.required_level(i) for i in item_db.drop_pool(int(monster["level"]))})
-        gear_levels = f"{levels[0]}-{levels[-1]}" if "gear_drops" in monster and levels else "-"
-        rows.append([monster["name"], monster["level"], f"{loot['gold']:.0f}"]
-                    + [f"{loot['items'].get(item_id, 0.0) * 100:.0f}" for item_id in SHOWN_DROPS]
-                    + [f"{loot['gear'] * 100:.1f}", f"{loot['rare'] * 100:.1f}", f"{loot['epic'] * 100:.2f}",
-                       gear_levels])
+        family = loot_data["families"].get(monster.get("family", ""), {}).get("name", "-")
+        signature = monster.get("gear_drops", {}).get("signature", {})
+        rows.append([monster["name"], monster["level"], family, f"{loot['gold']:.0f}"]
+                    + [f"{loot['items'].get(item_id, 0.0) * 100:.1f}" for item_id in SHOWN_DROPS]
+                    + [f"{loot['gear'] * 100:.2f}", f"{loot['rare'] * 100:.3f}",
+                       names[signature["item"]]["name"] if signature else "-"])
     hour_rows = []
-    elite_hp = 1.0 + float(combat.settings()["elite"]["chance"]) * (float(combat.settings()["elite"]["hp"]) - 1.0)
     for level in LOOT_LEVELS:
-        stats = hero("warrior", level)
-        monster_id = best_hunt(stats)[0]
-        monster = monsters[monster_id]
-        seconds = monster["max_hp"] * elite_hp / basic_dps(stats, monster) + BETWEEN_FIGHTS
-        kills = 3600 / seconds
-        loot = loot_per_kill(monster)
-        hour_rows.append([level, monster["name"], f"{kills:.0f}", f"{loot['gold'] * kills:.0f}",
-                          f"{loot['gear'] * kills:.1f}", f"{loot['rare'] * kills:.1f}",
-                          f"{1 / (loot['epic'] * kills):.1f}" if loot["epic"] > 0 else "-"])
+        monster_id, kills, loot = hunt_hour(level)
+        common = (loot["gear"] - loot["rare"]) * kills
+        hour_rows.append([level, monsters[monster_id]["name"], f"{kills:.0f}", f"{loot['gold'] * kills:.0f}",
+                          f"{loot['items'].get('red_potion', 0.0) * kills:.0f}",
+                          f"{loot['items'].get('blue_potion', 0.0) * kills:.0f}",
+                          f"{common:.1f}", _hours(loot["rare"] * kills), _hours(loot["epic"] * kills),
+                          _hours(loot["signature"] * kills)])
     elite = combat.settings()["elite"]
     king = monsters["slime_king"]["boss"]
     boss_odds = rarity_odds(int(king.get("rarity_rolls", 1)), king.get("min_rarity", ""))
@@ -620,23 +646,32 @@ def loot_section() -> str:
                             f"{boss_odds[rarity] * 100:.1f}%"])
     sample = {}
     for item_id in names:
-        if item_db.is_gear(item_id):
+        if item_db.is_gear(item_id) and not names[item_id].get("unique"):
             sample.setdefault(item_db.required_level(item_id), item_id)
     columns = [(1, "common"), (6, "common"), (12, "common"), (12, "rare"), (12, "epic")]
     option_rows = []
     for stat in item_db.random_options():
         option_rows.append([stat] + [_span(stat, *item_db.option_range(stat, sample[level], rarity))
                                      for level, rarity in columns])
+    unique_rows = []
+    for item in names.values():
+        if item.get("unique"):
+            stats = ", ".join(f"{k} {v}" for k, v in item.items() if k in item_db.random_options())
+            unique_rows.append([item["name"], item["level"], item["slot"], stats])
     return "\n".join([
         "## שלל", "",
-        f"כל מפלצת זורקת ציוד ברמות {window[0]} עד +{window[1]} מהרמה שלה (`drop_levels` ב-items.json), "
-        "רק ציוד שהמקצוע של הגיבור יכול ללבוש. ציוד שמקבלים רק במשימה (`no_drop`) לא נופל. "
-        "ל-100 הריגות, כולל מפלצות עילית. בוס זורק כמה פריטים (`gear_count`), כולם לפחות בדרגה `min_rarity`.", "",
-        md_table(["מפלצת", "רמה", "זהב להריגה"] + [names[i]["name"] for i in SHOWN_DROPS]
-                 + ["ציוד", "נדיר ומעלה", "אפי", "רמות הציוד"], rows), "",
-        "### שלל בשעה (לוחם, ציוד התחלה, אותה מפלצת כמו בקצב עליית הרמות)", "",
-        md_table(["רמה", "מפלצת", "הריגות בשעה", "זהב בשעה", "ציוד בשעה", "נדיר ומעלה בשעה", "שעות לפריט אפי"],
-                 hour_rows), "",
+        "השלל לפי משפחות מפלצות (`client/data/loot.json`): לכל משפחה רשימת ציוד משלה, סיכוי קטן לפריט "
+        "ממנה, ופריט ייחודי (signature) בהטלה נפרדת. עילית: סיכוי גבוה יותר ודרגה טובה יותר. בוס: פריט אחד "
+        "בטוח, ופריט ייחודי בסיכוי נמוך. אין הבטחה אחרי מספר הריגות. הטבלה לקשת, ל-100 הריגות, כולל עילית.", "",
+        md_table(["מפלצת", "רמה", "משפחה", "זהב להריגה"] + [names[i]["name"] for i in SHOWN_DROPS]
+                 + ["ציוד", "נדיר ומעלה", "פריט ייחודי"], rows), "",
+        "### שלל בשעה (קשת, ציוד התחלה, אותה מפלצת כמו בקצב עליית הרמות)", "",
+        "הטבלה מניחה הריגה רצופה עם 5 שניות בין מפלצות, כך שבמשחק אמיתי יוצא פחות. "
+        "\"שעות ל...\": כמה שעות בממוצע עד שנופל אחד. סימולציה של הטלות אמיתיות: `tools/loot_sim.py`.", "",
+        md_table(["רמה", "מפלצת", "הריגות בשעה", "זהב בשעה", "שיקוי אדום בשעה", "שיקוי כחול בשעה",
+                  "ציוד רגיל בשעה", "שעות לנדיר", "שעות לאפי", "שעות לייחודי"], hour_rows), "",
+        "### הפריטים הייחודיים (לקשת)", "",
+        md_table(["פריט", "רמה", "משבצת", "נתונים"], unique_rows), "",
         "### דרגות", "",
         "רגיל: הטלה אחת. עילית: הטוב מבין "
         f"{elite['rarity_rolls']} הטלות. בוס: הטוב מבין {king.get('rarity_rolls', 1)}, ולפחות {king.get('min_rarity')}. "

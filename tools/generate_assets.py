@@ -660,6 +660,28 @@ LOOK_VARIANTS = {
         [("hue", 20, 45)],
     ),
     "duelist_cape": ("red_cape", "cape", ["cape", "scarf"], [("hue", 355, 215)]),
+    # The family uniques (loot.json "signature", 2026-12-07): each its own colour.
+    "jellystring_bow": (
+        "short_bow", "bow", ["sword_back", "sword_body", "sword_front", "quiver"], [("hue", 26, 100)]
+    ),
+    "sporecap_hood": ("green_hood", "hood", ["hood"], [("hue", 131, 2)]),
+    "bramblehide_vest": ("ranger_vest", "vest", ["vest"], [("hue", 26, 70)]),
+    "frogleap_boots": (
+        "leather_boots", "boots", ["boots", "boots_far", "boots_near"], [("hue", 20, 150)]
+    ),
+    "royal_jelly_circlet": ("green_hood", "hood", ["hood"], [("hue", 131, 48)]),
+    "wispglass_bow": (
+        "short_bow", "bow", ["sword_back", "sword_body", "sword_front", "quiver"], [("hue", 26, 195)]
+    ),
+    "mossbound_gloves": (
+        "leather_gloves", "gloves",
+        ["gloves", "bracers", "glove_far", "bracer_far", "grip_glove_body", "grip_glove_front"],
+        [("hue", 20, 95)],
+    ),
+    "galefeather_cape": ("red_cape", "cape", ["cape", "scarf"], [("hue", 355, 178)]),
+    "stormcaller_longbow": (
+        "short_bow", "bow", ["sword_back", "sword_body", "sword_front", "quiver"], [("hue", 26, 280)]
+    ),
     # The Elderwood tier (level 12, Elder Grove): jade green on the same pieces.
     "elderwood_blade": (
         "training_sword", "sword", ["sword_back", "sword_body", "sword_front"],
@@ -1324,12 +1346,22 @@ def build_jelly(out_size: int = 32, shadow: bool = True) -> Image.Image:
     return c.finish(out_size)
 
 
+# Look variants only one class can wear (the Archer's family uniques): the
+# other classes' atlases do not get their parts.
+CLASS_ONLY_VARIANTS = {
+    "archer": {"jellystring_bow", "sporecap_hood", "bramblehide_vest", "frogleap_boots",
+               "royal_jelly_circlet", "wispglass_bow", "mossbound_gloves", "galefeather_cape",
+               "stormcaller_longbow"},
+}
+
+
 def add_look_variants(frames, hero: str = "warrior") -> None:
     """Adds the recoloured parts of the LOOK_VARIANTS items the class can wear."""
     gear = set(HEROES[hero]["gear"])
+    others = set().union(*(v for h, v in CLASS_ONLY_VARIANTS.items() if h != hero))
     for parts in frames.values():
         for variant, (base, _, variant_parts, rules) in LOOK_VARIANTS.items():
-            if base not in gear:
+            if base not in gear or variant in others:
                 continue
             for part in variant_parts:
                 if part in parts:
